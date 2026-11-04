@@ -119,7 +119,6 @@ const PrincipalAdminsScreen = () => {
 
   const [
     snackbarText,
-    setSnackbarText,
   ] = useState("");
 
 

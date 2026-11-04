@@ -19,7 +19,6 @@ import {
   Avatar,
   Button,
   Divider,
-  IconButton,
   Menu,
   Snackbar,
   TextInput,
@@ -57,10 +56,6 @@ import {
   RootStackParamList,
   RootStackScreenNames,
 } from "../types";
-
-import {
-  classServices,
-} from "../services";
 
 import {
   studentServices,
@@ -213,9 +208,6 @@ const StudentRegistrationFormScreen = ({
   const isTablet =
     width >= 600 &&
     width < 1024;
-
-  const isDesktop =
-    width >= 1024;
 
 
   const horizontalPadding =

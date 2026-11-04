@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
   View,
 } from "react-native";
 
@@ -23,12 +22,10 @@ import type {
 
 import {
   RootStackParamList,
-  RootStackScreenNames,
 } from "../../types";
 
 import {
   Colors,
-  Metrics,
 } from "../../theme";
 
 import {

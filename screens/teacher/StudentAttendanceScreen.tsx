@@ -24,6 +24,8 @@ import {
   TouchableRipple,
 } from "react-native-paper";
 
+import { useConfirm } from "../../components/ConfirmProvider";
+
 import DropDownPicker from "react-native-dropdown-picker";
 
 import {
@@ -39,7 +41,6 @@ import {
 
 import {
   ClassList,
-  Page,
 } from "../../components";
 
 import {
@@ -114,6 +115,7 @@ const getErrorMessage = (
 
 const StudentAttendanceScreen = () => {
   const styles = useStyles();
+  const { confirm } = useConfirm();
 
   /* ==========================================================
      DATE
@@ -710,6 +712,25 @@ const StudentAttendanceScreen = () => {
             })
           ),
       };
+
+      const alreadySubmitted = students.some(
+        (student) => student.attendance != null
+      );
+
+      if (alreadySubmitted) {
+        const shouldOverride = await confirm({
+          title: "Attendance Already Submitted",
+          message:
+            "Attendance for this date has already been submitted. Do you want to submit again and override it?",
+          confirmText: "Override & Submit",
+          cancelText: "Cancel",
+          destructive: true,
+        });
+
+        if (!shouldOverride) {
+          return;
+        }
+      }
 
       try {
         await markAttendanceMutation

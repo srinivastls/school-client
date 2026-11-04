@@ -2,7 +2,6 @@ import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  Platform,
   RefreshControl,
   SafeAreaView,
   StyleSheet,
@@ -15,8 +14,6 @@ import {
   useRoute,
 } from "@react-navigation/native";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
-  import { useEffect } from "react";
-import { BackHandler } from "react-native";
 import { teacherServices } from "../../services/teacherServices";
 import type {
   TeacherStudentAttendanceHistoryResponse,

@@ -44,7 +44,6 @@ import {
 
 import {
   RootStackParamList,
-  RootStackScreenNames,
 } from "../../types";
 
 import {

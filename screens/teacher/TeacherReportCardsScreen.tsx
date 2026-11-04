@@ -9,7 +9,7 @@ import { useRoute } from "@react-navigation/native";
 export default function TeacherReportCardsScreen() {
  const route = useRoute<any>();
  const academicYearId = route.params?.academicYearId;
-    const theme = useTheme(); const { showAlert, confirm } = useConfirm();
+    const theme = useTheme(); const { showAlert } = useConfirm();
  const [options,setOptions] = useState<ReportCardOptions|null>(null); const [preview,setPreview] = useState<ReportCardPreview|null>(null);
  const [examId,setExamId] = useState(""); const [sectionId,setSectionId] = useState(""); const [examMenu,setExamMenu] = useState(false); const [sectionMenu,setSectionMenu] = useState(false); const [loading,setLoading] = useState(true); const [busy,setBusy] = useState(false); const [refreshing,setRefreshing] = useState(false);
  const loadOptions = useCallback(async()=>{ try { setLoading(true); const data=await teacherReportCardServices.getOptions(academicYearId); setOptions(data); setExamId(old=>data.exams.some(e=>e.id===old)?old:(data.exams[0]?.id??"")); setSectionId(old=>data.sections.some(c=>c.id===old)?old:(data.sections[0]?.id??"")); } catch(e:any){ showAlert("Unable to load",e?.response?.data?.message??"Could not load assigned report-card options."); } finally {setLoading(false);} },[academicYearId]);

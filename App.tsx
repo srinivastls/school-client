@@ -93,6 +93,7 @@ import {
 import { LoginScreen } from "./screens/LoginScreen";
 
 import { HomeScreen } from "./screens/HomeScreen";
+import { CouponListScreen, CreateCouponScreen } from "./screens";
 
 import { SplashScreen } from "./screens/SplashScreen";
 
@@ -134,7 +135,6 @@ import AdminProfileScreen from "./screens/platform/AdminProfileScreen";
 
 import { StudentDetails } from "./screens/StudentDetails";
 
-import { StudentRegistration } from "./screens/StudentRegistration";
 
 import { AdminDashboard } from "./screens/admin/AdminDashboard";
 
@@ -739,9 +739,7 @@ export default function App() {
 
 
             <RootStack.Screen
-
               name={RootStackScreenNames.Home}
-
               component={HomeScreen}
 
               options={{
@@ -750,6 +748,16 @@ export default function App() {
 
               }}
 
+            />
+            <RootStack.Screen
+              name={RootStackScreenNames.CouponList}
+              component={CouponListScreen}
+              options={{ headerTitle: "Coupons" }}
+            />
+            <RootStack.Screen
+              name={RootStackScreenNames.CreateCoupon}
+              component={CreateCouponScreen}
+              options={{ headerTitle: "Create Coupon" }}
             />
 
 

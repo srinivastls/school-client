@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import DropDownPicker from "react-native-dropdown-picker";
-import { Colors } from "../theme";
 
 const months = [
   { label: "Jan", value: "1" },

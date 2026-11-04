@@ -20,7 +20,6 @@ import {
   Avatar,
   Card,
   Chip,
-  Divider,
 } from "react-native-paper";
 
 import {
@@ -74,7 +73,6 @@ const TeacherSectionStudentsScreen =
 
     const {
       sectionId,
-      classId,
       classNumber,
       sectionName,
     } =

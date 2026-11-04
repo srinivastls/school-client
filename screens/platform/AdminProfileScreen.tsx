@@ -28,8 +28,7 @@ import {
 
 import {
     AdminProfile,
-  Profile,
-  userServices,
+    userServices,
 } from "../../services/authServices";
 
 // ============================================================
@@ -70,7 +69,7 @@ const AdminProfileScreen = ({
   const [phone, setPhone] =
     useState("");
 
-  const {showAlert, confirm} = useConfirm();
+  const {showAlert} = useConfirm();
 
   // ==========================================================
   // LOAD PROFILE

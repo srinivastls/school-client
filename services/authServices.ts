@@ -6,7 +6,6 @@ import {
 } from "../types";
 
 import { api } from "./client";
-import { PrincipalProfileResponse } from "./principalServices";
 
 /* ============================================================================
    ENDPOINTS

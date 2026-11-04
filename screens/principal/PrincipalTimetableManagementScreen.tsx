@@ -22,7 +22,6 @@ import principalTimetableServices, {
   TimetableEntry,
   TimetableEntryPayload,
   TimetableOptionsResponse,
-  TimetableTeacherOption,
 } from "../../services/principalTimetableServices";
 
 const DAYS: { label: string; value: TimetableDay }[] = [
@@ -64,7 +63,6 @@ export default function PrincipalTimetableManagementScreen() {
   const [formStart, setFormStart] = useState("08:00");
   const [formEnd, setFormEnd] = useState("08:45");
 
-  const [yearMenu, setYearMenu] = useState(false);
   const [classMenu, setClassMenu] = useState(false);
   const [sectionMenu, setSectionMenu] = useState(false);
   const [subjectMenu, setSubjectMenu] = useState(false);
@@ -90,18 +88,6 @@ export default function PrincipalTimetableManagementScreen() {
     );
     return teachers.filter((teacher) => ids.has(teacher.id));
   }, [mappings, formSubjectId, selectedSectionId, teachers]);
-
-  const subjectLabel = useCallback((id: string) => {
-    for (const cls of classes) {
-      const subject = cls.subjects.find((item) => item.id === id);
-      if (subject) return subject.name;
-    }
-    return "Subject";
-  }, [classes]);
-
-  const teacherLabel = useCallback((id: string) => {
-    return teachers.find((item) => item.id === id)?.name ?? "Teacher";
-  }, [teachers]);
 
   const loadOptions = useCallback(async () => {
     if (!academicYearId) {

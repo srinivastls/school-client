@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
-import { ActivityIndicator, Avatar, Card, Chip, Divider, Menu, Button, Text, useTheme } from "react-native-paper";
+import { ActivityIndicator, Card, Chip, Divider, Menu, Button, Text, useTheme } from "react-native-paper";
 import { useConfirm } from "../../components/ConfirmProvider";
 import { parentResultsServices } from "../../services/parentResultsServices";
 

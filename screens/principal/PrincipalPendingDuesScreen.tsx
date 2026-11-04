@@ -7,10 +7,8 @@ import React, {
 
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   RefreshControl,
-  ScrollView,
   Text,
   TouchableOpacity,
   View,
@@ -52,7 +50,6 @@ import {
   studentServices,
   PendingDuesResponse,
   PendingDuesStudent,
-    PendingDuesClassSummary,
 } from "../../services";
 
 import {

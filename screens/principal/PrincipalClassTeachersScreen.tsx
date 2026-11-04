@@ -9,7 +9,6 @@ import {
   ActivityIndicator,
   FlatList,
   Modal,
-  Pressable,
   RefreshControl,
   Text,
   TextInput,
@@ -112,9 +111,6 @@ const PrincipalClassTeachersScreen = () => {
 
   const isSmallScreen =
     width < 600;
-
-  const isTablet =
-    width >= 600 && width < 1024;
 
   const isDesktop =
     width >= 1024;

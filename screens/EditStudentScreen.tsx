@@ -23,9 +23,6 @@ import {
   TextInput,
 } from "react-native-paper";
 
-import {
-  useNavigation,
-} from "@react-navigation/native";
 
 import type {
   NativeStackScreenProps,

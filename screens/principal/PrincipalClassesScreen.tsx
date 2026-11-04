@@ -90,8 +90,6 @@ const PrincipalClassesScreen = () => {
 
   const {
   data: academicYear,
-  isLoading: isAcademicYearLoading,
-  isError: isAcademicYearError,
 } = useQuery({
   queryKey: [
     "current-academic-year",

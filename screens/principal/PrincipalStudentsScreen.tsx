@@ -21,7 +21,6 @@ import {
   Button,
   Card,
   Divider,
-  IconButton,
   Snackbar,
   TextInput,
 } from "react-native-paper";
@@ -45,9 +44,6 @@ import {
   useNavigation,
 } from "@react-navigation/native";
 
-import {
-  studentServices,
-} from "../../services/studentServices";
 import {
   principalServices,
 } from "../../services/principalServices";
@@ -402,9 +398,6 @@ const PrincipalStudentsScreen = () => {
   const isTablet =
     width >= 600 &&
     width < 1024;
-
-  const isDesktop =
-    width >= 1024;
 
   const horizontalPadding =
     isSmallScreen

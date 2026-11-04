@@ -6,7 +6,6 @@ import React, {
 
 import {
   ActivityIndicator,
-  Button,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -246,6 +245,12 @@ const DASHBOARD_MODULES: DashboardModule[] = [
     accentColor: "#16803C",
     route: CommonScreens.finance,
   },
+  {
+    title: "Coupons",
+    icon: "◇",
+    accentColor: "#7E22CE",
+    route: RootStackScreenNames.CouponList,
+  },
   
   {
     title: "Attendance",
@@ -386,7 +391,6 @@ const AdminDashboard = () => {
     students,
     teachers,
     operations,
-    academicYear,
   } = dashboard;
 
   return (

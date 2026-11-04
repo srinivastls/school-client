@@ -256,23 +256,10 @@ const PrincipalFinanceScreen = () => {
     } | undefined)?.total
   );
 
-  const dailyWalletTotal = toAmount(
-    (dailyResponse as unknown as {
-      walletTotal?: unknown;
-    } | undefined)?.walletTotal
-  );
-
-
   const weeklyTotal = toAmount(
     (weeklyResponse as unknown as {
       total?: unknown;
     } | undefined)?.total
-  );
-
-  const weeklyWalletTotal = toAmount(
-    (weeklyResponse as unknown as {
-      walletTotal?: unknown;
-    } | undefined)?.walletTotal
   );
 
 

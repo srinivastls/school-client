@@ -12,7 +12,6 @@ import {
   StudentRegistrationOptionsResponse,
 } from "../types";
 
-import { useUserStore } from "../store/useUserStore";
 import { api } from "./client";
 
 
@@ -48,6 +47,9 @@ const endpoints = {
    */
   registrationOptions:
     "/student/registrationOptions",
+
+  idCard:
+    "/student/{studentId}/id-card",
 };
 
 
@@ -568,6 +570,21 @@ const getStudentsByClass = async ({
   return data;
 };
 
+const generateIdCard = async (
+  studentId: string,
+  formData: FormData
+): Promise<Blob> => {
+  const { data } = await api.post<Blob>(
+    endpoints.idCard.replace("{studentId}", encodeURIComponent(studentId)),
+    formData,
+    {
+      responseType: "blob",
+    }
+  );
+
+  return data;
+};
+
 
 /* ============================================================
    EXPORT
@@ -591,6 +608,7 @@ export const studentServices = {
   promoteDemoteBulk,
 
   getStudentsByClass,
+  generateIdCard,
   processBulkStudentPromotion,
   getPromotionStudents,
 };

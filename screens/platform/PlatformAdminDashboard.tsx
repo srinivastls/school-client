@@ -14,7 +14,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -45,8 +44,6 @@ import { Page } from "../../components";
 import {
   Colors,
   Metrics,
-  CommonStyles,
-  Typography
 } from "../../theme";
 
 import {
@@ -360,6 +357,12 @@ const DASHBOARD_MODULES: DashboardModule[] = [
     route: RootStackScreenNames.PlatformSchools,
   },
   {
+    title: "WhatsApp Services",
+    icon: "💬",
+    accentColor: "#16A34A",
+    route: RootStackScreenNames.PlatformSchools,
+  },
+  {
     title: "Profile",
     icon: "👤",
     accentColor: "#7C3AED",
@@ -510,11 +513,6 @@ const PlatformAdminDashboard = ({
   ] = useState<SortOption>(
     "name"
   );
-
-  const [
-      loggingOut,
-      setLoggingOut,
-    ] = useState(false);
 
 
   const [

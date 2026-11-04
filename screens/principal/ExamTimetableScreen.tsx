@@ -40,7 +40,7 @@ export default function ExamTimetableScreen() {
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const { showAlert, confirm } = useConfirm();
+  const { confirm } = useConfirm();
 
   const loadBase = useCallback(async () => {
     if (!academicYearId) { setLoading(false); setError("No academic year was provided."); return; }

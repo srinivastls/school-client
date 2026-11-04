@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   View,
 } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import {
   NativeStackScreenProps,
@@ -44,43 +43,6 @@ const SplashScreen = ({
   const hasHydrated = useUserStore(
     (state) => state.hasHydrated
   );
-
-
-  useEffect(() => {
-
-    const checkStorage = async () => {
-
-      try {
-
-        const raw =
-          await AsyncStorage.getItem(
-            "userStore"
-          );
-
-        
-
-        
-
-        
-
-      } catch (error) {
-
-        console.error(
-          "SPLASH STORAGE ERROR:",
-          error
-        );
-
-      }
-
-    };
-
-    checkStorage();
-
-  }, [
-    hasHydrated,
-    user,
-    accessToken,
-  ]);
 
 
   useEffect(() => {

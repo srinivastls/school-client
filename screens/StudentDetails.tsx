@@ -25,7 +25,6 @@ import {
   IconButton,
   Portal,
   Snackbar,
-  TextInput,
 } from "react-native-paper";
 
 import {
@@ -44,9 +43,9 @@ import {
 } from "@tanstack/react-query";
 
 import {
-  Page,
   TransactionItem,
 } from "../components";
+import StudentIdCard from "../components/StudentIdCard";
 
 import {
   txnServices,
@@ -1835,6 +1834,19 @@ const feeRows = useMemo(
         ================================================================ */}
 
         {renderActions()}
+
+        <StudentIdCard
+          studentId={String(
+            currentStudent.id ??
+              currentStudent.admissionNo
+          )}
+          admissionNo={
+            currentStudent.admissionNo
+          }
+          photoUrl={
+            currentStudent.photoUrl
+          }
+        />
 
 
         {/* ================================================================

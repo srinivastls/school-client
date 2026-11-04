@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { principalStudentPerformanceTrendServices } from "../../services/principalStudentPerformanceTrendServices";
 import { exportPerformanceTrends } from "../../services/performanceTrendExports";
@@ -41,7 +41,6 @@ export default function PrincipalStudentPerformanceTrendsScreen() {
   useEffect(() => { setStudentId(""); }, [classId]);
   useEffect(() => { loadTrends(); }, [loadTrends]);
 
-  const maxAvg = useMemo(() => Math.max(100, ...(data?.examTrends ?? []).map((e: AnyRecord) => e.classAverage ?? 0)), [data]);
   const chosenClass = options.classes.find((c: AnyRecord) => c.id === classId);
   const doExport = async (format: "pdf" | "csv" | "excel") => {
     if (!data) return;
@@ -80,7 +79,7 @@ export default function PrincipalStudentPerformanceTrendsScreen() {
       </View>
       <View style={styles.panel}>
         <Text style={styles.sectionTitle}>{studentId ? `${data.student?.name ?? "Student"}: exam trend` : `${chosenClass?.displayName ?? "Class"}: average trend`}</Text>
-        {(studentId ? (data.studentTrend ?? []).map((p: AnyRecord) => ({ ...p, value: p.percentage })) : data.examTrends.map((p: AnyRecord) => ({ ...p, value: p.classAverage }))).map((point: AnyRecord, index: number) => <View key={point.examId} style={styles.trendRow}>
+        {(studentId ? (data.studentTrend ?? []).map((p: AnyRecord) => ({ ...p, value: p.percentage })) : data.examTrends.map((p: AnyRecord) => ({ ...p, value: p.classAverage }))).map((point: AnyRecord) => <View key={point.examId} style={styles.trendRow}>
           <View style={styles.trendHeading}><Text style={styles.examName}>{point.examName}</Text><Text style={styles.percent}>{point.value === null || point.value === undefined ? "Pending" : `${point.value}%`}</Text></View>
           <View style={styles.track}><View style={[styles.fill, { width: `${Math.max(0, Math.min(100, point.value ?? 0))}%` }]} /></View>
           <Text style={styles.muted}>Term {point.termNumber}{point.result ? ` · ${point.result}` : ""}</Text>

@@ -12,7 +12,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
   View,
 } from "react-native";
 
@@ -22,7 +21,6 @@ import {
   Card,
   Divider,
   HelperText,
-  IconButton,
   Snackbar,
   Text,
   TextInput,
@@ -42,11 +40,6 @@ import {
   RootStackParamList,
   RootStackScreenNames,
 } from "../../types";
-
-import {
-  Colors,
-  Metrics,
-} from "../../theme";
 
 import {
   platformAdminServices,

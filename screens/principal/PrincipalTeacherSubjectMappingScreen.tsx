@@ -1,16 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert,Platform, FlatList, ScrollView, StyleSheet, Text, View } from "react-native";
+import { FlatList, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
   ActivityIndicator,
   Appbar,
   Button,
   Card,
-  Divider,
   IconButton,
   Menu,
   Searchbar,
   Snackbar,
-  TextInput,
   useTheme,
 } from "react-native-paper";
 import { teacherSubjectMappingServices } from "../../services/teacherSubjectMappingServices";

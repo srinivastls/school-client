@@ -1,5 +1,5 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Platform,
   ScrollView,
@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native";
 import { Button, Card, Divider, Snackbar } from "react-native-paper";
-import { Colors, makeStyles, Metrics } from "../theme";
+import { Colors, makeStyles } from "../theme";
 import { RootStackParamList, RootStackScreenNames } from "../types";
 import { formatToIndianAmount } from "../utils";
 import * as Print from "expo-print";

@@ -18,6 +18,7 @@ import {
 } from "react-native";
 
 import {useConfirm} from "../../components/ConfirmProvider";
+import { WhatsAppServicesSection } from "../../components/WhatsAppServicesSection";
 
 import {
   Avatar,
@@ -54,9 +55,7 @@ import {
 
 import {
   Colors,
-  Metrics,
 } from "../../theme";
-import { RefreshControl } from "react-native-gesture-handler";
 
 
 /* ============================================================
@@ -2082,6 +2081,8 @@ const confirmPermanentDelete = async () => {
                 </Button>
               )}
             </SectionCard>
+
+            <WhatsAppServicesSection schoolId={school.id} />
 
             {/* =================================================
                 SUBSCRIPTION

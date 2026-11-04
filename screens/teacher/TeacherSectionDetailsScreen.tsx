@@ -126,8 +126,6 @@ const TeacherSectionDetailsScreen = () => {
   const {
     sectionId,
     classId,
-    classNumber,
-    sectionName,
   } = route.params;
 
   const { width } =

@@ -28,6 +28,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 
 import { adminAttendanceLeaveServices } from "../../services";
+import { useConfirm } from "../../components/ConfirmProvider";
 
 /* ============================================================
    TYPES
@@ -128,6 +129,8 @@ const getErrorMessage = (
 ============================================================ */
 
 const AdminTeacherAttendance = () => {
+  const { confirm } = useConfirm();
+
   const [selectedDate, setSelectedDate] = useState(
     dayjs().format("DD/MM/YYYY")
   );
@@ -481,6 +484,25 @@ const AdminTeacherAttendance = () => {
         };
       }),
     };
+
+    const alreadySubmitted = teachers.some(
+      (teacher) => teacher.attendance != null
+    );
+
+    if (alreadySubmitted) {
+      const shouldOverride = await confirm({
+        title: "Attendance Already Submitted",
+        message:
+          "Teacher attendance for this date has already been submitted. Do you want to submit again and override it?",
+        confirmText: "Override & Submit",
+        cancelText: "Cancel",
+        destructive: true,
+      });
+
+      if (!shouldOverride) {
+        return;
+      }
+    }
 
     try {
       await markAttendanceMutation.mutateAsync(

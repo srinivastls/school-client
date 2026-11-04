@@ -874,6 +874,32 @@ const classes = getItems(classesResponse, "classes");
 
     },
 
+    {
+      title: "Coupons",
+
+      subtitle:
+        "Create and manage school coupons",
+
+      icon:
+        "ticket-confirmation-outline",
+
+      iconBackground:
+        "#F3E8FF",
+
+      iconColor:
+        "#7E22CE",
+
+      section:
+        "Administration",
+
+      onPress: () => {
+        navigation.navigate(
+          RootStackScreenNames.CouponList
+        );
+      },
+
+    },
+
 
     {
       title: "Audit Logs",

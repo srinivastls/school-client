@@ -594,6 +594,23 @@ const saveAttendance = async () => {
     return;
   }
 
+  const alreadySubmitted = attendanceData.students.some(
+    (student) => student.attendance != null
+  );
+
+  if (alreadySubmitted) {
+    const shouldOverride = await confirm({
+      title: "Attendance Already Submitted",
+      message:
+        "Attendance for this date has already been submitted. Do you want to submit again and override it?",
+      confirmText: "Override & Submit",
+      cancelText: "Cancel",
+      destructive: true,
+    });
+
+    if (!shouldOverride) return;
+  }
+
   try {
     setSaving(true);
 

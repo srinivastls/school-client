@@ -153,7 +153,7 @@ const SectionManagementScreen = () => {
   const [sectionFilter, setSectionFilter] = useState<"all" | "assigned" | "unassigned">("all");
   const [actionMenuSection, setActionMenuSection] = useState<ManagedSection | null>(null);
 
-  const { showAlert ,confirm} = useConfirm();
+  const { confirm} = useConfirm();
 const yearsQuery = useQuery({
   queryKey: ["section-management-years"],
   queryFn: () => academicYearServices.getAcademicYears(),

@@ -22,7 +22,6 @@ import { PrincipalParentsScreen } from "../screens/principal/PrincipalParentsScr
 import { PrincipalClassesScreen } from "../screens/principal/PrincipalClassesScreen";
 import { PrincipalClassStudentsScreen } from "../screens/principal/PrincipalClassStudentsScreen";
 import { PrincipalFinanceScreen } from "../screens/principal/PrincipalFinanceScreen";
-import { Component } from "react";
 
 export const RootScreens: Screen[] = [
   {

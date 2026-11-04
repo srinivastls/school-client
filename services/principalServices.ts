@@ -1,5 +1,4 @@
 import {api} from "./client";
-import { TeacherProfileResponse } from "./teacherServices";
 
 const getTeachers = async () => {
   const response = await api.get(
