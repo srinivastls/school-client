@@ -851,7 +851,7 @@ ListFooterComponent={
         Select a child to continue
       </Text>
     </View>
-  ) : null
+  ) : undefined
 }
       />
 

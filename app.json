@@ -6,11 +6,6 @@
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "updates": {
       "fallbackToCacheTimeout": 0
     },
@@ -27,7 +22,7 @@
       "bundleIdentifier": "com.soir.shikshavega.app"
     },
     "android": {
-      "edgeToEdgeEnabled": true,
+      
   "adaptiveIcon": {
     "foregroundImage": "./assets/adaptive-icon.png",
     "backgroundColor": "#FFFFFF"
@@ -58,11 +53,12 @@
   "expo-asset",
   "expo-font",
   [
-    "react-native-edge-to-edge",
+    "expo-splash-screen",
     {
-      "android": {
-        "parentTheme": "Default"
-      }
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff",
+      "imageWidth": 200
     }
   ]
 ]

@@ -8,6 +8,7 @@ import {
   ScrollView,
   View,
   Text,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -1909,9 +1910,8 @@ const PrincipalCollectFeeScreen =
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
-
+function useStyles() {
+  return StyleSheet.create({
     container: {
       flex: 1,
 
@@ -2232,7 +2232,7 @@ const useStyles =
         "#252525",
     },
 
-  }));
+  })};
 
 
 export {

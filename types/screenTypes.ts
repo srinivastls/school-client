@@ -85,6 +85,7 @@ export enum RootStackScreenNames {
   TeacherAttendance = "TeacherAttendance",
   TeacherReports = "TeacherReports",
   SectionManagement = "SectionManagement",
+  IdCardGeneration = "IdCardGeneration",
 
   BulkImport = "BulkImport",
   // Admin Module
@@ -217,6 +218,7 @@ export type RootStackParamList = {
 [RootStackScreenNames.TeacherResults]: {
   academicYearId: string;
 };
+
 [RootStackScreenNames.AdminTeacherAttendance]: {
   date: string;
 };
@@ -299,6 +301,9 @@ export type RootStackParamList = {
   [RootStackScreenNames.PrincipalFinance]: undefined;
   [RootStackScreenNames.PrincipalDashboard]: undefined;
   [RootStackScreenNames.PrincipalAcademics]: undefined;
+  [RootStackScreenNames.IdCardGeneration]: {
+    academicYearId: string;
+  };
   [RootStackScreenNames.PrincipalFeeCollection]: {
     admissionNo?: string;
   } | undefined;

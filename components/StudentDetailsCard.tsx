@@ -1,6 +1,6 @@
 import { useNavigation } from "@react-navigation/native";
 import React from "react";
-import { Text, View } from "react-native";
+import { Text, View,StyleSheet } from "react-native";
 import { Button, Card } from "react-native-paper";
 
 import { Colors, makeStyles, Metrics } from "../theme";
@@ -9,30 +9,36 @@ import { formatToIndianAmount } from "../utils";
 import { getTotalFee } from "../utils/studentUtils";
 import { Icon } from "./icon";
 
-const useStyles = makeStyles(() => ({
-  titleRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: Metrics.x1,
-  },
 
-  name: {
-    fontWeight: "bold",
-  },
 
-  text: {
-    marginBottom: Metrics.x1,
-    color: Colors.subtext,
-  },
+function useStyles() {
+  return makeStyles(() =>
+    StyleSheet.create({
+      titleRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        marginBottom: Metrics.x1,
+      },
 
-  value: {
-    color: Colors.text,
-  },
+      name: {
+        fontWeight: "bold",
+      },
 
-  sibling: {
-    textDecorationLine: "underline",
-  },
-}));
+      text: {
+        marginBottom: Metrics.x1,
+        color: Colors.subtext,
+      },
+
+      value: {
+        color: Colors.text,
+      },
+
+      sibling: {
+        textDecorationLine: "underline",
+      },
+    })
+  );
+};
 
 const StudentDetailsCard = ({
   student,
@@ -41,7 +47,7 @@ const StudentDetailsCard = ({
   student: Student;
   onSiblingPress: (admissionNumber: string) => void;
 }) => {
-  const styles = useStyles();
+  const styles = useStyles()();
   const navigation = useNavigation<any>();
 
   const {

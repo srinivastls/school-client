@@ -767,12 +767,12 @@ const useStyles = makeStyles(() => {
     container: {
       flex: 1,
       margin: Metrics.x5,
-      justifyContent: "center",
+      justifyContent: "center" as const,
     },
 
     logoContainer: {
       width: "100%",
-      alignItems: "center",
+      alignItems: "center" as const,
       marginBottom: Metrics.x3,
     },
 
@@ -780,7 +780,7 @@ const useStyles = makeStyles(() => {
       height: 100,
       width: 100,
       borderRadius: 75,
-      resizeMode: "contain",
+      resizeMode: "contain" as const,
     },
 
     textInput: {
@@ -794,7 +794,7 @@ const useStyles = makeStyles(() => {
     },
 
     loginHint: {
-      textAlign: "center",
+      textAlign: "center" as const,
       marginTop: Metrics.x2,
       color: Colors.subtext,
       fontSize: 13,

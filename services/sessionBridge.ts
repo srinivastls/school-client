@@ -23,7 +23,6 @@ export function handleSessionExpired(): Promise<void> {
 
   expirationPromise = (async () => {
     try {
-      console.log("[AUTH] Refresh failed; redirecting to Login.");
       await sessionExpiredHandler?.();
     } catch (error) {
       console.error("[AUTH] Session expiration handler failed:", error);

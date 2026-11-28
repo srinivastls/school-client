@@ -8,11 +8,13 @@ import {
   Text,
   View,
 } from "react-native";
+import { api } from "../services/client";
 import * as DocumentPicker from "expo-document-picker";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { Picker } from "@react-native-picker/picker";
 import { encode } from "base64-arraybuffer";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { academicYearServices } from "../services/academicYearServices";
 import { studentServices } from "../services/studentServices";
@@ -174,75 +176,149 @@ const StudentIdCard = ({ studentId, admissionNo, photoUrl }: Props) => {
     setSelectedPhoto(asset);
   };
 
-  const openPdf = async (pdf: Blob) => {
-    if (Platform.OS === "web") {
-      const pdfUrl = URL.createObjectURL(pdf);
-      const link = document.createElement("a");
-      link.href = pdfUrl;
-      link.download = `student-${admissionNo}-id-card.pdf`;
-      link.click();
-      URL.revokeObjectURL(pdfUrl);
-      return;
+ 
+const DOWNLOAD_FOLDER_KEY = "student_id_card_download_folder";
+
+const openPdf = async (pdf: Blob | ArrayBuffer) => {
+  const fileName = `student-${admissionNo}-id-card.pdf`;
+
+  // WEB: Direct browser download
+  if (Platform.OS === "web") {
+    const blob =
+      pdf instanceof Blob
+        ? pdf
+        : new Blob([pdf], { type: "application/pdf" });
+
+    const pdfUrl = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = pdfUrl;
+    link.download = fileName;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setTimeout(() => URL.revokeObjectURL(pdfUrl), 1000);
+    return;
+  }
+
+  // ANDROID: Convert PDF to Base64
+  const buffer =
+    pdf instanceof ArrayBuffer
+      ? pdf
+      : await pdf.arrayBuffer();
+
+  const base64 = encode(buffer);
+
+  // Check previously selected Downloads folder
+  let directoryUri = await AsyncStorage.getItem(
+    DOWNLOAD_FOLDER_KEY
+  );
+
+  // Ask user only on first download
+  if (!directoryUri) {
+    const permission =
+      await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+
+    if (!permission.granted) {
+      throw new Error("Please select a folder to save the ID card.");
     }
 
-    const buffer = await pdf.arrayBuffer();
-    const uri = `${FileSystem.cacheDirectory}student-${admissionNo}-id-card.pdf`;
-    await FileSystem.writeAsStringAsync(uri, encode(buffer), {
-      encoding: FileSystem.EncodingType.Base64,
-    });
+    directoryUri = permission.directoryUri;
 
-    if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(uri, {
-        mimeType: "application/pdf",
-        dialogTitle: "Open student ID card",
-      });
-    } else {
-      throw new Error("PDF sharing is not available on this device.");
+    await AsyncStorage.setItem(
+      DOWNLOAD_FOLDER_KEY,
+      directoryUri
+    );
+  }
+
+  try {
+    // Create PDF inside remembered folder
+    const fileUri =
+      await FileSystem.StorageAccessFramework.createFileAsync(
+        directoryUri,
+        fileName,
+        "application/pdf"
+      );
+
+    await FileSystem.writeAsStringAsync(
+      fileUri,
+      base64,
+      {
+        encoding: FileSystem.EncodingType.Base64,
+      }
+    );
+
+  } catch (error) {
+    // Permission may have been revoked.
+    await AsyncStorage.removeItem(DOWNLOAD_FOLDER_KEY);
+
+    throw new Error(
+      "Could not access the saved Downloads folder. Please generate again and select Downloads."
+    );
+  }
+};
+
+
+const generate = async () => {
+  if (!studentId) {
+    setError("Student information is missing.");
+    return;
+  }
+
+  setGenerating(true);
+  setError("");
+
+  try {
+    const formData = new FormData();
+
+    // Academic year
+    if (academicYearId) {
+      formData.append("academicYearId", academicYearId);
     }
-  };
 
-  const generate = async () => {
-    if (!studentId) {
-      setError("Student information is missing.");
-      return;
-    }
-
-    setGenerating(true);
-    setError("");
-
-    try {
-      const formData = new FormData();
-
-      if (selectedPhoto) {
-        if (Platform.OS === "web") {
-          const browserFile = (selectedPhoto as DocumentPicker.DocumentPickerAsset & {
+    // Student photo
+    if (selectedPhoto) {
+      if (Platform.OS === "web") {
+        const browserFile = (
+          selectedPhoto as DocumentPicker.DocumentPickerAsset & {
             file?: File;
-          }).file;
-          if (!browserFile) {
-            throw new Error("The selected photo could not be read.");
           }
-          formData.append("photo", browserFile, selectedPhoto.name);
-        } else {
-          formData.append("photo", {
-            uri: selectedPhoto.uri,
-            name: selectedPhoto.name,
-            type: selectedPhoto.mimeType ?? "image/jpeg",
-          } as unknown as Blob);
+        ).file;
+
+        if (!browserFile) {
+          throw new Error("Unable to read selected photo.");
         }
-      }
 
-      if (academicYearId) {
-        formData.append("academicYearId", academicYearId);
+        formData.append("photo", browserFile, selectedPhoto.name);
+      } else {
+        formData.append(
+          "photo",
+          {
+            uri: selectedPhoto.uri,
+            name: selectedPhoto.name || "student-photo.jpg",
+            type: selectedPhoto.mimeType || "image/jpeg",
+          } as any
+        );
       }
-
-      const pdf = await studentServices.generateIdCard(studentId, formData);
-      await openPdf(pdf);
-    } catch (requestError) {
-      setError(await getErrorMessage(requestError));
-    } finally {
-      setGenerating(false);
     }
-  };
+
+    const pdf = await studentServices.generateIdCard(
+      studentId,
+      formData
+    );
+
+
+    await openPdf(pdf);
+
+  } catch (err) {
+    console.error("ID CARD ERROR:", err);
+    setError(await getErrorMessage(err));
+  } finally {
+    setGenerating(false);
+  }
+};
 
   return (
     <View style={styles.card}>

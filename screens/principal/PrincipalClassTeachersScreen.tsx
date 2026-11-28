@@ -10,6 +10,7 @@ import {
   FlatList,
   Modal,
   RefreshControl,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -2327,8 +2328,8 @@ const formatDate = (
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
 
     /* ========================================================
        PAGE
@@ -3364,7 +3365,7 @@ const useStyles =
         Colors.errorBg,
     },
 
-  }));
+  })};
 
 
 export {

@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
   useWindowDimensions,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -2766,9 +2767,11 @@ const EditStudentScreen = ({
                   loadingRegistrationOptions
                 }
                 onPress={
-                  handleSubmit(
-                    onSubmit
-                  )
+                  () => {
+                    void handleSubmit(
+                      onSubmit
+                    )();
+                  }
                 }
                 style={
                   styles.submitButton
@@ -2850,12 +2853,9 @@ const EditStudentScreen = ({
    STYLES
 ============================================================================ */
 
-const useStyles = makeStyles(
-  () => {
-
-    return {
-
-      /* ======================================================================
+function useStyles() {
+  return StyleSheet.create({
+    /* ======================================================================
          PAGE
       ====================================================================== */
 
@@ -3803,9 +3803,9 @@ const useStyles = makeStyles(
         height:
           Metrics.x5,
       },
-    };
+    });
   }
-);
+;
 
 export {
   EditStudentScreen,

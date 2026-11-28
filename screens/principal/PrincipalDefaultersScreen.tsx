@@ -10,6 +10,7 @@ import {
   Text,
   View,
   Platform,
+  StyleSheet
 } from "react-native";
 
 import {
@@ -28,7 +29,7 @@ import {
 } from "@react-navigation/native-stack";
 
 import DropDownPicker from "react-native-dropdown-picker";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import * as Print from "expo-print";
 
@@ -1295,7 +1296,7 @@ const PrincipalDefaultersScreen = () => {
                 percentage.
               </Text>
             </View>
-          ) : null
+          ) : undefined
         }
 
         refreshControl={
@@ -1358,8 +1359,8 @@ const PrincipalDefaultersScreen = () => {
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
     /* ========================================================
        CONTAINER
     ======================================================== */
@@ -2033,7 +2034,7 @@ classSummaryStudents: {
 
       lineHeight: 18,
     },
-  }));
+  })};
 
 export {
   PrincipalDefaultersScreen,

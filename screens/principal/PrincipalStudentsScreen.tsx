@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -59,7 +60,7 @@ import {
 
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import * as XLSX from "xlsx";
 
 /* ============================================================
@@ -2144,11 +2145,9 @@ const formatNumber = (
    STYLES
 ============================================================ */
 
-const useStyles = makeStyles(
-  () => {
-    return {
-
-      /* ======================================================
+function useStyles() {
+  return StyleSheet.create({
+    /* ======================================================
          PAGE
       ====================================================== */
 
@@ -3071,9 +3070,9 @@ collectFeeText: {
 
         fontSize: 16,
       },
-    };
+    });
   }
-);
+;
 
 
 /* ============================================================

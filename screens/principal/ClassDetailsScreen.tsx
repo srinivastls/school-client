@@ -20,6 +20,7 @@ import {
   Modal,
   Pressable,
   Text,
+  StyleSheet,
   TouchableOpacity,
   useWindowDimensions,
   View,

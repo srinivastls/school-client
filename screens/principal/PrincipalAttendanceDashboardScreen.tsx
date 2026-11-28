@@ -8,6 +8,7 @@ import {
   FlatList,
   View,
   Text,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -1530,8 +1531,8 @@ const PrincipalAttendanceDashboardScreen =
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
 
     /* ==========================================================
        CONTAINER
@@ -2539,7 +2540,7 @@ const useStyles =
       borderRadius: 10,
     },
 
-  }));
+  })};
 
 
 export {

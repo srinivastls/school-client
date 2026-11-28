@@ -4,6 +4,7 @@ import {
   FlatList,
   View,
   Text,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -871,9 +872,8 @@ const PrincipalClassesScreen = () => {
    STYLES
 ============================================================================ */
 
-const useStyles = makeStyles(() => {
-
-  return {
+function useStyles() {
+  return StyleSheet.create({
 
     /* ========================================================================
        CONTAINER
@@ -1519,9 +1519,9 @@ const useStyles = makeStyles(() => {
         10,
     },
 
-  };
+  });
 
-});
+};
 
 
 export {

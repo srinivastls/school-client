@@ -12,6 +12,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -37,7 +38,7 @@ import * as Print from "expo-print";
 
 import * as Sharing from "expo-sharing";
 
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 
 import * as XLSX from "xlsx";
 
@@ -2728,7 +2729,7 @@ ${rows}
           }
 
           ListFooterComponent={
-            renderEmpty()
+            renderEmpty() ?? undefined
           }
 
           contentContainerStyle={
@@ -2796,8 +2797,8 @@ ${rows}
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
 
     /* ========================================================
        CONTAINER
@@ -3642,7 +3643,7 @@ const useStyles =
         "center",
     },
 
-  }));
+  })};
 
 
 export {

@@ -313,6 +313,7 @@ import TeacherStudentPerformanceTrendsScreen from "./screens/teacher/TeacherStud
 import TeacherReportCardsScreen from "./screens/teacher/TeacherReportCardsScreen";
 
 import BulkImportExportScreen from "./screens/principal/BulkImportExportScreen";
+import BulkStudentIdCards from "./screens/BulkStudentIdCards";
 
 const RootStack =
 
@@ -727,6 +728,20 @@ export default function App() {
               options={{
 
                 headerTitle: "Timetable Management",
+
+              }}
+
+            />
+
+            <RootStack.Screen
+
+              name={RootStackScreenNames.IdCardGeneration}
+
+              component={BulkStudentIdCards}
+
+              options={{
+
+                headerTitle: "ID Card Generation",
 
               }}
 

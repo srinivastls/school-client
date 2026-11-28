@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { Text, View,StyleSheet } from "react-native";
 import { Card } from "react-native-paper";
 
 import { makeStyles, Metrics } from "../theme";
@@ -75,11 +75,12 @@ const TransactionItem = ({
   );
 };
 
-const useStyles = makeStyles(() => ({
-  card: {
-    marginBottom: Metrics.x2,
-    marginHorizontal: Metrics.x1,
-  },
+const useStyles = () => {
+  return StyleSheet.create({
+    card: {
+      marginBottom: Metrics.x2,
+      marginHorizontal: Metrics.x1,
+    },
 
   titleRow: {
     flexDirection: "row",
@@ -94,6 +95,6 @@ const useStyles = makeStyles(() => ({
   txnId: {
     marginBottom: Metrics.x1,
   },
-}));
+})};
 
 export { TransactionItem };

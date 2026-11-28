@@ -79,7 +79,7 @@ const useTrackerItemStyles = makeStyles(() => ({
 
   paid: {
     fontSize: 20,
-    fontWeight: "bold",
+    fontWeight: "bold" as const,
   },
 
   total: {

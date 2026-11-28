@@ -2434,7 +2434,7 @@ const finalizeMarks = async () => {
 
             </View>
 
-          ) : null
+          ) : undefined
 
         }
 
@@ -2514,7 +2514,7 @@ const finalizeMarks = async () => {
 
             </View>
 
-          ) : null
+          ) : undefined
 
         }
 

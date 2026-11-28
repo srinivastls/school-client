@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import {  FlatList, Text, View } from "react-native";
+import {  FlatList, Text, View,StyleSheet } from "react-native";
 import { Avatar, IconButton, Snackbar, TouchableRipple } from "react-native-paper";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -332,12 +332,13 @@ if (item.route === "PrincipalExamSubjects") {
   </View>;
 };
 
-const useStyles = makeStyles(() => ({
-  container: { flex: 1, backgroundColor: "#F7F8FC" },
-  list: { paddingHorizontal: Metrics.x4, paddingTop: Metrics.x4, paddingBottom: Metrics.x8 },
-  columnWrapper: { justifyContent: "space-between" },
-  platformHeader: { minHeight: 68, paddingHorizontal: Metrics.x3, paddingVertical: Metrics.x2, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E9EAF0", borderRadius: 16, marginBottom: Metrics.x4, elevation: 1 },
-  platformBrand: { flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0 },
+function useStyles() {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: "#F7F8FC" },
+    list: { paddingHorizontal: Metrics.x4, paddingTop: Metrics.x4, paddingBottom: Metrics.x8 },
+    columnWrapper: { justifyContent: "space-between" },
+    platformHeader: { minHeight: 68, paddingHorizontal: Metrics.x3, paddingVertical: Metrics.x2, flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E9EAF0", borderRadius: 16, marginBottom: Metrics.x4, elevation: 1 },
+    platformBrand: { flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0 },
   platformLogo: { backgroundColor: Colors.brandPrimary, marginRight: Metrics.x2 },
   platformBrandText: { flex: 1, minWidth: 0 },
   platformName: { fontSize: 15, fontWeight: "800", color: "#171717" },
@@ -371,6 +372,6 @@ const useStyles = makeStyles(() => ({
   openModule: { fontSize: 10, fontWeight: "800", color: Colors.brandPrimary },
   openArrow: { fontSize: 15, fontWeight: "800", color: Colors.brandPrimary },
   snackbar: { backgroundColor: "#252525", borderRadius: 10 },
-}));
+})};
 
 export { PrincipalAcademicsScreen };

@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -866,9 +867,8 @@ const TeacherSectionStudentsScreen =
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
-
+function useStyles() {
+  return StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor:
@@ -1217,7 +1217,7 @@ const useStyles =
       fontWeight: "800",
     },
 
-  }));
+  })};
 
 
 export {

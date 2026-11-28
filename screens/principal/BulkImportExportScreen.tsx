@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {ActivityIndicator,Alert,Modal,Platform,ScrollView,Text,TextInput,TouchableOpacity,View} from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import {encode} from 'base64-arraybuffer';
 import {commitBulkImport,createIndividualStaff,downloadBulkExport,getBulkMetadata,getExportFilterOptions,validateBulkImport} from '../../services/bulkImportExportServices';

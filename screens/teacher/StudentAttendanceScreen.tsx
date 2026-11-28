@@ -13,6 +13,7 @@ import {
   RefreshControl,
   Text,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -1687,8 +1688,8 @@ const StudentAttendanceScreen = () => {
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor:
@@ -2209,7 +2210,7 @@ const useStyles =
     snackbar: {
       borderRadius: 10,
     },
-  }));
+  })};
 
 export {
   StudentAttendanceScreen,

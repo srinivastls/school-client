@@ -4,6 +4,7 @@ import {
   FlatList,
   Text,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -1245,7 +1246,8 @@ const PrincipalFinanceScreen = () => {
    STYLES
 ============================================================ */
 
-const useStyles = makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
 
   /* ==========================================================
      CONTAINER
@@ -1871,7 +1873,7 @@ const useStyles = makeStyles(() => ({
     borderRadius: 10,
   },
 
-}));
+})};
 
 
 export {

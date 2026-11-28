@@ -129,7 +129,7 @@ const FEATURES: FeatureDefinition[] = [
 
 export const AdminFeatureMenu = ({ navigation }: Props) => (
   <SafeAreaView style={styles.safeArea}>
-    <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+    <StatusBar barStyle="dark-content" />
     <ScrollView
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}

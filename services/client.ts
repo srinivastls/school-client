@@ -11,11 +11,12 @@ export const api = axios.create({
   baseURL: //"http://localhost:3000/api",
       //"http://10.81.53.179:3000/api",
     //"http://10.61.4.100:3000/api",
-   "https://school-server-production-41f8.up.railway.app/api",
+   //"https://school-server-production-41f8.up.railway.app/api",
+   "https://school-management-api-gateway.vercel.app/api",
    //"https://school-management-d0ccfbbd10d1.herokuapp.com/api",
   timeout: 50000,
   headers: {
-    "Content-Type": "application/json",
+    "Accept": "application/json",
   },
 });
 
@@ -82,6 +83,7 @@ api.interceptors.request.use(
           "x-access-token": state.accessToken,
         };
       }
+
     } catch (error) {
       console.error("[AUTH] Could not read stored token:", error);
     }
@@ -135,7 +137,6 @@ const refreshAccessToken = (): Promise<string | null> => {
 
       api.defaults.headers.common["x-access-token"] = newAccessToken;
 
-      console.log("[AUTH] Access token refreshed successfully.");
       return newAccessToken;
     } catch (error) {
       const refreshError = error as AxiosError<ApiErrorResponse>;
@@ -168,13 +169,21 @@ const refreshAccessToken = (): Promise<string | null> => {
 };
 
 api.interceptors.response.use(
-  (response) => response,
+  
+  (response) => {
+
+    return response;
+  },
+
   async (error: AxiosError<ApiErrorResponse>) => {
+    
     const originalRequest =
       error.config as RetryableRequestConfig | undefined;
 
     const status = error.response?.status;
     const data = error.response?.data;
+
+    
 
     // Keep this condition aligned with your backend's actual error response.
     const tokenExpired =

@@ -183,7 +183,6 @@ const ParentChildDetailsScreen =
 
         <FlatList
           data={[]}
-          renderItem={null}
           showsVerticalScrollIndicator={
             false
           }

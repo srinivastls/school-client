@@ -111,7 +111,7 @@ const useNavStyles = makeStyles(
 
       flex: 1,
 
-      alignItems: "center",
+      alignItems: "center" as const,
 
       marginBottom:
         Metrics.x4,

@@ -1,3 +1,4 @@
+import { Platform } from "expo";
 import {
   ClassStudentCountsResponse,
   CreateStudentFormFields,
@@ -13,6 +14,7 @@ import {
 } from "../types";
 
 import { api } from "./client";
+import { get } from "react-hook-form";
 
 
 const endpoints = {
@@ -567,24 +569,58 @@ const getStudentsByClass = async ({
       }
     );
 
+
+
   return data;
 };
+
+
+
+
 
 const generateIdCard = async (
   studentId: string,
   formData: FormData
-): Promise<Blob> => {
-  const { data } = await api.post<Blob>(
-    endpoints.idCard.replace("{studentId}", encodeURIComponent(studentId)),
+): Promise<ArrayBuffer> => {
+  const { data } = await api.post<ArrayBuffer>(
+    `/student/${encodeURIComponent(studentId)}/id-card`,
     formData,
     {
-      responseType: "blob",
+      responseType: "arraybuffer",
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      transformRequest: [(data) => data],
     }
   );
 
   return data;
 };
 
+
+
+const generateBulkIdCards = async (
+  studentIds: string[],
+  academicYearId?: string
+): Promise<ArrayBuffer> => {
+  const { data } = await api.post<ArrayBuffer>(
+    "/students/id-cards/bulk",
+    {
+      studentIds,
+      ...(academicYearId ? { academicYearId } : {}),
+    },
+    {
+      responseType: "arraybuffer",
+      timeout: 120000,
+      headers: {
+        Accept: "application/pdf",
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  return data;
+};
 
 /* ============================================================
    EXPORT
@@ -609,6 +645,7 @@ export const studentServices = {
 
   getStudentsByClass,
   generateIdCard,
+  generateBulkIdCards,
   processBulkStudentPromotion,
   getPromotionStudents,
 };

@@ -105,7 +105,7 @@ export default function ParentResultsScreen() {
         <View style={styles.subjectRow}><View style={styles.subjectInfo}><Text variant="titleMedium">{item.subject.name}</Text><Text variant="bodySmall" style={styles.meta}>{item.subject.code || "Subject"} · Pass mark {item.passingMarks}</Text></View>
         <View style={styles.score}><Text variant="titleMedium">{item.status === "NOT_AVAILABLE" ? "—" : item.isAbsent ? "AB" : `${item.marksObtained ?? "—"} / ${item.maxMarks}`}</Text><Chip compact>{item.status.replaceAll("_", " ")}</Chip></View></View>
       </Card.Content></Card>}
-      ListEmptyComponent={selectedExam ? <Text style={styles.empty}>No subject marks available for this exam.</Text> : null}
+      ListEmptyComponent={selectedExam ? <Text style={styles.empty}>No subject marks available for this exam.</Text> : undefined}
     />
   </View>;
 }

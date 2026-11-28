@@ -9,6 +9,7 @@ import {
   FlatList,
   RefreshControl,
   Text,
+  StyleSheet,
   View,
 } from "react-native";
 
@@ -1515,10 +1516,10 @@ useEffect(() => {
               academicYearsQuery
                 .isFetching
             }
-            onRefresh={() =>
-              academicYearsQuery
+            onRefresh={() => {
+              void academicYearsQuery
                 .refetch()
-            }
+            }}
           />
         }
       />
@@ -2041,8 +2042,8 @@ useEffect(() => {
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
     /* ========================================================
        CONTAINER
     ======================================================== */
@@ -3019,11 +3020,7 @@ const useStyles =
     snackbar: {
       borderRadius: 10,
     },
-  }));
-
-/* ============================================================
-   EXPORT
-============================================================ */
+  })};
 
 export {
   AcademicYearManagementScreen,

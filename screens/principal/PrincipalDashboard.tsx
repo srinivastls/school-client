@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
-  
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -527,6 +527,19 @@ const classes = getItems(classesResponse, "classes");
       onPress: () => {
         navigation.navigate(
           RootStackScreenNames.ImportExport as never
+        );
+      },
+    },
+    {
+      title: "ID Card Generation",
+      subtitle: "Generate ID cards for students",
+      icon: "card-account-details",
+      iconBackground: "#F0F9FF",
+      iconColor: "#1D4ED8",
+      section: "Administration",
+      onPress: () => {
+        navigation.navigate(
+          RootStackScreenNames.IdCardGeneration as never
         );
       },
     },
@@ -2152,10 +2165,8 @@ const getGreeting = () => {
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => {
-
-    return {
+function useStyles() {
+  return StyleSheet.create({
 
       /* ======================================================
          PAGE
@@ -2225,10 +2236,10 @@ const useStyles =
 
       platformBrand: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         flex: 1,
 
@@ -2241,22 +2252,22 @@ const useStyles =
 ====================================================== */
 
 tilesGrid: {
-  flexDirection: "row",
-  flexWrap: "wrap",
+  flexDirection: "row" as const,
+  flexWrap: "wrap" as const,
   marginHorizontal: -4,
 },
 
 tilesGridMobile: {
-  flexDirection: "row",
-  flexWrap: "wrap",
+  flexDirection: "row" as const,
+  flexWrap: "wrap" as const,
 },
 
 tileWrapper: {
-  width: "33.333%",
+  width: "33.333%" as const,
 },
 
 tileWrapperDesktop: {
-  width: "33.333%",
+  width: "33.333%" as const,
 },
 
 tileTouchable: {
@@ -2277,30 +2288,30 @@ tileContent: {
   minHeight: 110,
   paddingVertical: 12,
   paddingHorizontal: 3,
-  alignItems: "center",
-  justifyContent: "center",
+  alignItems: "center" as const,
+  justifyContent: "center" as const,
 },
 
 tileIconWrapper: {
   width: 54,
   height: 54,
   borderRadius: 16,
-  alignItems: "center",
-  justifyContent: "center",
+  alignItems: "center"  as const,
+  justifyContent: "center" as const,
   marginBottom: 9,
 },
 
 tileIcon: {
-  margin: 0,
-  backgroundColor: "transparent",
+  margin: 0 as const,
+  backgroundColor: "transparent" as const,
 },
 
 tileTitle: {
   fontSize: 11,
   lineHeight: 15,
-  fontWeight: "700",
+  fontWeight: "700" as const,
   color: "#171717",
-  textAlign: "center",
+  textAlign: "center" as const,
 },
 
 tileSubtitle: {
@@ -2322,14 +2333,14 @@ summarySection: {
 
 summarySectionTitle: {
   fontSize: 20,
-  fontWeight: "800",
+  fontWeight: "800" as const,
   color: "#171717",
   marginBottom: Metrics.x3,
 },
 
 summaryGrid: {
-  flexDirection: "row",
-  flexWrap: "wrap",
+  flexDirection: "row" as const,
+  flexWrap: "wrap" as const,
   marginHorizontal: -4,
 },
 
@@ -2351,32 +2362,32 @@ summaryCard: {
 summaryCardContent: {
   paddingVertical: 14,
   paddingHorizontal: 12,
-  alignItems: "flex-start",
+  alignItems: "flex-start" as const,
 },
 
 summaryIconWrapper: {
   width: 46,
   height: 46,
   borderRadius: 14,
-  alignItems: "center",
-  justifyContent: "center",
+  alignItems: "center" as const,
+  justifyContent: "center" as const,
   marginBottom: 10,
 },
 
 summaryIcon: {
-  margin: 0,
+  margin: 0 as const,
 },
 
 summaryValue: {
   fontSize: 25,
-  fontWeight: "800",
+  fontWeight: "800" as const,
   color: "#171717",
   marginBottom: 3,
 },
 
 summaryTitle: {
   fontSize: 12,
-  fontWeight: "600",
+  fontWeight: "600" as const,
   color: Colors.subtext,
 },
 
@@ -2400,7 +2411,7 @@ summaryTitle: {
       platformName: {
         fontSize: 16,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         color: "#171717",
       },
@@ -2418,10 +2429,10 @@ summaryTitle: {
 
       platformActions: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         marginLeft:
           Metrics.x2,
@@ -2442,10 +2453,10 @@ summaryTitle: {
 
       profileButton: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         paddingVertical:
           Metrics.x1,
@@ -2480,7 +2491,7 @@ summaryTitle: {
       profileName: {
         fontSize: 13,
 
-        fontWeight: "700",
+        fontWeight: "700" as const,
 
         color: "#171717",
       },
@@ -2528,7 +2539,7 @@ summaryTitle: {
         color:
           Colors.subtext,
 
-        fontWeight: "600",
+        fontWeight: "600" as const,
 
         marginBottom:
           Metrics.x1,
@@ -2538,7 +2549,7 @@ summaryTitle: {
       pageTitle: {
         fontSize: 30,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         color: "#171717",
       },
@@ -2578,13 +2589,13 @@ summaryTitle: {
 
       schoolHeroRow: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         justifyContent:
-          "space-between",
+          "space-between" as const,
       },
 
 
@@ -2599,7 +2610,7 @@ summaryTitle: {
       schoolHeroEyebrow: {
         fontSize: 10,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         letterSpacing: 1,
 
@@ -2614,7 +2625,7 @@ summaryTitle: {
       schoolHeroTitle: {
         fontSize: 23,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         color: "#FFFFFF",
       },
@@ -2639,10 +2650,10 @@ summaryTitle: {
         borderRadius: 20,
 
         alignItems:
-          "center",
+          "center" as const,
 
         justifyContent:
-          "center",
+          "center" as const,
 
         backgroundColor:
           "rgba(255,255,255,0.14)",
@@ -2677,7 +2688,7 @@ summaryTitle: {
       sectionMainTitle: {
         fontSize: 20,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         color: "#171717",
       },
@@ -2760,10 +2771,10 @@ summaryTitle: {
 
       dropdownProfileHeader: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         padding:
           Metrics.x2,
@@ -2787,7 +2798,7 @@ summaryTitle: {
       dropdownUserName: {
         fontSize: 15,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         color: "#171717",
       },
@@ -2809,7 +2820,7 @@ summaryTitle: {
         color:
           Colors.brandPrimary,
 
-        fontWeight: "700",
+        fontWeight: "700" as const,
 
         marginTop: 3,
       },
@@ -2823,10 +2834,10 @@ summaryTitle: {
 
       dropdownItem: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         paddingVertical:
           Metrics.x2,
@@ -2846,10 +2857,10 @@ summaryTitle: {
         borderRadius: 12,
 
         alignItems:
-          "center",
+          "center" as const,
 
         justifyContent:
-          "center",
+          "center" as const,
 
         backgroundColor:
           "#F3F4F6",
@@ -2872,7 +2883,7 @@ summaryTitle: {
       dropdownItemTitle: {
         fontSize: 14,
 
-        fontWeight: "700",
+        fontWeight: "700" as const,
 
         color: "#171717",
       },
@@ -2920,7 +2931,7 @@ summaryTitle: {
 
 filterTitle: {
   fontSize: 16,
-  fontWeight: "800",
+  fontWeight: "800" as const,
   color: "#171717",
   marginBottom: Metrics.x2,
 },
@@ -2947,7 +2958,7 @@ filterChipActive: {
 
 filterChipText: {
   fontSize: 12,
-  fontWeight: "700",
+  fontWeight: "700" as const,
   color: "#6B7280",
 },
 
@@ -2973,10 +2984,10 @@ filterChipTextActive: {
         flex: 1,
 
         justifyContent:
-          "center",
+          "center" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         padding:
           Metrics.x5,
@@ -2991,14 +3002,14 @@ filterChipTextActive: {
           Colors.error,
 
         textAlign:
-          "center",
+          "center" as const,
 
         fontSize: 16,
       },
 
-    };
+    });
 
-  });
+  }
 
 
 export {

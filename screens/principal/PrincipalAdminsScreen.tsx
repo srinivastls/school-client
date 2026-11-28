@@ -6,6 +6,7 @@ import React, {
 import {
   FlatList,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -725,10 +726,8 @@ const PrincipalAdminsScreen = () => {
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => {
-
-    return {
+function useStyles() {
+  return StyleSheet.create({
 
       container: {
         flex: 1,
@@ -1156,13 +1155,9 @@ const useStyles =
           Metrics.x2,
       },
 
-    };
-  });
+    });
+  };
 
-
-/* ============================================================
-   EXPORT
-============================================================ */
 
 export {
   PrincipalAdminsScreen,

@@ -183,7 +183,7 @@ const useStyles = makeStyles(() => ({
   },
 
   retry: {
-    textDecorationLine: "underline",
+    textDecorationLine: "underline" as const,
   },
 }));
 

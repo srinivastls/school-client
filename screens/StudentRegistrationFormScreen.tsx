@@ -2938,9 +2938,9 @@ const StudentRegistrationFormScreen = ({
             fetchingRegistrationOptions 
             //fetchingClassDetails
           }
-          onPress={
-            handleSubmit(onSubmit)
-          }
+          onPress={() => {
+            void handleSubmit(onSubmit)();
+          }}
           style={
             styles.submitButton
           }

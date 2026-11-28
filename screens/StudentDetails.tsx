@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -2195,8 +2196,8 @@ const getInitials = (
    STYLES
 ============================================================================ */
 
-const useStyles = makeStyles(() => {
-  return {
+function useStyles() {
+  return StyleSheet.create({
 
     /* ========================================================================
        PAGE
@@ -3373,8 +3374,8 @@ const useStyles = makeStyles(() => {
       textAlign:
         "center",
     },
-  };
-});
+  });
+};
 
 
 /* ============================================================================

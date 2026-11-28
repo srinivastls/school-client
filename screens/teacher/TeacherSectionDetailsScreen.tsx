@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -1258,9 +1259,8 @@ const InfoRow = ({
    STYLES
 ============================================================ */
 
-const useStyles = makeStyles(
-  () => ({
-
+function useStyles() {
+  return StyleSheet.create({
     page: {
       flex: 1,
       backgroundColor:
@@ -1785,7 +1785,7 @@ const useStyles = makeStyles(
     },
 
   })
-);
+};
 
 
 /* ============================================================

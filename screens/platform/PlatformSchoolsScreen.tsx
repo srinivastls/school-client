@@ -353,7 +353,9 @@ const PlatformSchoolsScreen = ({
         refreshControl={
           <RefreshControl
             refreshing={isFetching}
-            onRefresh={refetch}
+            onRefresh={() => {
+              void refetch();
+            }}
           />
         }
         contentContainerStyle={
@@ -362,7 +364,7 @@ const PlatformSchoolsScreen = ({
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           isLoading
-            ? null
+            ? undefined
             : (
               <View style={styles.empty}>
                 <Avatar.Icon

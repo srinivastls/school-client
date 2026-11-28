@@ -98,7 +98,7 @@ export default function PrincipalResultsScreen() {
         </View>)}
         {!item.students.length && <Text style={styles.meta}>No marks have been entered for this class yet.</Text>}
       </Card.Content></Card>}
-      ListEmptyComponent={selectedExam ? <Text style={styles.empty}>No class results available for this exam.</Text> : null}
+      ListEmptyComponent={selectedExam ? <Text style={styles.empty}>No class results available for this exam.</Text> : undefined}
     />
   </View>;
 }

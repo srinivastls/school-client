@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -1434,12 +1435,9 @@ const getGreeting = () => {
    STYLES
 ============================================================ */
 
-const useStyles = makeStyles(
-  () => {
-
-    return {
-
-      /* ======================================================
+function useStyles() {
+  return StyleSheet.create({
+    /* ======================================================
          PAGE
       ====================================================== */
 
@@ -2367,10 +2365,10 @@ tileArrow: {
 
       },
 
-    };
+    });
 
-  }
-);
+  };
+
 
 export {
   TeacherDashboard,

@@ -1,8 +1,8 @@
 import React from "react";
 import { TextInput } from "react-native-paper";
-import { View } from "react-native";
+import { View, StyleSheet } from "react-native";
 
-import { makeStyles, Metrics } from "../theme";
+import { Metrics } from "../theme";
 import { AmountDetails, Student } from "../types";
 
 const PaymentForm = React.memo(
@@ -15,6 +15,26 @@ const PaymentForm = React.memo(
     ) => void;
     student: Student;
   }) => {
+    const useStyles = () => {
+      return StyleSheet.create({
+        marginBottomX5: {
+          marginBottom: Metrics.x5,
+        },
+        rowContainer: {
+          flexDirection: "row",
+          alignItems: "center",
+          marginBottom: Metrics.x2,
+        },
+        rowItemLeft: {
+          flex: 1,
+          marginRight: Metrics.x2,
+        },
+        rowItemRight: {
+          flex: 1,
+        },
+      });
+    };
+
     const styles = useStyles();
 
     return (
@@ -211,24 +231,5 @@ const PaymentForm = React.memo(
   }
 );
 
-const useStyles = makeStyles(() => ({
-  marginBottomX5: {
-    marginBottom: Metrics.x5,
-  },
-
-  rowContainer: {
-    flexDirection: "row",
-    marginBottom: Metrics.x5,
-  },
-
-  rowItemLeft: {
-    flex: 2,
-    marginRight: Metrics.x2,
-  },
-
-  rowItemRight: {
-    flex: 1,
-  },
-}));
 
 export { PaymentForm };
