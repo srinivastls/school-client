@@ -1,9 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  StyleSheet,
-  View,
-} from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import {
   Button,
   Card,
@@ -13,14 +9,18 @@ import {
   Text,
 } from "react-native-paper";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigation } from "@react-navigation/native";
 
-import { useConfirm } from "./ConfirmProvider";
 import {
   platformAdminServices,
   type WhatsAppEnabledServices,
   type WhatsAppServiceKey,
 } from "../services/platformAdminServices";
+import {
+  getWhatsAppSettingsErrorMessage,
+  getWhatsAppSettingsViewState,
+  isWhatsAppServicePending,
+  setWhatsAppServiceValue,
+} from "../services/platformWhatsAppUtils";
 import { Colors } from "../theme";
 
 type ServiceDefinition = {
@@ -32,190 +32,127 @@ type ServiceDefinition = {
 const parentServices: ServiceDefinition[] = [
   {
     key: "student_attendance",
-    label: "Student attendance updates",
-    description: "Notify parents when attendance is recorded or updated.",
+    label: "Student attendance alerts",
+    description:
+      "Sent to parents immediately for absent or late attendance.",
   },
   {
     key: "student_marks",
-    label: "Student marks updates",
-    description: "Notify parents when student marks are published or updated.",
+    label: "Student marks",
+    description:
+      "Sent to parents after the complete report-card publish succeeds.",
   },
   {
     key: "announcements",
-    label: "School announcements",
-    description: "Send school announcements to configured parent numbers.",
+    label: "Announcements",
+    description: "Manually send published announcements to parents.",
   },
   {
     key: "fee_due_reminders",
     label: "Fee due reminders",
-    description: "Remind parents about upcoming or outstanding fees.",
+    description: "Manually send to students with outstanding balances.",
   },
   {
     key: "fee_payment_receipts",
     label: "Fee payment receipts",
-    description: "Send receipts after a fee payment is recorded.",
+    description: "Sent automatically after a payment succeeds.",
   },
 ];
 
 const principalServices: ServiceDefinition[] = [
   {
     key: "principal_student_attendance",
-    label: "Daily student attendance summary",
-    description: "Send the daily student attendance summary to the principal.",
+    label: "Student attendance summary to principal",
+    description: "Scheduled at 10:00 and 16:00.",
   },
   {
     key: "principal_teacher_attendance",
-    label: "Daily teacher attendance summary",
-    description: "Send the daily teacher attendance summary to the principal.",
+    label: "Teacher attendance summary to principal",
+    description: "Scheduled at 10:00 and 16:00.",
   },
   {
     key: "principal_fee_collection",
-    label: "Daily fee collection summary",
-    description: "Send the daily fee collection summary to the principal.",
+    label: "Fee collection summary to principal",
+    description: "Scheduled at 19:00.",
   },
 ];
 
-const allServices = [...parentServices, ...principalServices];
-
 const getEnabledValues = (
   enabled?: WhatsAppEnabledServices
-): Record<WhatsAppServiceKey, boolean> =>
-  allServices.reduce(
-    (values, service) => ({
-      ...values,
-      [service.key]: enabled?.[service.key] ?? false,
-    }),
-    {} as Record<WhatsAppServiceKey, boolean>
-  );
-
-const getErrorMessage = (error: unknown): string => {
-  if (error && typeof error === "object") {
-    const value = error as {
-      message?: unknown;
-      response?: { data?: { message?: unknown } };
-    };
-    const apiMessage = value.response?.data?.message;
-    if (typeof apiMessage === "string" && apiMessage.trim()) {
-      return apiMessage;
-    }
-    if (typeof value.message === "string" && value.message.trim()) {
-      return value.message;
-    }
-  }
-  return "Unable to update WhatsApp services. Please try again.";
-};
+): Record<WhatsAppServiceKey, boolean> => ({
+  student_attendance: enabled?.student_attendance ?? false,
+  student_marks: enabled?.student_marks ?? false,
+  announcements: enabled?.announcements ?? false,
+  fee_due_reminders: enabled?.fee_due_reminders ?? false,
+  fee_payment_receipts: enabled?.fee_payment_receipts ?? false,
+  principal_student_attendance:
+    enabled?.principal_student_attendance ?? false,
+  principal_teacher_attendance:
+    enabled?.principal_teacher_attendance ?? false,
+  principal_fee_collection: enabled?.principal_fee_collection ?? false,
+});
 
 export const WhatsAppServicesSection = ({
   schoolId,
 }: {
   schoolId: string;
 }) => {
-  const { confirm } = useConfirm();
-  const navigation = useNavigation();
-  const [draft, setDraft] = useState<Record<WhatsAppServiceKey, boolean>>(
-    getEnabledValues()
-  );
-  const [saved, setSaved] = useState<Record<WhatsAppServiceKey, boolean>>(
-    getEnabledValues()
-  );
-  const [saving, setSaving] = useState(false);
+  const [enabled, setEnabled] = useState<
+    Record<WhatsAppServiceKey, boolean>
+  >(getEnabledValues());
+  const [pendingKeys, setPendingKeys] = useState<
+    Set<WhatsAppServiceKey>
+  >(() => new Set());
+  const pendingRef = useRef(new Set<WhatsAppServiceKey>());
   const [snackbarVisible, setSnackbarVisible] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
 
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
     queryKey: ["platform-school-whatsapp", schoolId],
     queryFn: () => platformAdminServices.getWhatsAppSettings(schoolId),
     enabled: Boolean(schoolId),
     retry: false,
   });
+  const viewState = getWhatsAppSettingsViewState(isLoading, isError);
 
   useEffect(() => {
-    if (data) {
-      const values = getEnabledValues(data.enabled);
-      setDraft(values);
-      setSaved(values);
+    if (data?.enabled) {
+      setEnabled(getEnabledValues(data.enabled));
     }
   }, [data]);
 
-  const changedKeys = useMemo(
-    () =>
-      allServices
-        .map((service) => service.key)
-        .filter((key) => draft[key] !== saved[key]),
-    [draft, saved]
-  );
-  const hasChanges = changedKeys.length > 0;
-  const hasConfiguredSettings = data?.enabled !== undefined;
+  const updateService = async (
+    key: WhatsAppServiceKey,
+    value: boolean
+  ) => {
+    if (pendingRef.current.has(key)) return;
+    const previousValue = enabled[key];
+    pendingRef.current.add(key);
+    setPendingKeys(new Set(pendingRef.current));
 
-  useEffect(() => {
-    const unsubscribe = navigation.addListener("beforeRemove", (event) => {
-      if (!hasChanges || saving) {
-        return;
-      }
-
-      event.preventDefault();
-      void confirm({
-        title: "Discard unsaved changes?",
-        message: "Your WhatsApp service changes have not been saved.",
-        confirmText: "Discard",
-        cancelText: "Keep editing",
-        destructive: true,
-      }).then((confirmed) => {
-        if (confirmed) {
-          navigation.dispatch(event.data.action);
-        }
-      });
-    });
-
-    return unsubscribe;
-  }, [confirm, hasChanges, navigation, saving]);
-
-  const setAll = async (value: boolean) => {
-    if (!value) {
-      const confirmed = await confirm({
-        title: "Disable all WhatsApp services?",
-        message:
-          "This will stop automatic WhatsApp messages for this school. You can enable services again before saving.",
-        confirmText: "Disable all",
-        cancelText: "Cancel",
-        destructive: true,
-      });
-      if (!confirmed) return;
-    }
-
-    setDraft(getEnabledValues(
-      allServices.reduce(
-        (values, service) => ({ ...values, [service.key]: value }),
-        {} as WhatsAppEnabledServices
-      )
-    ));
-  };
-
-  const save = async () => {
-    if (saving || !hasChanges) return;
-    setSaving(true);
     try {
-      const enabled = changedKeys.reduce(
-        (values, key) => ({ ...values, [key]: draft[key] }),
-        {} as WhatsAppEnabledServices
-      );
       const response = await platformAdminServices.updateWhatsAppSettings(
         schoolId,
-        { enabled }
+        { enabled: { [key]: value } }
       );
-      const nextSaved = {
-        ...saved,
-        ...(response.enabled ?? enabled),
-      };
-      setSaved(nextSaved);
-      setDraft(nextSaved);
-      setSnackbarMessage("WhatsApp services saved successfully.");
+      setEnabled((current) =>
+        setWhatsAppServiceValue(
+          current,
+          key,
+          response.enabled?.[key] ?? value
+        )
+      );
+      setSnackbarMessage(`${serviceLabels[key]} updated.`);
       setSnackbarVisible(true);
-    } catch (saveError) {
-      setSnackbarMessage(getErrorMessage(saveError));
+    } catch (updateError: unknown) {
+      setEnabled((current) =>
+        setWhatsAppServiceValue(current, key, previousValue)
+      );
+      setSnackbarMessage(getWhatsAppSettingsErrorMessage(updateError));
       setSnackbarVisible(true);
     } finally {
-      setSaving(false);
+      pendingRef.current.delete(key);
+      setPendingKeys(new Set(pendingRef.current));
     }
   };
 
@@ -226,11 +163,9 @@ export const WhatsAppServicesSection = ({
         <Text style={styles.serviceDescription}>{service.description}</Text>
       </View>
       <Switch
-        value={draft[service.key]}
-        onValueChange={(value) =>
-          setDraft((current) => ({ ...current, [service.key]: value }))
-        }
-        disabled={saving}
+        value={enabled[service.key]}
+        onValueChange={(value) => void updateService(service.key, value)}
+        disabled={isWhatsAppServicePending(pendingKeys, service.key)}
         accessibilityLabel={service.label}
         accessibilityRole="switch"
       />
@@ -244,17 +179,17 @@ export const WhatsAppServicesSection = ({
           <View style={styles.headerText}>
             <Text style={styles.title}>WhatsApp Services</Text>
             <Text style={styles.subtitle}>
-              Enable a service to allow automatic WhatsApp messages to be sent
-              to configured parent or principal phone numbers.
+              Manage automated and manual WhatsApp services for this school.
             </Text>
           </View>
-          {!isLoading && (
+          {viewState !== "loading" && (
             <Button
               mode="text"
               compact
               icon="refresh"
+              loading={isFetching}
               onPress={() => void refetch()}
-              disabled={saving}
+              disabled={pendingKeys.size > 0 || isFetching}
               accessibilityLabel="Refresh WhatsApp services"
             >
               Refresh
@@ -262,17 +197,17 @@ export const WhatsAppServicesSection = ({
           )}
         </View>
 
-        {isLoading && (
+        {viewState === "loading" && (
           <View style={styles.state}>
             <ActivityIndicator color={Colors.brandPrimary} />
             <Text style={styles.stateText}>Loading WhatsApp services...</Text>
           </View>
         )}
 
-        {isError && (
+        {viewState === "error" && (
           <View style={styles.state}>
             <Text style={styles.errorText}>
-              Unable to load WhatsApp services: {getErrorMessage(error)}
+              Unable to load WhatsApp services: {getWhatsAppSettingsErrorMessage(error)}
             </Text>
             <Button mode="outlined" onPress={() => void refetch()}>
               Try again
@@ -280,56 +215,19 @@ export const WhatsAppServicesSection = ({
           </View>
         )}
 
-        {!isLoading && !isError && (
+        {viewState === "ready" && (
           <>
-            {!hasConfiguredSettings && (
-              <Text style={styles.emptyText}>
-                No WhatsApp service settings have been configured yet. All
-                services are currently disabled.
-              </Text>
-            )}
-
-            <View style={styles.actions}>
-              <Button
-                mode="outlined"
-                compact
-                onPress={() => void setAll(true)}
-                disabled={saving}
-              >
-                Enable all
-              </Button>
-              <Button
-                mode="outlined"
-                compact
-                onPress={() => void setAll(false)}
-                disabled={saving}
-                textColor={Colors.error}
-              >
-                Disable all
-              </Button>
-            </View>
-
             <Text style={styles.groupTitle}>Parent notifications</Text>
             {parentServices.map(renderService)}
             <Divider />
             <Text style={styles.groupTitle}>Principal notifications</Text>
             {principalServices.map(renderService)}
-
-            {hasChanges && (
-              <Text style={styles.warningText}>
-                You have unsaved changes.
-              </Text>
-            )}
-
-            <Button
-              mode="contained"
-              onPress={() => void save()}
-              disabled={saving || !hasChanges}
-              loading={saving}
-              style={styles.saveButton}
-            >
-              Save
-            </Button>
+            <Text style={styles.scheduleNote}>
+              Scheduled summaries run Monday through Saturday in the
+              school&apos;s configured timezone. Sunday is skipped and no
+              holiday calendar is applied. These schedule times are
+              informational and cannot be configured here.
+            </Text>
           </>
         )}
       </Card.Content>
@@ -343,6 +241,11 @@ export const WhatsAppServicesSection = ({
     </Card>
   );
 };
+
+const serviceLabels = [...parentServices, ...principalServices].reduce(
+  (labels, service) => ({ ...labels, [service.key]: service.label }),
+  {} as Record<WhatsAppServiceKey, string>
+);
 
 const styles = StyleSheet.create({
   card: {
@@ -364,14 +267,6 @@ const styles = StyleSheet.create({
   state: { alignItems: "center", paddingVertical: 24, gap: 10 },
   stateText: { color: Colors.subtext },
   errorText: { color: Colors.error, textAlign: "center", marginBottom: 12 },
-  emptyText: {
-    marginTop: 16,
-    padding: 12,
-    color: Colors.subtext,
-    backgroundColor: "#F6F7FB",
-    borderRadius: 8,
-  },
-  actions: { flexDirection: "row", gap: 8, marginTop: 16 },
   groupTitle: {
     marginTop: 20,
     marginBottom: 4,
@@ -387,7 +282,16 @@ const styles = StyleSheet.create({
   },
   serviceText: { flex: 1 },
   serviceLabel: { fontSize: 15, fontWeight: "700", color: "#242424" },
-  serviceDescription: { marginTop: 3, color: Colors.subtext, fontSize: 12, lineHeight: 17 },
-  warningText: { marginTop: 16, color: "#8A5A00", fontWeight: "700" },
-  saveButton: { marginTop: 14, borderRadius: 10 },
+  serviceDescription: {
+    marginTop: 3,
+    color: Colors.subtext,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  scheduleNote: {
+    marginTop: 12,
+    color: Colors.subtext,
+    fontSize: 12,
+    lineHeight: 18,
+  },
 });

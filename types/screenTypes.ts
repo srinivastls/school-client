@@ -82,6 +82,7 @@ export enum RootStackScreenNames {
   PrincipalDefaulterStudents = "PrincipalDefaulterStudents",
   PrincipalAttendanceDashboard = "PrincipalAttendanceDashboard",
   PrincipalComplaints = "PrincipalComplaints",
+  PrincipalAnnouncements = "PrincipalAnnouncements",
   PrincipalClassDetails = "PrincipalClassDetails",
   PrincipalAcademicYearManagement = "PrincipalAcademicYearManagement",
   ClassManagement = "ClassManagement",
@@ -224,6 +225,7 @@ export type RootStackParamList = {
   [RootStackScreenNames.PrincipalDefaulterStudents]: undefined;
   [RootStackScreenNames.PrincipalAttendanceDashboard]: undefined;
   [RootStackScreenNames.PrincipalComplaints]: undefined;
+  [RootStackScreenNames.PrincipalAnnouncements]: undefined;
   [RootStackScreenNames.PrincipalReportCardAnalytics]: {
     academicYearId: string;
   };

@@ -1,4 +1,5 @@
 import { api } from "./client";
+import { createPlatformWhatsAppServices } from "./platformWhatsAppRequestFactory";
 
 export const whatsappServiceKeys = [
   "student_attendance",
@@ -18,31 +19,34 @@ export type WhatsAppEnabledServices = Partial<
 >;
 
 export type WhatsAppSettingsResponse = {
-  enabled?: WhatsAppEnabledServices;
+  schoolId: string;
+  schoolName: string;
+  services: WhatsAppServiceKey[];
+  enabled: Record<WhatsAppServiceKey, boolean>;
 };
 
 export type UpdateWhatsAppSettingsRequest = {
   enabled: WhatsAppEnabledServices;
 };
 
+const whatsappSettingsServices = createPlatformWhatsAppServices<
+  WhatsAppSettingsResponse,
+  UpdateWhatsAppSettingsRequest
+>({
+  get: (url) => api.get<WhatsAppSettingsResponse>(url),
+  patch: (url, data) =>
+    api.patch<WhatsAppSettingsResponse>(url, data),
+});
+
 export const platformAdminServices = {
+  ...whatsappSettingsServices,
+
   getDashboard: async () => (await api.get("/platform/dashboard/")).data,
 
   getSchools: async () => (await api.get("/platform/schools")).data,
 
   getSchoolById: async (schoolId: string) =>
     (await api.get(`/platform/schools/${schoolId}`)).data,
-
-  getWhatsAppSettings: async (
-    schoolId: string
-  ): Promise<WhatsAppSettingsResponse> =>
-    (await api.get(`/platform/schools/${schoolId}/whatsapp`)).data,
-
-  updateWhatsAppSettings: async (
-    schoolId: string,
-    data: UpdateWhatsAppSettingsRequest
-  ): Promise<WhatsAppSettingsResponse> =>
-    (await api.patch(`/platform/schools/${schoolId}/whatsapp`, data)).data,
 
   createSchool: async (data: {
     code: string;

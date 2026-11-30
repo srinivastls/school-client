@@ -245,6 +245,7 @@ import { PrincipalPendingDuesScreen } from "./screens/principal/PrincipalPending
 import { PrincipalAttendanceDashboardScreen } from "./screens/principal/PrincipalAttendanceDashboardScreen";
 
 import PrincipalComplaintsScreen from "./screens/principal/PrincipalComplaintsScreen";
+import PrincipalAnnouncementsScreen from "./screens/principal/PrincipalAnnouncementsScreen";
 
 import { PrincipalClassDetailsScreen } from "./screens/principal/ClassDetailsScreen";
 
@@ -2054,6 +2055,11 @@ name={RootStackScreenNames.TeacherAttendance}
     <RootStack.Screen
       name={RootStackScreenNames.PrincipalComplaints}
       component={PrincipalComplaintsScreen}
+    />
+
+    <RootStack.Screen
+      name={RootStackScreenNames.PrincipalAnnouncements}
+      component={PrincipalAnnouncementsScreen}
       options={{ headerShown: false }}
     />
 

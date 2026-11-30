@@ -965,11 +965,9 @@ const classes = getItems(classesResponse, "classes");
         "Communication",
 
       onPress: () => {
-
-        comingSoon(
-          "Announcements coming next."
+        navigation.navigate(
+          RootStackScreenNames.PrincipalAnnouncements
         );
-
       },
 
     },

@@ -11,3 +11,4 @@ export * from "./SiblingsForm";
 export * from "./PaymentForm";
 export * from "./ModuleNavigationBar";
 export * from "./StudentList";
+export * from "./WhatsAppFeeReminderCard";

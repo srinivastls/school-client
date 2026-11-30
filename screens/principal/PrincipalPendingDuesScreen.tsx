@@ -44,6 +44,7 @@ import * as XLSX from "xlsx";
 
 import {
   ClassList,
+  WhatsAppFeeReminderCard,
 } from "../../components";
 
 import {
@@ -2418,6 +2419,8 @@ ${rows}
                 </Card.Content>
 
               </Card>
+
+              <WhatsAppFeeReminderCard />
 
 
               {/* ============================================
