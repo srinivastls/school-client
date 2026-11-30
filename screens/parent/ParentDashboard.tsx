@@ -9,6 +9,7 @@ import {
 
 import {
   Avatar,
+  Button,
   Card,
   Text,
   TouchableRipple,
@@ -37,57 +38,17 @@ import {
 } from "../../theme";
 
 import {
+  type FeeBreakdown,
+  type ParentChild,
+  type ParentDashboardResponse,
   parentServices,
 } from "../../services/parentServices";
+import { ParentChildDetailsScreen } from "./ParentChildDetailsScreen";
 
 
 /* ============================================================
    TYPES
 ============================================================ */
-
-type Parent = {
-  id: string;
-  name: string;
-  email: string;
-  phone?: string | null;
-};
-
-type ParentChild = {
-  id: string;
-
-  admissionNo: string;
-
-  name: string;
-
-  phone?: string | null;
-
-  status: string;
-
-  relationship:
-    | "FATHER"
-    | "MOTHER"
-    | "GUARDIAN";
-
-  isPrimary: boolean;
-
-  class: {
-    id: string;
-    classNumber: string;
-    displayName: string;
-  };
-
-  section: {
-    id: string;
-    sectionName: string;
-  };
-};
-
-type ParentDashboardResponse = {
-  parent: Parent;
-
-  children: ParentChild[];
-};
-
 
 /* ============================================================
    NAVIGATION
@@ -118,6 +79,7 @@ const ParentDashboardScreen = () => {
     isLoading,
     isFetching,
     error,
+    refetch,
   } = useQuery<ParentDashboardResponse>({
     queryKey: [
       "parent-dashboard",
@@ -239,6 +201,14 @@ const ParentDashboardScreen = () => {
           dashboard. Please try again.
         </Text>
 
+        <Button
+          mode="contained"
+          onPress={() => refetch()}
+          style={{ marginTop: Metrics.x3 }}
+        >
+          Try again
+        </Button>
+
       </View>
     );
   }
@@ -276,6 +246,7 @@ const ParentDashboardScreen = () => {
   }: {
     item: ParentChild;
   }) => {
+    const remaining = item.feeBalance?.remaining;
 
     return (
       <TouchableRipple
@@ -287,21 +258,11 @@ const ParentDashboardScreen = () => {
           Colors.brandPrimaryBg
         }
         onPress={() => {
-
-          /*
-           * We will connect this to the
-           * Child Dashboard next.
-           *
-           * Keep the complete child object
-           * available so future modules can
-           * use the selected child.
-           */
-
           navigation.navigate(
             RootStackScreenNames.ParentChildDetails,
             {
               child: item,
-            } as any
+            }
           );
         }}
       >
@@ -485,6 +446,33 @@ const ParentDashboardScreen = () => {
 
             </View>
 
+            <View style={styles.feeSummary}>
+              <View style={styles.feeTotalRow}>
+                <Text style={styles.feeTotalLabel}>Outstanding balance</Text>
+                <Text style={styles.feeTotalValue}>
+                  {remaining?.total === undefined
+                    ? "Unavailable"
+                    : formatAmount(remaining.total)}
+                </Text>
+              </View>
+              {remaining ? (
+                <View style={styles.feeCategories}>
+                  {FEE_CATEGORIES.map(([key, label]) => (
+                    <View key={key} style={styles.feeCategory}>
+                      <Text style={styles.feeCategoryLabel}>{label}</Text>
+                      <Text style={styles.feeCategoryValue}>
+                        {remaining[key] === undefined
+                          ? "—"
+                          : formatAmount(remaining[key])}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <Text style={styles.feeCategoryLabel}>Fee balance unavailable</Text>
+              )}
+            </View>
+
 
             {/* =================================================
                 STATUS
@@ -596,6 +584,29 @@ const ParentDashboardScreen = () => {
       </View>
     );
   };
+
+  if (children.length === 1) {
+    return (
+      <View style={styles.page}>
+        <View style={styles.singleChildComplaintAction}>
+          <Button
+            mode="contained"
+            icon="message-alert-outline"
+            onPress={() => navigation.navigate(RootStackScreenNames.ParentComplaint)}
+          >
+            Submit a complaint
+          </Button>
+        </View>
+        <View style={styles.singleChildContent}>
+          <ParentChildDetailsScreen
+            child={children[0]}
+            embedded
+            parentName={parent.name}
+          />
+        </View>
+      </View>
+    );
+  }
 
 
   /* ==========================================================
@@ -722,6 +733,17 @@ const ParentDashboardScreen = () => {
               </Text>
 
             </View>
+
+            {children.length > 0 && (
+              <Button
+                mode="contained"
+                icon="message-alert-outline"
+                onPress={() => navigation.navigate(RootStackScreenNames.ParentComplaint)}
+                style={styles.complaintButton}
+              >
+                Submit a complaint
+              </Button>
+            )}
 
 
             {/* =================================================
@@ -886,6 +908,22 @@ const formatRelationship = (
   }
 };
 
+const FEE_CATEGORIES: Array<[keyof Omit<FeeBreakdown, "total">, string]> = [
+  ["tuition", "Tuition"],
+  ["textbook", "Textbooks"],
+  ["notebook", "Notebooks"],
+  ["diary", "Diary"],
+  ["tie", "Tie"],
+  ["belt", "Belt"],
+  ["arrears", "Arrears"],
+];
+
+const formatAmount = (value: number | string): string => {
+  const amount = Number(value);
+  return Number.isFinite(amount)
+    ? `₹${amount.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+    : "—";
+};
 
 const getStatusStyle = (
   status?: string
@@ -1043,6 +1081,21 @@ const styles =
         Metrics.x1,
       paddingBottom:
         Metrics.x4,
+    },
+
+    complaintButton: {
+      alignSelf: "flex-start",
+      marginBottom: Metrics.x4,
+    },
+
+    singleChildComplaintAction: {
+      paddingHorizontal: Metrics.x4,
+      paddingTop: Metrics.x2,
+      backgroundColor: "#F7F8FC",
+    },
+
+    singleChildContent: {
+      flex: 1,
     },
 
     greeting: {
@@ -1302,6 +1355,55 @@ const styles =
       marginTop: 4,
       fontSize: 14,
       fontWeight: "800",
+      color: "#171717",
+    },
+
+    feeSummary: {
+      marginTop: Metrics.x3,
+      paddingTop: Metrics.x3,
+      borderTopWidth: 1,
+      borderTopColor: "#F0F1F4",
+    },
+
+    feeTotalRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: Metrics.x2,
+    },
+
+    feeTotalLabel: {
+      fontSize: 12,
+      fontWeight: "700",
+      color: Colors.subtext,
+    },
+
+    feeTotalValue: {
+      fontSize: 16,
+      fontWeight: "900",
+      color: "#171717",
+    },
+
+    feeCategories: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      rowGap: Metrics.x2,
+    },
+
+    feeCategory: {
+      width: "50%",
+      paddingRight: Metrics.x2,
+    },
+
+    feeCategoryLabel: {
+      fontSize: 10,
+      color: Colors.subtext,
+    },
+
+    feeCategoryValue: {
+      marginTop: 2,
+      fontSize: 12,
+      fontWeight: "700",
       color: "#171717",
     },
 

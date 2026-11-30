@@ -296,6 +296,18 @@ const TeacherDashboard = () => {
 
     },
 
+    {
+      title: "Parent Complaints",
+      subtitle: "Review and respond to complaints assigned to you.",
+      icon: "message-alert-outline",
+      iconBackground: "#FFF0F0",
+      iconColor: "#D64545",
+      section: "Teaching",
+      onPress: () => {
+        navigation.navigate(RootStackScreenNames.PrincipalComplaints);
+      },
+    },
+
     /* ========================================================
        ACADEMIC WORK
     ======================================================== */

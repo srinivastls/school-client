@@ -1,6 +1,39 @@
 import { NativeStackNavigationOptions } from "@react-navigation/native-stack";
 import { Class, Student, Transaction } from "./entityTypes";
 
+export type InvoiceStudentParams = {
+  id?: string | number;
+  name?: string;
+  admissionNo?: string;
+  phone?: string;
+  phoneNo?: string;
+  classNumber?: Class | string | number;
+  sectionName?: string;
+  pendingAmount?: string | number;
+};
+
+export type InvoiceTransactionParams = {
+  id: string;
+  amount: string | number;
+  date: string;
+  pendingAmount: string | number;
+  paymentMode?: string;
+  transactionId?: string;
+  receiptNumber?: string;
+  recordedByUserId?: string;
+  classNumber?: string;
+  amountDetails?: {
+    tie?: string | number;
+    diary?: string | number;
+    belt?: string | number;
+    arrears?: string | number;
+    tuitionFee?: string | number;
+    textBookFee?: string | number;
+    noteBookFee?: string | number;
+    other?: string | number;
+  };
+};
+
 export enum RootStackScreenNames {
   Home = "Home",
   Login = "Login",
@@ -34,6 +67,7 @@ export enum RootStackScreenNames {
   AdminDashboard = "AdminDashboard",
   TeacherDashboard = "TeacherDashboard",
   ParentDashboard = "ParentDashboard",
+  ParentComplaint = "ParentComplaint",
   PlatformAdminCreatePrincipal = "PlatformAdminCreatePrincipal",
   PlatformAdminSchoolDetails = "PlatformAdminSchoolDetails",
   PrincipalCreateTeacher = "PrincipalCreateTeacher",
@@ -47,6 +81,7 @@ export enum RootStackScreenNames {
   PrincipalPendingDues = "PrincipalPendingDues",
   PrincipalDefaulterStudents = "PrincipalDefaulterStudents",
   PrincipalAttendanceDashboard = "PrincipalAttendanceDashboard",
+  PrincipalComplaints = "PrincipalComplaints",
   PrincipalClassDetails = "PrincipalClassDetails",
   PrincipalAcademicYearManagement = "PrincipalAcademicYearManagement",
   ClassManagement = "ClassManagement",
@@ -157,7 +192,7 @@ export type RootStackParamList = {
   [RootStackScreenNames.PrincipalResults]: {
     academicYearId: string;
   };
-  [RootStackScreenNames.ParentResults]: undefined;
+  [RootStackScreenNames.ParentResults]: { studentId?: string } | undefined;
   [RootStackScreenNames.PrincipalExamSubjects]: {
     academicYearId: string;
   };
@@ -188,6 +223,7 @@ export type RootStackParamList = {
   [RootStackScreenNames.PrincipalPendingDues]: undefined;
   [RootStackScreenNames.PrincipalDefaulterStudents]: undefined;
   [RootStackScreenNames.PrincipalAttendanceDashboard]: undefined;
+  [RootStackScreenNames.PrincipalComplaints]: undefined;
   [RootStackScreenNames.PrincipalReportCardAnalytics]: {
     academicYearId: string;
   };
@@ -288,8 +324,8 @@ export type RootStackParamList = {
   [RootStackScreenNames.StudentFeeHistory]: undefined;
   [RootStackScreenNames.StudentDetails]: { student: Student };
   [RootStackScreenNames.Invoice]: {
-    student: Student;
-    transaction: Transaction;
+    student: InvoiceStudentParams;
+    transaction: InvoiceTransactionParams;
   };
   [RootStackScreenNames.Payment]: { student: Student };
   [RootStackScreenNames.SplashScreen]: undefined;
@@ -315,6 +351,7 @@ export type RootStackParamList = {
   [RootStackScreenNames.AdminDashboard]: undefined;
   [RootStackScreenNames.TeacherDashboard]: undefined;
   [RootStackScreenNames.ParentDashboard]: undefined;
+  [RootStackScreenNames.ParentComplaint]: undefined;
   [RootStackScreenNames.PlatformAdminCreatePrincipal]: { schoolId: string;
   schoolCode: string;
   schoolName: string;
@@ -366,7 +403,21 @@ export type RootStackParamList = {
       id: string;
       sectionName: string;
     };
+
+    feeBalance?: {
+      remaining?: Partial<{
+        total: number | string;
+        tuition: number | string;
+        textbook: number | string;
+        notebook: number | string;
+        diary: number | string;
+        tie: number | string;
+        belt: number | string;
+        arrears: number | string;
+      }>;
+    };
   };
+  section?: "attendance" | "fees";
 };
 
 [RootStackScreenNames.PrincipalParentDetails]: {

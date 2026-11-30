@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { ActivityIndicator, Card, Chip, Divider, Menu, Button, Text, useTheme } from "react-native-paper";
+import { useRoute } from "@react-navigation/native";
+import type { RouteProp } from "@react-navigation/native";
 import { useConfirm } from "../../components/ConfirmProvider";
 import { parentResultsServices } from "../../services/parentResultsServices";
+import type { RootStackParamList, RootStackScreenNames } from "../../types";
 
 type Child = {
   id: string; name: string; admissionNo: string; rollNumber?: string | null; photoUrl?: string | null;
@@ -19,10 +22,12 @@ type ExamResult = {
 };
 
 export default function ParentResultsScreen() {
+  const route = useRoute<RouteProp<RootStackParamList, RootStackScreenNames.ParentResults>>();
+  const requestedChildId = route.params?.studentId;
   const theme = useTheme();
   const { showAlert } = useConfirm();
   const [children, setChildren] = useState<Child[]>([]);
-  const [selectedChildId, setSelectedChildId] = useState("");
+  const [selectedChildId, setSelectedChildId] = useState(requestedChildId ?? "");
   const [childMenuVisible, setChildMenuVisible] = useState(false);
   const [results, setResults] = useState<ExamResult[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,8 +41,12 @@ export default function ParentResultsScreen() {
   const loadChildren = useCallback(async () => {
     const data = await parentResultsServices.getChildren();
     setChildren(data);
-    setSelectedChildId((current) => data.some((item: Child) => item.id === current) ? current : data[0]?.id ?? "");
-  }, []);
+    setSelectedChildId((current) => data.some((item: Child) => item.id === current)
+      ? current
+      : data.some((item: Child) => item.id === requestedChildId)
+        ? requestedChildId ?? ""
+        : data[0]?.id ?? "");
+  }, [requestedChildId]);
 
   const loadResults = useCallback(async () => {
     if (!selectedChildId) { setResults([]); setSelectedExamId(""); return; }

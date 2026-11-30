@@ -69,6 +69,7 @@ buck-out/
 
 # CocoaPods
 /ios/Pods/
+/ios
 
 # Expo
 .expo/
@@ -77,3 +78,8 @@ dist/
 
 # @end expo-cli
 .vercel
+
+
+!.eas/
+!.eas/build/
+!.eas/build/browserstack-unsigned.yml

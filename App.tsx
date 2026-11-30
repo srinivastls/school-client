@@ -244,6 +244,8 @@ import { PrincipalPendingDuesScreen } from "./screens/principal/PrincipalPending
 
 import { PrincipalAttendanceDashboardScreen } from "./screens/principal/PrincipalAttendanceDashboardScreen";
 
+import PrincipalComplaintsScreen from "./screens/principal/PrincipalComplaintsScreen";
+
 import { PrincipalClassDetailsScreen } from "./screens/principal/ClassDetailsScreen";
 
 import { AcademicYearManagementScreen } from "./screens/principal/AcademicYearManagementScreen";
@@ -301,6 +303,7 @@ import { ConfirmProvider } from "./components/ConfirmProvider";
 import PrincipalResultsScreen from "./screens/principal/PrincipalResultsScreen";
 
 import ParentResultsScreen from "./screens/parent/ParentResultsScreen";
+import ParentComplaintScreen from "./screens/parent/ParentComplaintScreen";
 
 import PrincipalReportCardsScreen from "./screens/principal/PrincipalReportCardsScreen";
 
@@ -1421,6 +1424,13 @@ name={RootStackScreenNames.TeacherAttendance}
 
 />
 
+<RootStack.Screen
+  name={RootStackScreenNames.ParentComplaint}
+  component={ParentComplaintScreen}
+  options={{
+    headerShown: false,
+  }}
+/>
 
 
 <RootStack.Screen
@@ -1877,11 +1887,7 @@ name={RootStackScreenNames.TeacherAttendance}
 
   }
 
-  component={
-
-    ParentChildDetailsScreen
-
-  }
+  component={ParentChildDetailsScreen}
 
 />
 
@@ -2045,8 +2051,11 @@ name={RootStackScreenNames.TeacherAttendance}
 
 />
 
-
-
+    <RootStack.Screen
+      name={RootStackScreenNames.PrincipalComplaints}
+      component={PrincipalComplaintsScreen}
+      options={{ headerShown: false }}
+    />
 
 
 

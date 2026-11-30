@@ -221,6 +221,12 @@ const DASHBOARD_MODULES: DashboardModule[] = [
     route: RootStackScreenNames.AdminLeaveApprovals,
   },
   {
+    title: "Complaints",
+    icon: "⚠",
+    accentColor: "#D64545",
+    route: RootStackScreenNames.PrincipalComplaints,
+  },
+  {
     title: "Class Teachers",
     icon: "◉",
     accentColor: "#B45309",

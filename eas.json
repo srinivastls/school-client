@@ -1,14 +1,30 @@
 
 {
   "cli": {
-    "version": ">= 16.0.0"
+    "version": ">= 16.0.0",
+    "appVersionSource": "local"
   },
   "build": {
+    "production": {
+      "ios": {
+        "simulator": true
+      }
+    },
     "preview": {
       "ios": {
         "simulator": true
       }
-    }
+    },
+    
+
+  "browserstack": {
+  "ios": {
+    "simulator": false,
+    "withoutCredentials": true,
+    "config": "browserstack-unsigned.yml"
   }
 }
 
+
+  }
+}

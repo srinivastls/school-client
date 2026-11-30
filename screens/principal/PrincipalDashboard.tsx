@@ -849,9 +849,8 @@ const classes = getItems(classesResponse, "classes");
         "Administration",
 
       onPress: () => {
-
-        comingSoon(
-          "Complaint management coming next."
+        navigation.navigate(
+          RootStackScreenNames.PrincipalComplaints
         );
 
       },
