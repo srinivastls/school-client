@@ -8,11 +8,11 @@ import axios, {
 import { handleSessionExpired } from "./sessionBridge";
 
 export const api = axios.create({
-  baseURL: "http://localhost:3000/api",
+  baseURL: //"http://localhost:3000/api",
       //"http://10.81.53.179:3000/api",
     //"http://10.61.4.100:3000/api",
    //"https://school-server-production-41f8.up.railway.app/api",
-   //"https://school-management-api-gateway.vercel.app/api",
+   "https://school-management-api-gateway.vercel.app/api",
    //"https://school-management-d0ccfbbd10d1.herokuapp.com/api",
   timeout: 50000,
   headers: {

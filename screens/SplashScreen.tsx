@@ -20,6 +20,7 @@ import {
 import {
   Colors,
 } from "../theme";
+import { getAuthenticatedLandingRoute } from "../utils";
 
 
 type Props = NativeStackScreenProps<
@@ -64,8 +65,13 @@ const SplashScreen = ({
 
         routes: [
           {
-            name:
-              RootStackScreenNames.Home,
+            name: getAuthenticatedLandingRoute(
+              user.mustChangePassword === true,
+              {
+                passwordChange: RootStackScreenNames.ChangePassword,
+                home: RootStackScreenNames.Home,
+              }
+            ),
           },
         ],
 

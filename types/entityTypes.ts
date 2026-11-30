@@ -36,6 +36,7 @@ export type SchoolUser = {
   schoolId: string;
   schoolCode: string;
   schoolName: string;
+  mustChangePassword?: boolean;
 };
 
 /* ============================================================================
@@ -54,7 +55,15 @@ export type SigninResponse = {
   accessToken: string;
   accessTokenTTL: number;
   accessTokenFetchedAt: number;
+  mustChangePassword?: boolean;
 };
+
+export type ChangePasswordRequest = {
+  currentPassword: string;
+  newPassword: string;
+};
+
+export type ChangePasswordResponse = CommonResponse;
 
 /* ============================================================================
    PLATFORM ADMIN SIGN IN

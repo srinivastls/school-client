@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useConfirm } from "../../components/ConfirmProvider";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 import {
   ActivityIndicator,
   Button,
@@ -12,7 +13,6 @@ import {
   Modal,
   Searchbar,
   Text,
-  TextInput,
   useTheme,
 } from "react-native-paper";
 import { useRoute } from "@react-navigation/native";
@@ -396,12 +396,20 @@ export default function PrincipalTimetableManagementScreen() {
 
           <View style={styles.filterRow}>
             <View style={styles.filterHalf}>
-              <Text variant="titleSmall" style={styles.fieldLabel}>Start time (24h)</Text>
-              <TextInput mode="outlined" value={formStart} onChangeText={setFormStart} placeholder="08:00" />
+              <DateTimePickerField
+                label="Start time (24h)"
+                value={formStart}
+                onChangeText={setFormStart}
+                mode="time"
+              />
             </View>
             <View style={styles.filterHalf}>
-              <Text variant="titleSmall" style={styles.fieldLabel}>End time (24h)</Text>
-              <TextInput mode="outlined" value={formEnd} onChangeText={setFormEnd} placeholder="08:45" />
+              <DateTimePickerField
+                label="End time (24h)"
+                value={formEnd}
+                onChangeText={setFormEnd}
+                mode="time"
+              />
             </View>
           </View>
 

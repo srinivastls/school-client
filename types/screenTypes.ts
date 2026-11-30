@@ -37,6 +37,7 @@ export type InvoiceTransactionParams = {
 export enum RootStackScreenNames {
   Home = "Home",
   Login = "Login",
+  ChangePassword = "ChangePassword",
   Signup = "Signup",
   CreateCoupon = "CreateCoupon",
   CouponList = "CouponList",
@@ -184,6 +185,7 @@ export type ParentChild = {
 
 export type RootStackParamList = {
   [RootStackScreenNames.Home]: undefined;
+  [RootStackScreenNames.ChangePassword]: undefined;
   [RootStackScreenNames.Login]: undefined;
   [RootStackScreenNames.Signup]: undefined;
   [RootStackScreenNames.CreateCoupon]: undefined;

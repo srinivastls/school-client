@@ -28,7 +28,7 @@ import {
   useTheme,
 } from "react-native-paper";
 
-import DateTimePicker from "@react-native-community/datetimepicker";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 
 import {
   teacherServices,
@@ -106,9 +106,6 @@ const TeacherLeaveScreen = ({
 
   const [reason, setReason] =
     useState("");
-
-  const [datePicker, setDatePicker] =
-    useState<"FROM" | "TO" | null>(null);
 
   const [submitting, setSubmitting] =
     useState(false);
@@ -461,45 +458,29 @@ const cancelRequest = async (
                 ))}
               </View>
 
-              <Text
-                variant="labelLarge"
-                style={styles.fieldLabel}
-              >
-                From Date
-              </Text>
+              <DateTimePickerField
+                label="From Date"
+                value={formatApiDate(fromDate)}
+                onChangeText={(value) => {
+                  const [year, month, day] = value.split("-").map(Number);
+                  const date = new Date(year, month - 1, day);
+                  setFromDate(date);
+                  if (date > toDate) setToDate(date);
+                }}
+                format="YYYY-MM-DD"
+                style={styles.datePickerField}
+              />
 
-              <Button
-                mode="outlined"
-                icon="calendar"
-                onPress={() =>
-                  setDatePicker("FROM")
-                }
-                style={styles.dateButton}
-              >
-                {formatDisplayDate(
-                  fromDate
-                )}
-              </Button>
-
-              <Text
-                variant="labelLarge"
-                style={styles.fieldLabel}
-              >
-                To Date
-              </Text>
-
-              <Button
-                mode="outlined"
-                icon="calendar"
-                onPress={() =>
-                  setDatePicker("TO")
-                }
-                style={styles.dateButton}
-              >
-                {formatDisplayDate(
-                  toDate
-                )}
-              </Button>
+              <DateTimePickerField
+                label="To Date"
+                value={formatApiDate(toDate)}
+                onChangeText={(value) => {
+                  const [year, month, day] = value.split("-").map(Number);
+                  setToDate(new Date(year, month - 1, day));
+                }}
+                format="YYYY-MM-DD"
+                style={styles.datePickerField}
+              />
 
               <Text
                 variant="labelLarge"
@@ -548,32 +529,6 @@ const cancelRequest = async (
         </Dialog>
       </Portal>
 
-      {/* Date picker */}
-      {datePicker && (
-        <DateTimePicker
-          value={
-            datePicker === "FROM"
-              ? fromDate
-              : toDate
-          }
-          mode="date"
-          onChange={(_, date) => {
-            setDatePicker(null);
-
-            if (!date) return;
-
-            if (datePicker === "FROM") {
-              setFromDate(date);
-
-              if (date > toDate) {
-                setToDate(date);
-              }
-            } else {
-              setToDate(date);
-            }
-          }}
-        />
-      )}
     </View>
   );
 };
@@ -914,8 +869,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
 
-  dateButton: {
-    borderRadius: 10,
+  datePickerField: {
+    marginBottom: 12,
   },
 
   characterCount: {

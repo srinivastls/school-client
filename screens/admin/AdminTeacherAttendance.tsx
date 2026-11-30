@@ -29,6 +29,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { adminAttendanceLeaveServices } from "../../services";
 import { useConfirm } from "../../components/ConfirmProvider";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 
 /* ============================================================
    TYPES
@@ -534,6 +535,13 @@ const AdminTeacherAttendance = () => {
      CHANGE DATE
   ========================================================== */
 
+  const selectDate = (nextDate: string) => {
+    setSelectedDate(nextDate);
+    setTeachers([]);
+    setAttendance({});
+    setExpandedRemarkTeacher(null);
+  };
+
   const changeDate = (amount: number) => {
     const current = dayjs(
       selectedDate,
@@ -545,14 +553,7 @@ const AdminTeacherAttendance = () => {
       return;
     }
 
-    const nextDate = current
-      .add(amount, "day")
-      .format("DD/MM/YYYY");
-
-    setSelectedDate(nextDate);
-    setTeachers([]);
-    setAttendance({});
-    setExpandedRemarkTeacher(null);
+    selectDate(current.add(amount, "day").format("DD/MM/YYYY"));
   };
 
   /* ==========================================================
@@ -767,12 +768,13 @@ const AdminTeacherAttendance = () => {
               </TouchableRipple>
 
               <View style={styles.dateCenter}>
-                <Text style={styles.dateText}>
-                  {dayjs(
-                    selectedDate,
-                    "DD/MM/YYYY"
-                  ).format("DD MMM YYYY")}
-                </Text>
+                <DateTimePickerField
+                  label="Attendance date"
+                  value={selectedDate}
+                  onChangeText={selectDate}
+                  format="DD/MM/YYYY"
+                  style={{ flex: 1 }}
+                />
 
                 <Text style={styles.dateSubText}>
                   {dayjs(
@@ -1108,12 +1110,6 @@ const styles = StyleSheet.create({
   dateCenter: {
     alignItems: "center",
     justifyContent: "center",
-  },
-
-  dateText: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: COLORS.text,
   },
 
   dateSubText: {

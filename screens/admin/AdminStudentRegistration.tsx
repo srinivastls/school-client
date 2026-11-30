@@ -12,7 +12,16 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useConfirm } from "../../components/ConfirmProvider";
 import { RootStackParamList, RootStackScreenNames } from "../../types";
 import { Colors } from "../../theme";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 import { studentServices } from "../../services/studentServices";
+import { ParentAccountOutcomeDialog } from "../../components/ParentAccountOutcomeDialog";
+import { ParentAccountSetup } from "../../types";
+import {
+  getParentAccountFromError,
+  isNonEmptyAlphabetsWithSpace,
+  isValidIndianMobileNumber,
+  isValidPhoneNo,
+} from "../../utils";
 import styles from "./admin.styles";
 
 type Props = NativeStackScreenProps<
@@ -39,6 +48,8 @@ type FormState = {
   diary: string;
   couponCode: string;
   tcNo: string;
+  parentName: string;
+  parentPhone: string;
   parentRelationship: string;
 };
 
@@ -59,6 +70,8 @@ const initialForm: FormState = {
   diary: "0",
   couponCode: "",
   tcNo: "",
+  parentName: "",
+  parentPhone: "",
   parentRelationship: "FATHER",
 };
 
@@ -118,8 +131,9 @@ export  const AdminStudentRegistration = ({ navigation }: Props) => {
   const [sections, setSections] = useState<Option[]>([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const { showAlert } = useConfirm();
+  const [parentAccountOutcome, setParentAccountOutcome] =
+    useState<ParentAccountSetup | null>(null);
+  const { showAlert, showError } = useConfirm();
 
   const update = (key: keyof FormState, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -144,19 +158,18 @@ export  const AdminStudentRegistration = ({ navigation }: Props) => {
           sectionName:
             current.sectionName || (options.sections.length === 1 ? options.sections[0].value : ""),
         }));
-      } catch (requestError: any) {
-        setError(
-          requestError?.response?.data?.message ??
-            requestError?.message ??
-            "Unable to load registration options."
+      } catch (requestError) {
+        await showError(
+          requestError,
+          "Unable to load registration options."
         );
       } finally {
         setLoadingOptions(false);
       }
     };
 
-    loadOptions();
-  }, []);
+    void loadOptions();
+  }, [showError]);
 
   const submit = async () => {
     const required: Array<keyof FormState> = [
@@ -166,6 +179,8 @@ export  const AdminStudentRegistration = ({ navigation }: Props) => {
       "dob",
       "doj",
       "phoneNo",
+      "parentName",
+      "parentPhone",
       "academicYearId",
       "classNumber",
       "sectionName",
@@ -176,11 +191,34 @@ export  const AdminStudentRegistration = ({ navigation }: Props) => {
       return;
     }
 
+    if (!isNonEmptyAlphabetsWithSpace(form.parentName.trim())) {
+      await showAlert("Invalid parent name", "Enter a valid parent/guardian name.", "error");
+      return;
+    }
+
+    if (!isValidIndianMobileNumber(form.parentPhone.trim())) {
+      await showAlert(
+        "Invalid parent mobile number",
+        "Enter a valid 10-digit Indian mobile number.",
+        "error"
+      );
+      return;
+    }
+
+    if (!isValidPhoneNo(form.phoneNo.trim())) {
+      await showAlert("Invalid student phone number", "Enter a valid 10-digit phone number.", "error");
+      return;
+    }
+
+    if (!["FATHER", "MOTHER", "GUARDIAN"].includes(form.parentRelationship)) {
+      await showAlert("Invalid relationship", "Select a parent/guardian relationship.", "error");
+      return;
+    }
+
     try {
       setSaving(true);
-      setError("");
 
-      await studentServices.createStudent({
+      const response = await studentServices.createStudent({
         ...form,
         tie: Number(form.tie) || 0,
         belt: Number(form.belt) || 0,
@@ -189,14 +227,21 @@ export  const AdminStudentRegistration = ({ navigation }: Props) => {
         siblings: [],
       } as any);
 
-      await showAlert("Success", "Student created successfully.", "success");
-      navigation.goBack();
-    } catch (requestError: any) {
-      setError(
-        requestError?.response?.data?.message ??
-          requestError?.message ??
-          "Unable to create student."
+      if (response.parentAccount) {
+        setParentAccountOutcome(response.parentAccount);
+      } else {
+        await showAlert("Success", "Student created successfully.", "success");
+        navigation.goBack();
+      }
+    } catch (requestError) {
+      await showError(
+        requestError,
+        "Unable to create student."
       );
+      const parentAccount = getParentAccountFromError(requestError);
+      if (parentAccount) {
+        setParentAccountOutcome(parentAccount);
+      }
     } finally {
       setSaving(false);
     }
@@ -235,10 +280,31 @@ export  const AdminStudentRegistration = ({ navigation }: Props) => {
       <Text style={styles.registrationLabel}>{label}</Text>
       <TextInput
         value={form[key]}
-        onChangeText={(value) => update(key, value)}
+        onChangeText={(value) =>
+          update(
+            key,
+            key === "parentPhone"
+              ? value.replace(/\D/g, "").slice(0, 10)
+              : value
+          )
+        }
         placeholder={placeholder ?? label}
         placeholderTextColor={Colors.subtext}
+        keyboardType={key === "parentPhone" || key === "phoneNo" ? "phone-pad" : "default"}
+        maxLength={key === "parentPhone" || key === "phoneNo" ? 10 : undefined}
+        accessibilityLabel={label}
         style={styles.registrationInput}
+      />
+    </View>
+  );
+
+  const renderDateInput = (key: "dob" | "doj", label: string) => (
+    <View style={styles.registrationField} key={key}>
+      <DateTimePickerField
+        label={label}
+        value={form[key]}
+        onChangeText={(value) => update(key, value)}
+        format="YYYY-MM-DD"
       />
     </View>
   );
@@ -248,8 +314,6 @@ export  const AdminStudentRegistration = ({ navigation }: Props) => {
       <ScrollView contentContainerStyle={styles.registrationContainer}>
         <Text style={styles.registrationTitle}>Add Student</Text>
         <Text style={styles.registrationSubtitle}>Create a student record from the admin portal.</Text>
-
-        {!!error && <Text style={styles.error}>{error}</Text>}
 
         {loadingOptions ? (
           <ActivityIndicator color={Colors.brandPrimary} />
@@ -270,17 +334,28 @@ export  const AdminStudentRegistration = ({ navigation }: Props) => {
         {renderInput("admissionNo", "Admission number")}
         {renderInput("name", "Student name")}
         {renderInput("aadhaar", "Aadhaar")}
-        {renderInput("fatherName", "Parent / father name")}
-        {renderInput("dob", "Date of birth", "YYYY-MM-DD")}
-        {renderInput("doj", "Date of joining", "YYYY-MM-DD")}
-        {renderInput("phoneNo", "Parent phone number")}
+        {renderInput("fatherName", "Father name")}
+        {renderDateInput("dob", "Date of birth")}
+        {renderDateInput("doj", "Date of joining")}
+        {renderInput("phoneNo", "Student phone number")}
+        {renderInput("parentName", "Parent / guardian name")}
+        {renderInput("parentPhone", "Parent / guardian mobile number")}
         {renderInput("tie", "Tie amount")}
         {renderInput("belt", "Belt amount")}
         {renderInput("arrears", "Arrears amount")}
         {renderInput("diary", "Diary amount")}
         {renderInput("couponCode", "Coupon code")}
         {renderInput("tcNo", "Transfer certificate number")}
-        {renderInput("parentRelationship", "Parent relationship")}
+        {renderOptions(
+          "Parent / guardian relationship",
+          [
+            { label: "Father", value: "FATHER" },
+            { label: "Mother", value: "MOTHER" },
+            { label: "Guardian", value: "GUARDIAN" },
+          ],
+          form.parentRelationship,
+          (value) => update("parentRelationship", value)
+        )}
 
         <Pressable style={styles.submitButton} onPress={submit} disabled={saving}>
           {saving ? (
@@ -290,6 +365,13 @@ export  const AdminStudentRegistration = ({ navigation }: Props) => {
           )}
         </Pressable>
       </ScrollView>
+      <ParentAccountOutcomeDialog
+        account={parentAccountOutcome}
+        onDismiss={() => {
+          setParentAccountOutcome(null);
+          navigation.goBack();
+        }}
+      />
     </SafeAreaView>
   );
 }

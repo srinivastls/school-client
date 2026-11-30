@@ -6,6 +6,7 @@ import {
   Menu, Portal, SegmentedButtons, Snackbar, Text, TextInput,
 } from "react-native-paper";
 import { useConfirm } from "../../components/ConfirmProvider";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 import {
   ExamRecord, principalExamServices,
 } from "../../services/principalExamServices";
@@ -322,13 +323,19 @@ const confirmDelete = async (exam: ExamRecord) => {
                   mode="outlined" label="Term number" value={termNumber}
                   onChangeText={setTermNumber} keyboardType="number-pad" style={styles.field}
                 />
-                <TextInput
-                  mode="outlined" label="Start date (YYYY-MM-DD)" value={startDate}
-                  onChangeText={setStartDate} placeholder="2026-11-01" style={styles.field}
+                <DateTimePickerField
+                  label="Start date"
+                  value={startDate}
+                  onChangeText={setStartDate}
+                  format="YYYY-MM-DD"
+                  style={styles.field}
                 />
-                <TextInput
-                  mode="outlined" label="End date (YYYY-MM-DD)" value={endDate}
-                  onChangeText={setEndDate} placeholder="2026-11-10" style={styles.field}
+                <DateTimePickerField
+                  label="End date"
+                  value={endDate}
+                  onChangeText={setEndDate}
+                  format="YYYY-MM-DD"
+                  style={styles.field}
                 />
                 <Text variant="bodySmall" style={styles.muted}>
                   The selected academic year is used automatically.

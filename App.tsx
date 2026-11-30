@@ -91,6 +91,7 @@ import {
 
 
 import { LoginScreen } from "./screens/LoginScreen";
+import { ChangePasswordScreen } from "./screens/ChangePasswordScreen";
 
 import { HomeScreen } from "./screens/HomeScreen";
 import { CouponListScreen, CreateCouponScreen } from "./screens";
@@ -149,7 +150,6 @@ import { PlatformAdminDashboard } from "./screens/platform/PlatformAdminDashboar
 import {CreateSchoolScreen} from "./screens/platform/CreateSchoolScreen";
 
 import {CreatePrincipalScreen} from "./screens/platform/CreatePrincipalScreen";
-//import {PrincipalDefaultersScreen} from "./screens/principal/PrincipalDefaultersScreen";
 import {
 
   PrincipalStudentsScreen,
@@ -608,17 +608,20 @@ export default function App() {
 
 
             <RootStack.Screen
-
               name={RootStackScreenNames.Login}
-
               component={LoginScreen}
-
               options={{
-
                 headerShown: false,
-
               }}
+            />
 
+            <RootStack.Screen
+              name={RootStackScreenNames.ChangePassword}
+              component={ChangePasswordScreen}
+              options={{
+                headerShown: false,
+                gestureEnabled: false,
+              }}
             />
 
 

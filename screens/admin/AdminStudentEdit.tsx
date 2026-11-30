@@ -13,6 +13,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList, RootStackScreenNames } from "../../types";
 import { Colors } from "../../theme";
 import { studentServices } from "../../services/studentServices";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 import styles from "./admin.styles";
 
 type Props = NativeStackScreenProps<
@@ -200,14 +201,24 @@ const save = async () => {
           return (
             <View key={field} style={styles.studentField}>
               <Text style={styles.studentLabel}>{field}</Text>
-              <TextInput
-                value={form[field]}
-                onChangeText={(text) => update(field, text)}
-                editable={!locked}
-                placeholder={`Enter ${field}`}
-                placeholderTextColor={Colors.textSecondary}
-                style={[styles.studentInput, locked && styles.locked]}
-              />
+              {field === "dob" || field === "doj" ? (
+                <DateTimePickerField
+                  label={field}
+                  value={form[field]}
+                  onChangeText={(text) => update(field, text)}
+                  format="YYYY-MM-DD"
+                  disabled={locked}
+                />
+              ) : (
+                <TextInput
+                  value={form[field]}
+                  onChangeText={(text) => update(field, text)}
+                  editable={!locked}
+                  placeholder={`Enter ${field}`}
+                  placeholderTextColor={Colors.textSecondary}
+                  style={[styles.studentInput, locked && styles.locked]}
+                />
+              )}
             </View>
           );
         })}

@@ -165,6 +165,123 @@ const PrincipalDashboard = () => {
   const [selectedFilter, setSelectedFilter] =
     useState<DashboardFilter>("All");
 
+  const [summary, setSummary] = useState({
+    totalStudents: 0,
+    totalTeachers: 0,
+    totalParents: 0,
+    totalClasses: 0,
+  });
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState("");
+  const [summaryRetry, setSummaryRetry] = useState(0);
+
+  useEffect(() => {
+    if (!user || user.role !== "PRINCIPAL") return;
+
+    let active = true;
+    setSummaryLoading(true);
+    setSummaryError("");
+
+    const fetchPrincipalSummary = async () => {
+      const failures: string[] = [];
+      const getResponseData = (
+        result: PromiseSettledResult<any>,
+        label: string
+      ) => {
+        if (result.status === "rejected") {
+          console.error(`Failed to load principal ${label}:`, result.reason);
+          failures.push(label);
+          return null;
+        }
+
+        return result.value;
+      };
+
+      const getItems = (response: any, key: string): any[] => {
+        if (Array.isArray(response)) return response;
+        if (Array.isArray(response?.[key])) return response[key];
+        if (Array.isArray(response?.data)) return response.data;
+        if (Array.isArray(response?.results)) return response.results;
+        return [];
+      };
+
+      try {
+        const [
+          studentsResult,
+          teachersResult,
+          parentsResult,
+          academicYearResult,
+        ] = await Promise.allSettled([
+          principalServices.getStudents(),
+          principalServices.getTeachers(),
+          principalServices.getParents(),
+          academicYearServices.getCurrentAcademicYear(),
+        ]);
+
+        const studentsResponse = getResponseData(
+          studentsResult,
+          "students"
+        );
+        const teachersResponse = getResponseData(
+          teachersResult,
+          "teachers"
+        );
+        const parentsResponse = getResponseData(
+          parentsResult,
+          "parents"
+        );
+        const academicYearId = getResponseData(
+          academicYearResult,
+          "academic year"
+        );
+
+        let classesResponse = null;
+        if (academicYearResult.status === "fulfilled") {
+          try {
+            classesResponse = await principalServices.getClasses(
+              academicYearId || ""
+            );
+          } catch (error) {
+            console.error("Failed to load principal classes:", error);
+            failures.push("classes");
+          }
+        } else {
+          failures.push("classes");
+        }
+
+        if (!active) return;
+
+        setSummary({
+          totalStudents: getItems(studentsResponse, "students").length,
+          totalTeachers: getItems(teachersResponse, "teachers").length,
+          totalParents: getItems(parentsResponse, "parents").length,
+          totalClasses: getItems(classesResponse, "classes").length,
+        });
+
+        if (failures.length > 0) {
+          setSummaryError(
+            `Unable to load ${failures.join(", ")}. Tap here to retry.`
+          );
+        }
+      } catch (error) {
+        console.error("Failed to fetch principal summary:", error);
+        if (active) {
+          setSummaryError(
+            "Unable to load dashboard totals. Tap here to retry."
+          );
+        }
+      } finally {
+        if (active) setSummaryLoading(false);
+      }
+    };
+
+    fetchPrincipalSummary();
+
+    return () => {
+      active = false;
+    };
+  }, [summaryRetry, user]);
+
 
   /* ==========================================================
      AUTHORIZATION
@@ -257,142 +374,6 @@ const PrincipalDashboard = () => {
     });
 
   };
-
-  useEffect(() => {
-  const fetchPrincipalSummary = async () => {
-    try {
-      setSummaryLoading(true);
-
-      const [
-        studentsResponse,
-        teachersResponse,
-        parentsResponse,
-        classesResponse,
-      ] = await Promise.all([
-        principalServices.getStudents(),
-        principalServices.getTeachers(),
-        principalServices.getParents(),
-        principalServices.getClasses(await academicYearServices.getCurrentAcademicYear() || ""),
-      ]);
-
-      const students = Array.isArray(studentsResponse)
-        ? studentsResponse
-        : studentsResponse?.data ?? [];
-
-      const teachers = Array.isArray(teachersResponse)
-        ? teachersResponse
-        : teachersResponse?.data ?? [];
-
-      const parents = Array.isArray(parentsResponse)
-        ? parentsResponse
-        : parentsResponse?.data ?? [];
-
-      const classes = Array.isArray(classesResponse)
-        ? classesResponse
-        : classesResponse?.data ?? [];
-
-      setSummary({
-        totalStudents: students.length,
-        totalTeachers: teachers.length,
-        totalParents: parents.length,
-        totalClasses: classes.length,
-      });
-    } catch (error) {
-      console.error(
-        "Failed to fetch principal summary:",
-        error
-      );
-    } finally {
-      setSummaryLoading(false);
-    }
-  };
-
-  fetchPrincipalSummary();
-}, []);
-
-
-useEffect(() => {
-  const fetchPrincipalSummary = async () => {
-    try {
-      setSummaryLoading(true);
-
-      const currentAcademicYearId = await academicYearServices.getCurrentAcademicYear();
-
-
-      const results = await Promise.allSettled([
-        principalServices.getStudents(),
-        principalServices.getTeachers(),
-        principalServices.getParents(),
-        principalServices.getClasses(currentAcademicYearId || ""),
-      ]);
-
-      const [
-        studentsResult,
-        teachersResult,
-        parentsResult,
-        classesResult,
-      ] = results;
-
-
-
-      const getResponseData = (result: PromiseSettledResult<any>) => {
-        if (result.status !== "fulfilled") {
-          console.error("API request failed:", result.reason);
-          return null;
-        }
-
-        return result.value;
-      };
-
-      const studentsResponse = getResponseData(studentsResult);
-      const teachersResponse = getResponseData(teachersResult);
-      const parentsResponse = getResponseData(parentsResult);
-      const classesResponse = getResponseData(classesResult);
-
-
-      const getItems = (response: any, key: string): any[] => {
-  if (Array.isArray(response)) {
-    return response;
-  }
-
-  if (Array.isArray(response?.[key])) {
-    return response[key];
-  }
-
-  if (Array.isArray(response?.data)) {
-    return response.data;
-  }
-
-  if (Array.isArray(response?.results)) {
-    return response.results;
-  }
-
-  return [];
-};
-
-      const students = getItems(studentsResponse, "students");
-const teachers = getItems(teachersResponse, "teachers");
-const parents = getItems(parentsResponse, "parents");
-const classes = getItems(classesResponse, "classes");
-
-      setSummary({
-        totalStudents: students.length,
-        totalTeachers: teachers.length,
-        totalParents: parents.length,
-        totalClasses: classes.length,
-      });
-    } catch (error) {
-      console.error(
-        "Failed to fetch principal summary:",
-        error
-      );
-    } finally {
-      setSummaryLoading(false);
-    }
-  };
-
-  fetchPrincipalSummary();
-}, []);
 
   /* ==========================================================
      PRINCIPAL TILES
@@ -1002,15 +983,6 @@ const classes = getItems(classesResponse, "classes");
     }));
 }, [selectedFilter, tiles]);
 
-const [summary, setSummary] = useState({
-  totalStudents: 0,
-  totalTeachers: 0,
-  totalParents: 0,
-  totalClasses: 0,
-});
-
-const [summaryLoading, setSummaryLoading] = useState(true);
-
 const principalSummary = [
   {
     title: "Total Students",
@@ -1418,6 +1390,19 @@ const renderSummaryCard = (item: (typeof principalSummary)[number]) => {
   <Text style={styles.summarySectionTitle}>
     School Summary
   </Text>
+
+  {summaryError ? (
+    <TouchableOpacity
+      onPress={() =>
+        setSummaryRetry((attempt) => attempt + 1)
+      }
+      style={{ paddingVertical: 8 }}
+    >
+      <Text style={{ color: "#B42318" }}>
+        {summaryError}
+      </Text>
+    </TouchableOpacity>
+  ) : null}
 
   <View style={styles.summaryGrid}>
     {principalSummary.map((item) => (

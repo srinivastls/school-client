@@ -34,7 +34,10 @@ import { useMutation } from "@tanstack/react-query";
 
 import { userServices } from "../services";
 
-import { isEmailValid } from "../utils";
+import {
+  getAuthenticatedLandingRoute,
+  isEmailValid,
+} from "../utils";
 
 import { useUserStore } from "../store";
 import { useConfirm } from "../components/ConfirmProvider";
@@ -270,18 +273,25 @@ const LoginScreen = ({
            SAVE USER
         -------------------------------------------------------------------- */
 
+        const mustChangePassword =
+          data.mustChangePassword ??
+          data.user?.mustChangePassword ??
+          false;
+
         setUserDetailsFromResponse(
-          data as unknown as Parameters<
+          {
+            ...data,
+            mustChangePassword,
+          } as unknown as Parameters<
             typeof setUserDetailsFromResponse
           >[0]
         );
 
-
-
-
-
         navigation.replace(
-          RootStackScreenNames.Home
+          getAuthenticatedLandingRoute(mustChangePassword, {
+            passwordChange: RootStackScreenNames.ChangePassword,
+            home: RootStackScreenNames.Home,
+          })
         );
       },
 

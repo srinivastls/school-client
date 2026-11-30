@@ -117,35 +117,6 @@ interface PendingDuesResponse {
   students: PendingDuesStudent[];
 }
 
-// type PendingDuesClassSummary = {
-//   classNumber: string;
-//   totalStudents: number;
-
-//   totalFeeAmount: number;
-//   totalPaidAmount: number;
-//   totalPendingAmount: number;
-
-//   pendingTuitionFee: number;
-//   pendingTextbookFee: number;
-//   pendingNotebookFee: number;
-//   pendingDiaryAmount: number;
-//   pendingOtherAmount: number;
-// };
-
-// type PendingDuesResponse = {
-//   percentage: number;
-
-//   classNumber: string;
-
-//   totalStudents: number;
-
-//   totalPendingAmount: number;
-
-//   classSummary: PendingDuesClassSummary[];
-
-//   students: PendingDuesStudent[];
-// };
-
 type ClassOption = {
   label: string;
 

@@ -24,6 +24,7 @@ export type StoredUser = {
   schoolId: string;
   schoolCode: string;
   schoolName: string;
+  mustChangePassword: boolean;
 };
 
 export type LoginResponse = {
@@ -43,6 +44,7 @@ export type LoginResponse = {
   schoolId: string;
   schoolCode: string;
   schoolName: string;
+  mustChangePassword?: boolean;
 
   accessToken: string;
   accessTokenTTL: number;
@@ -70,6 +72,10 @@ export type UserStore = {
 
   setUserDetailsFromResponse: (
     response: LoginResponse
+  ) => void;
+
+  setMustChangePassword: (
+    required: boolean
   ) => void;
 
   logout: () => void;
@@ -112,6 +118,9 @@ export const useUserStore =
 
             schoolName:
               response.schoolName,
+
+            mustChangePassword:
+              response.mustChangePassword ?? false,
           };
 
           const accessTokenFetchedAt =
@@ -143,6 +152,17 @@ export const useUserStore =
             "x-access-token"
           ] =
             response.accessToken;
+        },
+
+        setMustChangePassword: (required) => {
+          set((state) => ({
+            user: state.user
+              ? {
+                  ...state.user,
+                  mustChangePassword: required,
+                }
+              : null,
+          }));
         },
 
         logout: () => {

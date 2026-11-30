@@ -42,9 +42,11 @@ import {
 
 import {
   Page,
+  ParentAccountOutcomeDialog,
   SiblingFormType,
   SiblingsForm,
 } from "../components";
+import { DateTimePickerField } from "../components/DateTimePickerField";
 
 import {
   Colors,
@@ -52,9 +54,12 @@ import {
 } from "../theme";
 
 import {
+  CreateStudentResponse,
   CreateStudentFormFields,
+  ParentAccountSetup,
   RootStackParamList,
   RootStackScreenNames,
+  Student,
 } from "../types";
 
 import {
@@ -66,8 +71,10 @@ import {
   isNonEmptyAlphabetsWithSpace,
   isNonEmptyAlphaNumerals,
   isNonEmptyDecimalNumber,
+  getParentAccountFromError,
   isValidDate,
   isValidPhoneNo,
+  isValidIndianMobileNumber,
 } from "../utils";
 
 import {
@@ -273,6 +280,8 @@ const StudentRegistrationFormScreen = ({
 
   type StudentRegistrationFormFields =
     CreateStudentFormFields & {
+      parentName: string;
+      parentPhone: string;
       parentRelationship:
         ParentRelationship;
     };
@@ -403,29 +412,6 @@ const StudentRegistrationFormScreen = ({
   /* ==========================================================================
      CLASS DETAILS
   ========================================================================== */
-
-  // const {
-  //   data: classDetails,
-  //   refetch:
-  //     refetchClassDetails,
-  //   isFetching:
-  //     fetchingClassDetails,
-  // } = useQuery<ClassDetailsResponse>(
-  //   // [
-  //   //   "class-details",
-  //   //   selectedAcademicYearId,
-  //   //   selectedClass,
-  //   // ],
-  //   () =>
-  //     classServices.getClassDetails(
-  //       selectedClass ?? ""
-  //     ),
-  //   {
-  //     enabled: false,
-  //   }
-  // );
-
-
   /* ==========================================================================
      SET DEFAULT YEAR
   ========================================================================== */
@@ -655,6 +641,16 @@ const StudentRegistrationFormScreen = ({
       (preFetchedData as Partial<StudentRegistrationFormFields>)
         ?.parentRelationship ??
       "FATHER",
+
+    parentName:
+      (preFetchedData as Partial<StudentRegistrationFormFields>)
+        ?.parentName ??
+      "",
+
+    parentPhone:
+      (preFetchedData as Partial<StudentRegistrationFormFields>)
+        ?.parentPhone ??
+      "",
   };
 
 
@@ -683,6 +679,19 @@ const StudentRegistrationFormScreen = ({
     loading,
     setLoading,
   ] = useState(false);
+
+  const [
+    parentAccountOutcome,
+    setParentAccountOutcome,
+  ] = useState<ParentAccountSetup | null>(null);
+
+  const [
+    registeredStudent,
+    setRegisteredStudent,
+  ] = useState<Student | null>(null);
+
+  const parentAccountOutcomeDismissed = useRef(false);
+
 
 
   /* ==========================================================================
@@ -715,7 +724,7 @@ const StudentRegistrationFormScreen = ({
     setSnackbarVisible,
   ] = useState(false);
 
-  const {showAlert} = useConfirm();
+  const {showAlert, showError} = useConfirm();
 
 
   const [
@@ -824,6 +833,8 @@ const StudentRegistrationFormScreen = ({
       diary,
       belt,
       arrears,
+      parentName,
+      parentPhone,
       parentRelationship,
     } = data;
 
@@ -974,6 +985,26 @@ const StudentRegistrationFormScreen = ({
       return false;
     }
 
+    if (!preFetchedData) {
+      if (
+        !isNonEmptyAlphabetsWithSpace(
+          parentName.trim()
+        )
+      ) {
+        setError("parentName", {
+          message: "Enter a valid parent/guardian name",
+        });
+        return false;
+      }
+
+      if (!isValidIndianMobileNumber(parentPhone.trim())) {
+        setError("parentPhone", {
+          message: "Enter a valid 10-digit Indian mobile number",
+        });
+        return false;
+      }
+    }
+
 
     /* ============================================================
        PARENT RELATIONSHIP
@@ -1087,6 +1118,7 @@ const StudentRegistrationFormScreen = ({
   const onSubmit = async (
     data: StudentRegistrationFormFields
   ) => {
+    parentAccountOutcomeDismissed.current = false;
 
     const valid =
       validateData(data);
@@ -1097,149 +1129,162 @@ const StudentRegistrationFormScreen = ({
 
     setLoading(true);
 
+    let createResponse: CreateStudentResponse | undefined;
+
     try {
-
-      /* ======================================================================
-         CREATE
-      ====================================================================== */
-
       if (!preFetchedData) {
-
-        await studentServices
+        createResponse = await studentServices
           .createStudent({
-
             ...data,
-
             schoolID: user?.schoolId,
-
             academicYearId:
               selectedAcademicYearId,
-
             classNumber:
               selectedClass,
-
             sectionName:
               selectedSectionName,
-
             siblings:
               siblingsRef.current,
-
-            
-
           } as any);
-
-
-        showSnackbar(
-          "Student created successfully.",
-          Colors.successBg
-        );
-
-
-        const fullStudent =
-          await studentServices
-            .getStudentById({
-              admissionNo:
-                data.admissionNo,
-            });
-
-
-        setTimeout(() => {
-
-          navigation.navigate(
-            RootStackScreenNames.StudentDetails,
-            {
-              student:
-                fullStudent,
-            }
-          );
-
-        }, 500);
-
-      }
-
-
-      /* ======================================================================
-         EDIT
-      ====================================================================== */
-
-      else {
-
+      } else {
         await studentServices
           .editStudent({
-
             ...data,
-
             academicYearId:
               selectedAcademicYearId,
-
             classNumber:
               selectedClass,
-
             sectionName:
               selectedSectionName,
-
             siblings:
               siblingsRef.current,
-
             oldAdmissionNo:
               preFetchedData
                 .admissionNo,
-
           } as any);
-
-
-        showSnackbar(
-          "Student details updated successfully.",
-          Colors.successBg
-        );
-
       }
-
-
-      /* ======================================================================
-         REFRESH CACHE
-      ====================================================================== */
-
-      await queryClient.refetchQueries({
-        queryKey: ["principal-class-student-counts"],
-      });
-
-
-
-      await queryClient.refetchQueries({
-        queryKey: [
-          "student",
-          data.admissionNo,
-        ],
-      });
-
-
-      await queryClient.refetchQueries({
-        queryKey: ["transactions"],
-      });
-
-
-    } catch (err: any) {
-
-      showAlert(
-        "STUDENT SAVE ERROR:",
-        err?.response?.data ??
-        err
+    } catch (err) {
+      await showError(
+        err,
+        "Unable to save student. Please try again."
       );
-
-
-      showSnackbar(
-        err?.response?.data?.message ??
-          "Unable to save student. Please try again.",
-        Colors.errorBg
-      );
-
-    } finally {
-
+      const parentAccount = getParentAccountFromError(err);
+      if (parentAccount) {
+        setRegisteredStudent(null);
+        setParentAccountOutcome(parentAccount);
+      }
       setLoading(false);
-
+      return;
     }
 
+    if (createResponse?.parentAccount) {
+      setRegisteredStudent(null);
+      parentAccountOutcomeDismissed.current = false;
+      setParentAccountOutcome(createResponse.parentAccount);
+    }
+
+    const followUpErrors: string[] = [];
+    let navigateToStudentDetails: (() => void) | undefined;
+    let studentForNavigation: Student | null = null;
+
+    if (!preFetchedData) {
+      try {
+        const fullStudent =
+          await studentServices.getStudentById({
+            admissionNo: data.admissionNo,
+          });
+
+        studentForNavigation = fullStudent;
+          if (parentAccountOutcomeDismissed.current) {
+            navigation.navigate(
+              RootStackScreenNames.StudentDetails,
+              { student: fullStudent }
+            );
+          }
+        navigateToStudentDetails = () => {
+          setTimeout(() => {
+            navigation.navigate(
+              RootStackScreenNames.StudentDetails,
+              { student: fullStudent }
+            );
+          }, 500);
+        };
+      } catch (error) {
+        console.error(
+          "Student was created, but its details could not be loaded:",
+          error
+        );
+        followUpErrors.push(
+          "the student details could not be loaded"
+        );
+      }
+    }
+
+    try {
+      await Promise.all([
+        queryClient.refetchQueries({
+          queryKey: ["principal-class-student-counts"],
+        }, { throwOnError: true }),
+        queryClient.refetchQueries({
+          queryKey: ["student", data.admissionNo],
+        }, { throwOnError: true }),
+        queryClient.refetchQueries({
+          queryKey: ["transactions"],
+        }, { throwOnError: true }),
+      ]);
+    } catch (error) {
+      console.error(
+        "Student was saved, but related data could not be refreshed:",
+        error
+      );
+      followUpErrors.push(
+        "some related data could not be refreshed"
+      );
+    }
+
+    if (createResponse?.parentAccount) {
+      if (followUpErrors.length > 0) {
+        await showAlert(
+          "Student created",
+          `The student and parent account were created successfully, but ${followUpErrors.join(" and ")}.`
+        );
+      }
+
+      if (!parentAccountOutcomeDismissed.current) {
+        setRegisteredStudent(studentForNavigation);
+      }
+    } else if (followUpErrors.length > 0) {
+      await showAlert(
+        "Student saved",
+        `The student was saved successfully, but ${followUpErrors.join(" and ")}.`
+      );
+    } else {
+      showSnackbar(
+        preFetchedData
+          ? "Student details updated successfully."
+          : "Student created successfully.",
+        Colors.successBg
+      );
+    }
+
+    if (!createResponse?.parentAccount) {
+      navigateToStudentDetails?.();
+    }
+    setLoading(false);
+  };
+
+  const dismissParentAccountOutcome = () => {
+    setParentAccountOutcome(null);
+
+    if (registeredStudent) {
+      navigation.navigate(
+        RootStackScreenNames.StudentDetails,
+        { student: registeredStudent }
+      );
+      setRegisteredStudent(null);
+    } else {
+      parentAccountOutcomeDismissed.current = true;
+    }
   };
 
 
@@ -1964,13 +2009,11 @@ const StudentRegistrationFormScreen = ({
               },
             }) => (
 
-              <TextInput
+              <DateTimePickerField
                 label="Date of Birth (DD/MM/YYYY)"
                 value={value}
-                onChangeText={
-                  onChange
-                }
-                mode="outlined"
+                onChangeText={onChange}
+                format="DD/MM/YYYY"
                 placeholder="DD/MM/YYYY"
                 error={
                   !!errors.dob
@@ -1999,13 +2042,11 @@ const StudentRegistrationFormScreen = ({
               },
             }) => (
 
-              <TextInput
+              <DateTimePickerField
                 label="Date of Joining (DD/MM/YYYY)"
                 value={value}
-                onChangeText={
-                  onChange
-                }
-                mode="outlined"
+                onChangeText={onChange}
+                format="DD/MM/YYYY"
                 placeholder="DD/MM/YYYY"
                 error={
                   !!errors.doj
@@ -2056,7 +2097,7 @@ const StudentRegistrationFormScreen = ({
             }) => (
 
               <TextInput
-                label="Phone Number"
+                label="Student Phone Number"
                 value={value}
                 onChangeText={
                   onChange
@@ -2138,6 +2179,49 @@ const StudentRegistrationFormScreen = ({
             Parent / Guardian
           </Text>
 
+          {!preFetchedData && (
+            <>
+              <Controller
+                control={control}
+                name="parentName"
+                render={({ field: { onChange, value } }) => (
+                  <TextInput
+                    label="Parent / Guardian Name"
+                    value={value}
+                    onChangeText={onChange}
+                    mode="outlined"
+                    autoCapitalize="words"
+                    editable={!loading}
+                    error={!!errors.parentName}
+                    style={styles.input}
+                  />
+                )}
+              />
+              {renderError(errors.parentName?.message)}
+
+              <Controller
+                control={control}
+                name="parentPhone"
+                render={({ field: { onChange, value } }) => (
+                  <TextInput
+                    label="Parent / Guardian Mobile Number"
+                    value={value}
+                    onChangeText={(text) =>
+                      onChange(text.replace(/\D/g, "").slice(0, 10))
+                    }
+                    mode="outlined"
+                    keyboardType="phone-pad"
+                    maxLength={10}
+                    editable={!loading}
+                    error={!!errors.parentPhone}
+                    style={styles.input}
+                    accessibilityLabel="Parent or guardian 10-digit Indian mobile number"
+                  />
+                )}
+              />
+              {renderError(errors.parentPhone?.message)}
+            </>
+          )}
 
           <Controller
             control={control}
@@ -2601,7 +2685,6 @@ const StudentRegistrationFormScreen = ({
               String(
                 selectedClassDetails
                   ?.tuitionFee ??
-                // classDetails.tuitionFee ??
                 ""
               )
             }
@@ -2619,8 +2702,6 @@ const StudentRegistrationFormScreen = ({
               String(
                 selectedClassDetails
                   ?.textBookFee ??
-                // classDetails
-                //   ?.textBookFee ??
                 ""
               )
             }
@@ -2638,8 +2719,6 @@ const StudentRegistrationFormScreen = ({
               String(
                 selectedClassDetails
                   ?.noteBookFee ??
-                // classDetails
-                //   ?.noteBookFee ??
                 ""
               )
             }
@@ -3007,6 +3086,10 @@ const StudentRegistrationFormScreen = ({
         ]}
       />
 
+      <ParentAccountOutcomeDialog
+        account={parentAccountOutcome}
+        onDismiss={dismissParentAccountOutcome}
+      />
 
       {renderProfileDropdown()}
 

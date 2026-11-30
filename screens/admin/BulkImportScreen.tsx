@@ -50,8 +50,6 @@ const chooseFile = async () => {
     const isCsv = selectedFileName.endsWith(".csv");
     const isXlsx = selectedFileName.endsWith(".xlsx");
     const isXls = selectedFileName.endsWith(".xls");
-    const { showAlert } = useConfirm();
-
     if (!isCsv && !isXlsx && !isXls) {
       showAlert(
         "Unsupported file",
@@ -111,7 +109,8 @@ const chooseFile = async () => {
 
     showAlert(
       "Upload failed",
-      error?.message ||
+      error?.response?.data?.message ||
+        error?.message ||
         "Unable to preview the selected file."
     );
   } finally {

@@ -36,6 +36,7 @@ import dayjs from "dayjs";
 import {
   attendanceServices,
 } from "../../services";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 
 import {
   Colors,
@@ -673,29 +674,13 @@ const PrincipalAttendanceDashboardScreen =
                   }
                 >
 
-                  <Text
-                    style={
-                      styles.dateLabel
-                    }
-                  >
-                    ATTENDANCE DATE
-                  </Text>
-
-
-                  <Text
-                    style={
-                      styles.dateValue
-                    }
-                  >
-                    {
-                      dayjs(
-                        selectedDate,
-                        "DD/MM/YYYY"
-                      ).format(
-                        "DD MMM YYYY"
-                      )
-                    }
-                  </Text>
+                  <DateTimePickerField
+                    label="Attendance date"
+                    value={selectedDate}
+                    onChangeText={setSelectedDate}
+                    format="DD/MM/YYYY"
+                    style={{ flex: 1 }}
+                  />
 
 
                   {isToday ? (
@@ -1789,32 +1774,6 @@ function useStyles() {
 
       justifyContent:
         "center",
-    },
-
-
-    dateLabel: {
-      fontSize: 9,
-
-      fontWeight:
-        "800",
-
-      color:
-        Colors.subtext,
-
-      letterSpacing: 0.7,
-    },
-
-
-    dateValue: {
-      fontSize: 18,
-
-      fontWeight:
-        "800",
-
-      color:
-        "#171717",
-
-      marginTop: 2,
     },
 
 

@@ -1,10 +1,10 @@
 import {
   CouponListScreen,
+  ChangePasswordScreen,
   CreateCouponScreen,
   Invoice,
   LoginScreen,
   OldStudentRegistrationFormScreen,
-  //Payment,
   SplashScreen,
   StudentDetails,
   StudentFeeHistory,
@@ -29,11 +29,11 @@ export const RootScreens: Screen[] = [
     component: LoginScreen,
     options: { headerShown: false },
   },
-  // {
-  //   name: RootStackScreenNames.Signup,
-  //   component: SignupScreen,
-  //   options: { headerTitle: "Create Admin" },
-  // },
+  {
+    name: RootStackScreenNames.ChangePassword,
+    component: ChangePasswordScreen,
+    options: { headerShown: false, gestureEnabled: false },
+  },
   {
     name: RootStackScreenNames.Home,
     component: HomeScreen,
@@ -61,16 +61,6 @@ export const RootScreens: Screen[] = [
     options: { headerTitle: "Student Registration" },
   },
 
-  // {
-  //   name: RootStackScreenNames.PercentageUnpaidFee,
-  //   component: PercentageUnpaidFeeScreen,
-  //   options: { headerTitle: "Report" },
-  // },
-  // {
-  //   name: RootStackScreenNames.MonthOrDateFeeHistory,
-  //   component: MonthOrDateFeeHistory,
-  //   options: { headerTitle: "Report" },
-  // },
   {
     name: RootStackScreenNames.StudentFeeHistory,
     component: StudentFeeHistory,
@@ -86,11 +76,6 @@ export const RootScreens: Screen[] = [
     component: Invoice,
     options: { headerTitle: "Invoice" },
   },
-  // {
-  //   name: RootStackScreenNames.Payment,
-  //   component: Payment,
-  //   options: { headerTitle: "Payment" },
-  // },
   {
     name: RootStackScreenNames.SplashScreen,
     component: SplashScreen,

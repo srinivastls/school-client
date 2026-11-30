@@ -62,11 +62,13 @@ const TeacherMyAttendanceScreen= ({ navigation }: Props) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] =
     useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const loadAttendance = useCallback(
     async (month: string) => {
       try {
         setLoading(true);
+        setLoadError("");
 
         const [history, today] =
           await Promise.all([
@@ -80,6 +82,9 @@ const TeacherMyAttendanceScreen= ({ navigation }: Props) => {
         console.error(
           "Failed to load teacher attendance:",
           error
+        );
+        setLoadError(
+          "Unable to load attendance. Pull down to retry."
         );
       } finally {
         setLoading(false);
@@ -95,17 +100,7 @@ const TeacherMyAttendanceScreen= ({ navigation }: Props) => {
   const onRefresh = async () => {
     try {
       setRefreshing(true);
-
-      const [history, today] =
-        await Promise.all([
-          teacherServices.getMyAttendance(
-            selectedMonth
-          ),
-          teacherServices.getMyAttendanceToday(),
-        ]);
-
-      setData(history);
-      setTodayAttendance(today);
+      await loadAttendance(selectedMonth);
     } finally {
       setRefreshing(false);
     }
@@ -212,6 +207,18 @@ const TeacherMyAttendanceScreen= ({ navigation }: Props) => {
         }
         ListHeaderComponent={
           <>
+            {loadError ? (
+              <Text
+                variant="bodyMedium"
+                style={{
+                  color: theme.colors.error,
+                  marginBottom: 12,
+                }}
+              >
+                {loadError}
+              </Text>
+            ) : null}
+
             {/* Today's status */}
             <Card style={styles.todayCard}>
               <Card.Content>
@@ -266,6 +273,10 @@ const TeacherMyAttendanceScreen= ({ navigation }: Props) => {
                           ?.status
                       }
                     />
+                  ) : loadError ? (
+                    <Chip icon="alert-circle">
+                      Unavailable
+                    </Chip>
                   ) : (
                     <Chip icon="clock-alert">
                       Not Marked
@@ -445,15 +456,18 @@ const TeacherMyAttendanceScreen= ({ navigation }: Props) => {
               variant="titleMedium"
               style={styles.emptyTitle}
             >
-              No attendance records
+              {loadError
+                ? "Attendance unavailable"
+                : "No attendance records"}
             </Text>
 
             <Text
               variant="bodyMedium"
               style={styles.emptyText}
             >
-              No attendance has been recorded
-              for {monthTitle}.
+              {loadError
+                ? "Attendance records are unavailable until the request succeeds."
+                : `No attendance has been recorded for ${monthTitle}.`}
             </Text>
           </View>
         }

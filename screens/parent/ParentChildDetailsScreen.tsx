@@ -7,7 +7,6 @@ import {
   Card,
   Divider,
   Text,
-  TextInput,
   TouchableRipple,
 } from "react-native-paper";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -16,6 +15,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../types";
 import { RootStackScreenNames } from "../../types";
 import { Colors, Metrics } from "../../theme";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 import {
   type FeeBreakdown,
   type MonetaryValue,
@@ -362,27 +362,27 @@ const ParentChildDetailsScreen = ({
         <Card.Content>
           <Text style={styles.muted}>Filter by date (YYYY-MM-DD)</Text>
           <View style={styles.dateFields}>
-            <TextInput
+            <DateTimePickerField
               label="From date"
-              placeholder="YYYY-MM-DD"
               value={fromDate}
+              allowClear
               onChangeText={(value) => {
                 setFromDate(value);
                 setDateError("");
               }}
-              mode="outlined"
+              format="YYYY-MM-DD"
               error={Boolean(dateError) && Boolean(fromDate)}
               style={styles.dateInput}
             />
-            <TextInput
+            <DateTimePickerField
               label="To date"
-              placeholder="YYYY-MM-DD"
               value={toDate}
+              allowClear
               onChangeText={(value) => {
                 setToDate(value);
                 setDateError("");
               }}
-              mode="outlined"
+              format="YYYY-MM-DD"
               error={Boolean(dateError) && Boolean(toDate)}
               style={styles.dateInput}
             />

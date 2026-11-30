@@ -139,6 +139,43 @@ const TeacherDashboard = () => {
   "All" | "Teaching" | "Academic Work" | "School"
 >("All");
 
+  const [summary, setSummary] = useState({
+    totalSections: 0,
+    totalStudents: 0,
+    totalSubjects: 0,
+    classTeacherSections: 0,
+  });
+  const [summaryError, setSummaryError] = useState("");
+  const [summaryRetry, setSummaryRetry] = useState(0);
+
+  useEffect(() => {
+    if (!user || user.role !== "TEACHER") return;
+
+    let active = true;
+    setSummaryError("");
+
+    const loadDashboard = async () => {
+      try {
+        const response = await teacherServices.getMyClasses();
+        if (active) setSummary(response.summary);
+      } catch (error: any) {
+        console.error("Failed to load teacher summary:", error);
+        if (active) {
+          setSummaryError(
+            error?.response?.data?.message ||
+              "Unable to load dashboard totals."
+          );
+        }
+      }
+    };
+
+    loadDashboard();
+
+    return () => {
+      active = false;
+    };
+  }, [summaryRetry, user]);
+
   /* ==========================================================
      AUTHORIZATION
   ========================================================== */
@@ -561,27 +598,6 @@ const renderQuickAccess = () => {
   );
 };
 
-const [summary, setSummary] = useState({
-  totalSections: 0,
-  totalStudents: 0,
-  totalSubjects: 0,
-  classTeacherSections: 0,
-});
-
-useEffect(() => {
-  const loadDashboard = async () => {
-    try {
-      const response = await teacherServices.getMyClasses();
-
-      setSummary(response.summary);
-    } catch (error) {
-      console.error("Failed to load teacher summary:", error);
-    }
-  };
-
-  loadDashboard();
-}, []);
-
   /* ==========================================================
      HEADER
   ========================================================== */
@@ -923,6 +939,18 @@ useEffect(() => {
           />
 
         </View>
+        {summaryError ? (
+          <TouchableOpacity
+            onPress={() =>
+              setSummaryRetry((attempt) => attempt + 1)
+            }
+            style={{ paddingVertical: 8 }}
+          >
+            <Text style={{ color: "#B42318" }}>
+              {summaryError} Tap to retry.
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
       </View>
     );

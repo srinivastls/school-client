@@ -36,6 +36,10 @@ const CouponForm = ({
   const [classes, setClasses] = useState<Class[]>([]);
   const [yearsLoading, setYearsLoading] = useState(true);
   const [classesLoading, setClassesLoading] = useState(false);
+  const [yearsError, setYearsError] = useState("");
+  const [classesError, setClassesError] = useState("");
+  const [yearsRetry, setYearsRetry] = useState(0);
+  const [classesRetry, setClassesRetry] = useState(0);
   const [values, setValues] = useState<CouponFormValues>({
     code: initialCoupon?.code ?? "",
     discount: initialCoupon?.discount ?? "",
@@ -49,20 +53,32 @@ const CouponForm = ({
   useEffect(() => {
     let active = true;
     setYearsLoading(true);
+    setYearsError("");
     academicYearServices
       .getAcademicYears()
       .then((response) => {
         if (!active) return;
         const availableYears = response.academicYears ?? [];
         setYears(availableYears);
-        if (!values.academicYearId && availableYears.length > 0) {
-          const currentYear =
-            availableYears.find((year) => year.isCurrent) ?? availableYears[0];
+        if (availableYears.length > 0) {
           setValues((current) => ({
             ...current,
-            academicYearId: currentYear.id,
+            academicYearId:
+              current.academicYearId ||
+              availableYears.find((year) => year.isCurrent)?.id ||
+              availableYears[0].id,
           }));
         }
+      })
+      .catch((error: any) => {
+        if (!active) return;
+        console.error("Failed to load coupon academic years:", error);
+        setYears([]);
+        setYearsError(
+          error?.response?.data?.message ??
+            error?.message ??
+            "Unable to load academic years. Please try again."
+        );
       })
       .finally(() => {
         if (active) setYearsLoading(false);
@@ -71,20 +87,33 @@ const CouponForm = ({
     return () => {
       active = false;
     };
-  }, []);
+  }, [yearsRetry]);
 
   useEffect(() => {
     if (!values.academicYearId) {
       setClasses([]);
+      setClassesError("");
+      setClassesLoading(false);
       return;
     }
 
     let active = true;
     setClassesLoading(true);
+    setClassesError("");
     classServices
       .getClassesByAcademicYear(values.academicYearId)
       .then((response) => {
         if (active) setClasses(response.classes ?? []);
+      })
+      .catch((error: any) => {
+        if (!active) return;
+        console.error("Failed to load coupon classes:", error);
+        setClasses([]);
+        setClassesError(
+          error?.response?.data?.message ??
+            error?.message ??
+            "Unable to load classes. Please try again."
+        );
       })
       .finally(() => {
         if (active) setClassesLoading(false);
@@ -93,7 +122,7 @@ const CouponForm = ({
     return () => {
       active = false;
     };
-  }, [values.academicYearId]);
+  }, [values.academicYearId, classesRetry]);
 
   useEffect(() => {
     if (
@@ -224,6 +253,19 @@ const CouponForm = ({
           ))}
         </Picker>
       </View>
+      {yearsError ? (
+        <View>
+          <HelperText type="error" visible>
+            {yearsError}
+          </HelperText>
+          <Button
+            compact
+            onPress={() => setYearsRetry((attempt) => attempt + 1)}
+          >
+            Retry
+          </Button>
+        </View>
+      ) : null}
       <HelperText type="error" visible={Boolean(errors.academicYearId)}>
         {errors.academicYearId}
       </HelperText>
@@ -249,6 +291,19 @@ const CouponForm = ({
           ))}
         </Picker>
       </View>
+      {classesError ? (
+        <View>
+          <HelperText type="error" visible>
+            {classesError}
+          </HelperText>
+          <Button
+            compact
+            onPress={() => setClassesRetry((attempt) => attempt + 1)}
+          >
+            Retry
+          </Button>
+        </View>
+      ) : null}
       <HelperText type="error" visible={Boolean(errors.classNumber)}>
         {errors.classNumber}
       </HelperText>
@@ -263,7 +318,7 @@ const CouponForm = ({
           mode="contained"
           onPress={submit}
           loading={saving}
-          disabled={saving}
+          disabled={saving || Boolean(yearsError || classesError)}
           accessibilityLabel={initialCoupon ? "Update coupon" : "Create coupon"}
         >
           {initialCoupon ? "Update coupon" : "Create coupon"}

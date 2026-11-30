@@ -108,6 +108,18 @@ const TeacherProfileScreen = ({
           response.teacher.phone || ""
         );
       }
+    } catch (error: any) {
+      console.error(
+        "Failed to refresh teacher profile:",
+        error
+      );
+
+      await showAlert(
+        "Unable to refresh",
+        error?.response?.data?.message ||
+          "Unable to refresh your profile.",
+        "error"
+      );
     } finally {
       setRefreshing(false);
     }

@@ -3,8 +3,11 @@ import {
   ClassStudentCountsResponse,
   CreateStudentFormFields,
   CreateStudentResponse,
+  StudentRegistrationRequest,
   EditStudentRequest,
   EditStudentResponse,
+  DeleteStudentRequest,
+  DeleteStudentResponse,
   GetStudentByCouponRequest,
   GetStudentRequest,
   GetStudentResponse,
@@ -15,6 +18,7 @@ import {
 
 import { api } from "./client";
 import { get } from "react-hook-form";
+import { normalizeParentAccountSetup } from "../utils/accountSetupUtils";
 
 
 const endpoints = {
@@ -30,6 +34,9 @@ const endpoints = {
 
   edit:
     "/student/edit",
+
+  delete:
+    "/student/delete/:studentId",
 
   classCounts:
     "/student/classCounts",
@@ -99,11 +106,8 @@ const getRegistrationOptions =
 ============================================================ */
 
 const createStudent = async (
-  payload: CreateStudentFormFields
+  payload: StudentRegistrationRequest
 ): Promise<CreateStudentResponse> => {
-
-
-  //const user = useUserStore((state) => state.user);
 
   /*
    * Middleware requires `siblings`.
@@ -139,7 +143,10 @@ const createStudent = async (
       payload.phoneNo,
 
     parentName:
-      payload.fatherName,
+      payload.parentName,
+
+    parentPhone:
+      payload.parentPhone,
 
     academicYearId:
       payload.academicYearId,
@@ -211,8 +218,16 @@ const createStudent = async (
       reqPayload
     );
 
+  const response = data as CreateStudentResponse & {
+    data?: { parentAccount?: unknown };
+  };
+  const parentAccount = normalizeParentAccountSetup(
+    response.parentAccount ?? response.data?.parentAccount
+  );
 
-  return data;
+  return parentAccount
+    ? { ...response, parentAccount }
+    : data;
 };
 
 
@@ -331,6 +346,25 @@ const editStudent = async (
     await api.post<EditStudentResponse>(
       endpoints.edit,
       reqPayload
+    );
+
+  return data;
+};
+
+
+/* ============================================================
+   DELETE STUDENT
+============================================================ */
+
+const deleteStudent = async (
+  payload: DeleteStudentRequest
+): Promise<DeleteStudentResponse> => {
+  const { data } =
+    await api.delete<DeleteStudentResponse>(
+      endpoints.delete.replace(
+        ":studentId",
+        encodeURIComponent(String(payload.studentId))
+      )
     );
 
   return data;
@@ -637,6 +671,8 @@ export const studentServices = {
   getStudentByCoupon,
 
   editStudent,
+
+  deleteStudent,
 
   getClassStudentCounts,
 

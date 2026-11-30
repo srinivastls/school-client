@@ -20,6 +20,7 @@ import {
 } from "react-native";
 
 import { useConfirm } from "../../components/ConfirmProvider";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -60,21 +61,6 @@ const formatDateForApi = (
     pad(date.getMonth() + 1),
     pad(date.getDate()),
   ].join("-");
-};
-
-
-const formatDisplayDate = (
-  date: Date
-): string => {
-  return date.toLocaleDateString(
-    "en-IN",
-    {
-      weekday: "short",
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }
-  );
 };
 
 
@@ -341,7 +327,7 @@ const TeacherSectionAttendanceScreen =
     ======================================================== */
 
     
-const changeDate = async (direction: number) => {
+const selectDate = async (next: Date) => {
   if (hasChanges) {
     const confirmed = await confirm({
       title: "Unsaved Changes",
@@ -355,11 +341,14 @@ const changeDate = async (direction: number) => {
     if (!confirmed) return;
   }
 
-  const next = new Date(selectedDate);
+  setSelectedDate(next);
+};
 
+const changeDate = (direction: number) => {
+  const next = new Date(selectedDate);
   next.setDate(next.getDate() + direction);
 
-  setSelectedDate(next);
+  void selectDate(next);
 };
 
 
@@ -1092,23 +1081,21 @@ const handleBack = async () => {
             }
           >
 
-            <Text
-              style={
-                styles.dateLabel
-              }
-            >
-              ATTENDANCE DATE
-            </Text>
-
-            <Text
-              style={
-                styles.dateValue
-              }
-            >
-              {formatDisplayDate(
-                selectedDate
-              )}
-            </Text>
+            <DateTimePickerField
+              label="Attendance date"
+              value={`${selectedDate.getFullYear()}-${String(
+                selectedDate.getMonth() + 1
+              ).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(
+                2,
+                "0"
+              )}`}
+              onChangeText={(date) => {
+                const [year, month, day] = date.split("-").map(Number);
+                void selectDate(new Date(year, month - 1, day));
+              }}
+              format="YYYY-MM-DD"
+              style={{ flex: 1 }}
+            />
 
           </View>
 
@@ -1660,20 +1647,6 @@ const styles =
     dateCenter: {
       flex: 1,
       alignItems: "center",
-    },
-
-    dateLabel: {
-      fontSize: 10,
-      fontWeight: "700",
-      letterSpacing: 1,
-      color: "#9CA3AF",
-    },
-
-    dateValue: {
-      marginTop: 3,
-      fontSize: 17,
-      fontWeight: "800",
-      color: "#111827",
     },
 
     summaryContainer: {

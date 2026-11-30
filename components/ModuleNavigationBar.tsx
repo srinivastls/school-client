@@ -23,8 +23,6 @@ type NavItem = {
 const roleItems: Record<string, NavItem[]> = {
   PLATFORM_ADMIN: [
     { label: "Dashboard", icon: "view-dashboard-outline", screen: RootStackScreenNames.PlatformAdminDashboard },
-    //{ label: "Schools", icon: "school-outline", screen: RootStackScreenNames.PlatformSchools },
-    //{ label: "Add school", icon: "plus-circle-outline", screen: RootStackScreenNames.PlatformAdminCreateSchool },
   ],
   ADMIN: [
     { label: "Dashboard", icon: "view-dashboard-outline", screen: RootStackScreenNames.AdminDashboard },
@@ -83,7 +81,14 @@ export const ModuleNavigationBar = ({ activeRoute, navigationRef }: ModuleNaviga
   const visibleItems = isCompact ? items.slice(0,1) : items;
   const initials = getInitials(user?.name);
 
-  if (!items.length || activeRoute === RootStackScreenNames.Login || activeRoute === RootStackScreenNames.SplashScreen || activeRoute === RootStackScreenNames.Home) return null;
+  if (
+    !items.length ||
+    user?.mustChangePassword ||
+    activeRoute === RootStackScreenNames.ChangePassword ||
+    activeRoute === RootStackScreenNames.Login ||
+    activeRoute === RootStackScreenNames.SplashScreen ||
+    activeRoute === RootStackScreenNames.Home
+  ) return null;
 
   const navigateTo = (screen: RootStackScreenNames) => {
     setMenuVisible(false);

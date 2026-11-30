@@ -833,11 +833,6 @@ export const PromotionDemotion = ({
             setValue={setTargetClassId}
             setItems={() => undefined}
             placeholder="Select target class"
-            // disabled={
-            //   isLoadingPromotionStudents ||
-            //   isFetchingPromotionStudents ||
-            //   targetClassItems.length === 0
-            // }
             
             loading={
               isLoadingPromotionStudents ||

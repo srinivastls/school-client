@@ -41,6 +41,7 @@ import {
 
 import {
   useQuery,
+  useQueryClient,
 } from "@tanstack/react-query";
 
 import {
@@ -81,6 +82,7 @@ import {
 
 const StudentDetails = () => {
   const styles = useStyles();
+  const queryClient = useQueryClient();
 
   const route =
     useRoute<
@@ -393,16 +395,42 @@ const StudentDetails = () => {
 
   const handleDeleteStudent =
     async () => {
+      const studentId = currentStudent.id;
+      if (studentId === undefined || studentId === null || String(studentId).trim() === "") {
+        showSnackbar(
+          "Student ID is unavailable. Unable to delete student.",
+          Colors.errorBg
+        );
+        return;
+      }
+
       setDeleting(true);
 
       try {
-        showSnackbar(
-          "Delete Student API is not implemented yet."
-        );
+        await studentServices.deleteStudent({
+          studentId,
+        });
 
-        setShowDeleteDialog(
-          false
+        setShowDeleteDialog(false);
+        await queryClient.invalidateQueries();
+
+        if (navigation.canGoBack()) {
+          navigation.goBack();
+        }
+      } catch (error) {
+        const value = error as {
+          response?: {
+            status?: number;
+            data?: { message?: string };
+          };
+        };
+
+        showSnackbar(
+          value.response?.data?.message ??
+            "Unable to delete student.",
+          Colors.errorBg
         );
+        setShowDeleteDialog(false);
       } finally {
         setDeleting(false);
       }

@@ -18,6 +18,7 @@ import {
 } from "react-native-paper";
 
 import { registerConfirmAlert } from "../services/confirmBridge";
+import { getUserFacingErrorMessage } from "../utils/errorUtils";
 
 export type AlertType = "success" | "error" | "info";
 
@@ -84,41 +85,6 @@ type ConfirmContextValue = {
 
 const ConfirmContext =
   createContext<ConfirmContextValue | undefined>(undefined);
-
-function getErrorMessage(
-  error: unknown,
-  fallbackMessage: string
-): string {
-  if (typeof error === "string" && error.trim()) {
-    return error;
-  }
-
-  if (error && typeof error === "object") {
-    const value = error as {
-      message?: unknown;
-      response?: {
-        data?: {
-          message?: unknown;
-        };
-      };
-    };
-
-    const apiMessage = value.response?.data?.message;
-
-    if (typeof apiMessage === "string" && apiMessage.trim()) {
-      return apiMessage;
-    }
-
-    if (
-      typeof value.message === "string" &&
-      value.message.trim()
-    ) {
-      return value.message;
-    }
-  }
-
-  return fallbackMessage;
-}
 
 export function ConfirmProvider({
   children,
@@ -205,7 +171,7 @@ export function ConfirmProvider({
     ): Promise<void> =>
       showAlert(
         "Error",
-        getErrorMessage(error, fallbackMessage),
+        getUserFacingErrorMessage(error, fallbackMessage),
         "error"
       ),
     [showAlert]

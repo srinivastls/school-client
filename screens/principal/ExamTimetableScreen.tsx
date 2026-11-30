@@ -5,6 +5,7 @@ import { ExamTimetableClassOption, ExamTimetableEntry, ExamTimetablePayload, Exa
 import { principalSubjectServices } from "../../services/principalSubjectServices";
 import { useRoute } from "@react-navigation/native";
 import { useConfirm } from "../../components/ConfirmProvider";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 const dateOnly = (value?: string) => {
   if (!value) return "";
   const d = new Date(value);
@@ -177,9 +178,29 @@ const remove = async (entry: ExamTimetableEntry) => {
         <Text style={styles.label}>Class</Text><ScrollView horizontal contentContainerStyle={styles.chips}>{classes.map(c => <Button key={c.id} compact mode={formClassId === c.id ? "contained" : "outlined"} onPress={() => { setFormClassId(c.id); setSubjectId(""); }}>{c.displayName}</Button>)}</ScrollView>
         <Text style={styles.label}>Subject</Text><ScrollView horizontal contentContainerStyle={styles.chips}>{formSubjects.map(s => <Button key={s.id} compact mode={subjectId === s.id ? "contained" : "outlined"} onPress={() => setSubjectId(s.id)}>{s.name}</Button>)}</ScrollView>
         {!formSubjects.length && <HelperText type="info">No subjects found for this class. Add subjects first.</HelperText>}
-        <TextInput mode="outlined" label="Exam date (YYYY-MM-DD)" value={examDate} onChangeText={setExamDate} placeholder="2026-11-05" style={styles.field} />
-        <TextInput mode="outlined" label="Start time (HH:mm, optional)" value={startTime} onChangeText={setStartTime} placeholder="09:00" style={styles.field} />
-        <TextInput mode="outlined" label="End time (HH:mm, optional)" value={endTime} onChangeText={setEndTime} placeholder="12:00" style={styles.field} />
+        <DateTimePickerField
+          label="Exam date"
+          value={examDate}
+          onChangeText={setExamDate}
+          format="YYYY-MM-DD"
+          style={styles.field}
+        />
+        <DateTimePickerField
+          label="Start time (optional)"
+          value={startTime}
+          onChangeText={setStartTime}
+          mode="time"
+          allowClear
+          style={styles.field}
+        />
+        <DateTimePickerField
+          label="End time (optional)"
+          value={endTime}
+          onChangeText={setEndTime}
+          mode="time"
+          allowClear
+          style={styles.field}
+        />
       </ScrollView></Dialog.ScrollArea>
       {!!error && <HelperText type="error" visible>{error}</HelperText>}
       <Dialog.Actions><Button onPress={() => { setDialog(false); setError(""); }} disabled={saving}>Cancel</Button><Button mode="contained" onPress={() => { void save(); }} loading={saving} disabled={saving}>Save</Button></Dialog.Actions>

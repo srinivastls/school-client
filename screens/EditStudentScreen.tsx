@@ -69,6 +69,7 @@ import {
   useUserStore,
 } from "../store";
 import { useConfirm } from "../components/ConfirmProvider";
+import { DateTimePickerField } from "../components/DateTimePickerField";
 
 
 /* ============================================================================
@@ -1032,65 +1033,9 @@ const EditStudentScreen = ({
       };
 
 
-      await studentServices
-        .editStudent(
-          editPayload as any
-        );
-
-
-      /* ========================================================
-         REFRESH CACHED DATA
-      ======================================================== */
-
-      await queryClient.refetchQueries(
-        {
-          queryKey: ["student", preFetchedData.admissionNo],
-        }
+      await studentServices.editStudent(
+        editPayload as any
       );
-
-      await queryClient.refetchQueries(
-        {
-          queryKey: ["principal-class-student-counts"],
-        }
-      );
-
-      await queryClient.refetchQueries(
-        {
-          queryKey: ["student-registration-options"],
-        }
-      );
-
-
-      /* ========================================================
-         GET UPDATED STUDENT
-      ======================================================== */
-
-      const updatedStudent =
-        await studentServices
-          .getStudentById({
-            admissionNo:
-              data.admissionNo,
-          });
-
-
-      showSnackbar(
-        "Student details updated successfully.",
-        Colors.successBg
-      );
-
-
-      /* ========================================================
-         NAVIGATE
-      ======================================================== */
-
-      navigation.navigate(
-        RootStackScreenNames.StudentDetails,
-        {
-          student:
-            updatedStudent,
-        }
-      );
-
     } catch (
       err: any
     ) {
@@ -1107,11 +1052,71 @@ const EditStudentScreen = ({
           "Unable to update student.",
         Colors.errorBg
       );
-
-    } finally {
-
       setLoading(false);
+      return;
     }
+
+    showSnackbar(
+      "Student details updated successfully.",
+      Colors.successBg
+    );
+
+    const followUpErrors: string[] = [];
+
+    try {
+      await Promise.all([
+        queryClient.refetchQueries({
+          queryKey: ["student", preFetchedData.admissionNo],
+        }, { throwOnError: true }),
+        queryClient.refetchQueries({
+          queryKey: ["principal-class-student-counts"],
+        }, { throwOnError: true }),
+        queryClient.refetchQueries({
+          queryKey: ["student-registration-options"],
+        }, { throwOnError: true }),
+      ]);
+    } catch (error) {
+      console.error(
+        "Student was updated, but related data could not be refreshed:",
+        error
+      );
+      followUpErrors.push(
+        "some related data could not be refreshed"
+      );
+    }
+
+    let navigateToStudentDetails: (() => void) | undefined;
+    try {
+      const updatedStudent =
+        await studentServices.getStudentById({
+          admissionNo: data.admissionNo,
+        });
+
+      navigateToStudentDetails = () => {
+        navigation.navigate(
+          RootStackScreenNames.StudentDetails,
+          { student: updatedStudent }
+        );
+      };
+    } catch (error) {
+      console.error(
+        "Student was updated, but its details could not be reloaded:",
+        error
+      );
+      followUpErrors.push(
+        "the updated student details could not be loaded"
+      );
+    }
+
+    if (followUpErrors.length > 0) {
+      await showAlert(
+        "Student updated",
+        `The student was updated successfully, but ${followUpErrors.join(" and ")}.`
+      );
+    }
+
+    navigateToStudentDetails?.();
+    setLoading(false);
   };
 
 
@@ -2337,15 +2342,13 @@ const EditStudentScreen = ({
                         value,
                       },
                     }) => (
-                      <TextInput
+                      <DateTimePickerField
                         label="Date of Birth"
                         value={
                           value
                         }
-                        onChangeText={
-                          onChange
-                        }
-                        mode="outlined"
+                        onChangeText={onChange}
+                        format="DD/MM/YYYY"
                         placeholder="DD/MM/YYYY"
                         error={
                           !!errors.dob
@@ -2379,15 +2382,13 @@ const EditStudentScreen = ({
                         value,
                       },
                     }) => (
-                      <TextInput
+                      <DateTimePickerField
                         label="Date of Joining"
                         value={
                           value
                         }
-                        onChangeText={
-                          onChange
-                        }
-                        mode="outlined"
+                        onChangeText={onChange}
+                        format="DD/MM/YYYY"
                         placeholder="DD/MM/YYYY"
                         error={
                           !!errors.doj

@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import { StyleSheet, View } from "react-native";
 import { Button, Card, Text } from "react-native-paper";
 
+import { DateTimePickerField } from "./DateTimePickerField";
 import { useConfirm } from "./ConfirmProvider";
 import { useUserStore } from "../store";
 import { principalWhatsAppServices } from "../services/principalWhatsAppServices";
@@ -19,7 +19,6 @@ export const WhatsAppFeeReminderCard = () => {
   const user = useUserStore((state) => state.user);
   const { confirm } = useConfirm();
   const [dueDate, setDueDate] = useState<Date | null>(null);
-  const [datePickerVisible, setDatePickerVisible] = useState(false);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<FeeDueReminderResult | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -110,17 +109,26 @@ export const WhatsAppFeeReminderCard = () => {
           school-wide send is not limited by any report filters.
         </Text>
         <View style={styles.actions}>
-          <Button
-            mode="outlined"
-            icon="calendar"
-            onPress={() => {
+          <DateTimePickerField
+            label="Due date"
+            value={dueDate ? formatLocalDate(dueDate) : ""}
+            onChangeText={(value) => {
+              if (!value) {
+                setDueDate(null);
+                setResult(null);
+                setErrorMessage("");
+                return;
+              }
+              const [year, month, day] = value.split("-").map(Number);
+              setDueDate(new Date(year, month - 1, day));
+              setResult(null);
               setErrorMessage("");
-              setDatePickerVisible(true);
             }}
+            format="YYYY-MM-DD"
+            allowClear
             disabled={sending}
-          >
-            {dueDate ? `Due date: ${formatLocalDate(dueDate)}` : "Choose due date"}
-          </Button>
+            style={styles.dateField}
+          />
           <Button
             mode="contained"
             icon="whatsapp"
@@ -132,20 +140,6 @@ export const WhatsAppFeeReminderCard = () => {
           </Button>
         </View>
       </Card.Content>
-      {datePickerVisible && (
-        <DateTimePicker
-          value={dueDate ?? new Date()}
-          mode="date"
-          onChange={(_, selectedDate) => {
-            setDatePickerVisible(false);
-            if (selectedDate) {
-              setDueDate(selectedDate);
-              setResult(null);
-              setErrorMessage("");
-            }
-          }}
-        />
-      )}
       {errorMessage ? (
         <Text style={styles.errorMessage} accessibilityRole="alert">
           {errorMessage}
@@ -201,6 +195,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: Colors.successBg,
     gap: 4,
+  },
+  dateField: {
+    flexGrow: 1,
+    minWidth: 200,
   },
   failedResult: { backgroundColor: Colors.errorBg },
   neutralResult: { backgroundColor: Colors.surface },

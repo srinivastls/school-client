@@ -1,6 +1,7 @@
 export * from "./PromotionDemotion";
 export * from "./StudentRegistration";
 export * from "./LoginScreen";
+export * from "./ChangePasswordScreen";
 export * from "./CreateCouponScreen";
 export * from "./CouponListScreen";
 export * from "./StudentRegistrationFormScreen";

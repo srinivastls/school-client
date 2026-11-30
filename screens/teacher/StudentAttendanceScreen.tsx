@@ -26,6 +26,7 @@ import {
 } from "react-native-paper";
 
 import { useConfirm } from "../../components/ConfirmProvider";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 
 import DropDownPicker from "react-native-dropdown-picker";
 
@@ -1150,26 +1151,18 @@ const StudentAttendanceScreen = () => {
                 styles.dateCenter
               }
             >
-              <Text
-                style={
-                  styles.dateLabel
-                }
-              >
-                ATTENDANCE DATE
-              </Text>
-
-              <Text
-                style={
-                  styles.dateValue
-                }
-              >
-                {dayjs(
-                  selectedDate,
-                  "DD/MM/YYYY"
-                ).format(
-                  "DD MMM YYYY"
-                )}
-              </Text>
+              <DateTimePickerField
+                label="Attendance date"
+                value={selectedDate}
+                onChangeText={(date) => {
+                  setSelectedDate(date);
+                  setStudents([]);
+                  setAttendance({});
+                  setExpandedRemarkStudent(null);
+                }}
+                format="DD/MM/YYYY"
+                style={{ flex: 1 }}
+              />
 
               {selectedDate ===
               dayjs().format(
@@ -1803,20 +1796,6 @@ function useStyles() {
         "center",
       justifyContent:
         "center",
-    },
-
-    dateLabel: {
-      fontSize: 9,
-      fontWeight: "800",
-      letterSpacing: 0.8,
-      color: Colors.subtext,
-    },
-
-    dateValue: {
-      fontSize: 18,
-      fontWeight: "800",
-      color: "#171717",
-      marginTop: 2,
     },
 
     today: {

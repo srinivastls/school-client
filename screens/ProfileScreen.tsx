@@ -29,6 +29,7 @@ import {
   Profile,
   userServices,
 } from "../services/authServices";
+import { RootStackScreenNames } from "../types";
 
 // ============================================================
 // TYPES
@@ -652,6 +653,32 @@ const ProfileScreen = ({
           </Card.Content>
         </Card>
 
+        <Card style={styles.card}>
+          <Card.Content>
+            <SectionHeader
+              icon="lock-reset"
+              title="Password"
+            />
+            <Divider style={styles.divider} />
+            <Text variant="bodyMedium" style={styles.passwordDescription}>
+              Update your account password at any time.
+            </Text>
+            <Button
+              mode="outlined"
+              icon="lock-reset"
+              onPress={() =>
+                navigation.navigate(
+                  RootStackScreenNames.ChangePassword
+                )
+              }
+              accessibilityLabel="Change account password"
+              style={styles.passwordButton}
+            >
+              Change password
+            </Button>
+          </Card.Content>
+        </Card>
+
         {/* ================================================== */}
         {/* EDIT ACTIONS */}
         {/* ================================================== */}
@@ -968,6 +995,14 @@ const styles = StyleSheet.create({
   actionButton: {
     flex: 1,
     borderRadius: 10,
+  },
+
+  passwordDescription: {
+    marginBottom: 12,
+  },
+
+  passwordButton: {
+    alignSelf: "flex-start",
   },
 
   bottomSpace: {

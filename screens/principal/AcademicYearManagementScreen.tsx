@@ -38,6 +38,7 @@ import { useNavigation } from "@react-navigation/native";
 import {
   academicYearServices,
 } from "../../services";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 
 import {
   Colors,
@@ -1616,62 +1617,24 @@ useEffect(() => {
             }
           />
 
-          {/* START DATE */}
-
-          <Text
-            style={
-              styles.inputLabel
-            }
-          >
-            Start Date
-          </Text>
-
-          <TextInput
-            mode="outlined"
+          <DateTimePickerField
+            label="Start Date"
             placeholder="DD/MM/YYYY"
-            value={
-              startDate
-            }
-            onChangeText={
-              setStartDate
-            }
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
-            style={
-              styles.input
-            }
-            disabled={
-              createMutation.isPending
-            }
+            value={startDate}
+            onChangeText={setStartDate}
+            format="DD/MM/YYYY"
+            style={styles.input}
+            disabled={createMutation.isPending}
           />
 
-          {/* END DATE */}
-
-          <Text
-            style={
-              styles.inputLabel
-            }
-          >
-            End Date
-          </Text>
-
-          <TextInput
-            mode="outlined"
+          <DateTimePickerField
+            label="End Date"
             placeholder="DD/MM/YYYY"
-            value={
-              endDate
-            }
-            onChangeText={
-              setEndDate
-            }
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
-            style={
-              styles.input
-            }
-            disabled={
-              createMutation.isPending
-            }
+            value={endDate}
+            onChangeText={setEndDate}
+            format="DD/MM/YYYY"
+            style={styles.input}
+            disabled={createMutation.isPending}
           />
 
           {/* CURRENT */}
