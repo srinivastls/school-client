@@ -10,6 +10,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList, RootStackScreenNames } from "../../types";
 import { Colors } from "../../theme";
 import { studentServices } from "../../services/studentServices";
+import StudentIdCard from "../../components/StudentIdCard";
 import styles from "./admin.styles";
 
 type Props = NativeStackScreenProps<
@@ -85,6 +86,12 @@ export const AdminStudentDetails = ({ route }: Props) => {
         <Text style={styles.studentTitle}>Student Details</Text>
         <Text style={styles.studentSubtitle}>{route.params.admissionNo}</Text>
 
+        <StudentIdCard
+          studentId={String(student.id ?? route.params.admissionNo)}
+          admissionNo={route.params.admissionNo}
+          photoUrl={student.photoUrl}
+        />
+
         {entries.map(([key, item]) => (
           <View style={styles.studentRow} key={key}>
             <Text style={styles.studentKey}>{key}</Text>
@@ -95,4 +102,3 @@ export const AdminStudentDetails = ({ route }: Props) => {
     </SafeAreaView>
   );
 }
-

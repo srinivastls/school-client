@@ -13,6 +13,7 @@ import {
   RefreshControl,
   Text,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -24,7 +25,10 @@ import {
   TouchableRipple,
 } from "react-native-paper";
 
-import DropDownPicker from "react-native-dropdown-picker";
+import { useConfirm } from "../../components/ConfirmProvider";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
+
+import DropDownPicker from "../../components/StyledDropDownPicker";
 
 import {
   useMutation,
@@ -39,7 +43,6 @@ import {
 
 import {
   ClassList,
-  Page,
 } from "../../components";
 
 import {
@@ -114,6 +117,7 @@ const getErrorMessage = (
 
 const StudentAttendanceScreen = () => {
   const styles = useStyles();
+  const { confirm } = useConfirm();
 
   /* ==========================================================
      DATE
@@ -711,6 +715,25 @@ const StudentAttendanceScreen = () => {
           ),
       };
 
+      const alreadySubmitted = students.some(
+        (student) => student.attendance != null
+      );
+
+      if (alreadySubmitted) {
+        const shouldOverride = await confirm({
+          title: "Attendance Already Submitted",
+          message:
+            "Attendance for this date has already been submitted. Do you want to submit again and override it?",
+          confirmText: "Override & Submit",
+          cancelText: "Cancel",
+          destructive: true,
+        });
+
+        if (!shouldOverride) {
+          return;
+        }
+      }
+
       try {
         await markAttendanceMutation
           .mutateAsync(
@@ -1128,26 +1151,18 @@ const StudentAttendanceScreen = () => {
                 styles.dateCenter
               }
             >
-              <Text
-                style={
-                  styles.dateLabel
-                }
-              >
-                ATTENDANCE DATE
-              </Text>
-
-              <Text
-                style={
-                  styles.dateValue
-                }
-              >
-                {dayjs(
-                  selectedDate,
-                  "DD/MM/YYYY"
-                ).format(
-                  "DD MMM YYYY"
-                )}
-              </Text>
+              <DateTimePickerField
+                label="Attendance date"
+                value={selectedDate}
+                onChangeText={(date) => {
+                  setSelectedDate(date);
+                  setStudents([]);
+                  setAttendance({});
+                  setExpandedRemarkStudent(null);
+                }}
+                format="DD/MM/YYYY"
+                style={{ flex: 1 }}
+              />
 
               {selectedDate ===
               dayjs().format(
@@ -1666,8 +1681,8 @@ const StudentAttendanceScreen = () => {
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor:
@@ -1781,20 +1796,6 @@ const useStyles =
         "center",
       justifyContent:
         "center",
-    },
-
-    dateLabel: {
-      fontSize: 9,
-      fontWeight: "800",
-      letterSpacing: 0.8,
-      color: Colors.subtext,
-    },
-
-    dateValue: {
-      fontSize: 18,
-      fontWeight: "800",
-      color: "#171717",
-      marginTop: 2,
     },
 
     today: {
@@ -2188,7 +2189,7 @@ const useStyles =
     snackbar: {
       borderRadius: 10,
     },
-  }));
+  })};
 
 export {
   StudentAttendanceScreen,

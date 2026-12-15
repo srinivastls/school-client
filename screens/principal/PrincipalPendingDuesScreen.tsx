@@ -7,13 +7,12 @@ import React, {
 
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   RefreshControl,
-  ScrollView,
   Text,
   TouchableOpacity,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -24,7 +23,7 @@ import {
   TouchableRipple,
 } from "react-native-paper";
 
-import DropDownPicker from "react-native-dropdown-picker";
+import DropDownPicker from "../../components/StyledDropDownPicker";
 
 import {
   StackActions,
@@ -39,12 +38,13 @@ import * as Print from "expo-print";
 
 import * as Sharing from "expo-sharing";
 
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 
 import * as XLSX from "xlsx";
 
 import {
   ClassList,
+  WhatsAppFeeReminderCard,
 } from "../../components";
 
 import {
@@ -52,7 +52,6 @@ import {
   studentServices,
   PendingDuesResponse,
   PendingDuesStudent,
-    PendingDuesClassSummary,
 } from "../../services";
 
 import {
@@ -2421,6 +2420,8 @@ ${rows}
 
               </Card>
 
+              <WhatsAppFeeReminderCard />
+
 
               {/* ============================================
                   LOADING
@@ -2731,7 +2732,7 @@ ${rows}
           }
 
           ListFooterComponent={
-            renderEmpty()
+            renderEmpty() ?? undefined
           }
 
           contentContainerStyle={
@@ -2799,8 +2800,8 @@ ${rows}
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
 
     /* ========================================================
        CONTAINER
@@ -3645,7 +3646,7 @@ const useStyles =
         "center",
     },
 
-  }));
+  })};
 
 
 export {

@@ -60,11 +60,14 @@ const TeacherTimetableScreen = ({
 
   const [refreshing, setRefreshing] =
     useState(false);
+  const [loadError, setLoadError] =
+    useState("");
 
   const loadTimetable = useCallback(
     async () => {
       try {
         setLoading(true);
+        setLoadError("");
 
         const response =
           await teacherServices.getMyTimetable();
@@ -81,6 +84,10 @@ const TeacherTimetableScreen = ({
         console.error(
           "Failed to load teacher timetable:",
           error
+        );
+        setLoadError(
+          error?.response?.data?.message ||
+            "Unable to load your timetable. Tap refresh to try again."
         );
       } finally {
         setLoading(false);
@@ -315,7 +322,21 @@ const TeacherTimetableScreen = ({
         </View>
 
         {/* Schedule */}
-        {entries.length > 0 ? (
+        {loadError ? (
+          <Card style={styles.emptyCard}>
+            <Card.Content style={styles.emptyContent}>
+              <Text
+                variant="bodyMedium"
+                style={{
+                  color: theme.colors.error,
+                  textAlign: "center",
+                }}
+              >
+                {loadError}
+              </Text>
+            </Card.Content>
+          </Card>
+        ) : entries.length > 0 ? (
           <View style={styles.schedule}>
             {entries.map((entry) => (
               <TimetableCard

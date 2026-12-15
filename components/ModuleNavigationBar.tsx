@@ -23,8 +23,6 @@ type NavItem = {
 const roleItems: Record<string, NavItem[]> = {
   PLATFORM_ADMIN: [
     { label: "Dashboard", icon: "view-dashboard-outline", screen: RootStackScreenNames.PlatformAdminDashboard },
-    //{ label: "Schools", icon: "school-outline", screen: RootStackScreenNames.PlatformSchools },
-    //{ label: "Add school", icon: "plus-circle-outline", screen: RootStackScreenNames.PlatformAdminCreateSchool },
   ],
   ADMIN: [
     { label: "Dashboard", icon: "view-dashboard-outline", screen: RootStackScreenNames.AdminDashboard },
@@ -77,14 +75,20 @@ export const ModuleNavigationBar = ({ activeRoute, navigationRef }: ModuleNaviga
   const user = useUserStore((state) => state.user);
   const logout = useUserStore((state) => state.logout);
   const [profileVisible, setProfileVisible] = React.useState(false);
-  const [menuVisible, setMenuVisible] = React.useState(false);
+  const [, setMenuVisible] = React.useState(false);
   const role = user?.role ?? "";
   const items = roleItems[role] ?? [];
   const visibleItems = isCompact ? items.slice(0,1) : items;
-  const hiddenItems =  [];
   const initials = getInitials(user?.name);
 
-  if (!items.length || activeRoute === RootStackScreenNames.Login || activeRoute === RootStackScreenNames.SplashScreen || activeRoute === RootStackScreenNames.Home) return null;
+  if (
+    !items.length ||
+    user?.mustChangePassword ||
+    activeRoute === RootStackScreenNames.ChangePassword ||
+    activeRoute === RootStackScreenNames.Login ||
+    activeRoute === RootStackScreenNames.SplashScreen ||
+    activeRoute === RootStackScreenNames.Home
+  ) return null;
 
   const navigateTo = (screen: RootStackScreenNames) => {
     setMenuVisible(false);

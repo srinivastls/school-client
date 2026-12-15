@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
-  
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -165,6 +165,123 @@ const PrincipalDashboard = () => {
   const [selectedFilter, setSelectedFilter] =
     useState<DashboardFilter>("All");
 
+  const [summary, setSummary] = useState({
+    totalStudents: 0,
+    totalTeachers: 0,
+    totalParents: 0,
+    totalClasses: 0,
+  });
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState("");
+  const [summaryRetry, setSummaryRetry] = useState(0);
+
+  useEffect(() => {
+    if (!user || user.role !== "PRINCIPAL") return;
+
+    let active = true;
+    setSummaryLoading(true);
+    setSummaryError("");
+
+    const fetchPrincipalSummary = async () => {
+      const failures: string[] = [];
+      const getResponseData = (
+        result: PromiseSettledResult<any>,
+        label: string
+      ) => {
+        if (result.status === "rejected") {
+          console.error(`Failed to load principal ${label}:`, result.reason);
+          failures.push(label);
+          return null;
+        }
+
+        return result.value;
+      };
+
+      const getItems = (response: any, key: string): any[] => {
+        if (Array.isArray(response)) return response;
+        if (Array.isArray(response?.[key])) return response[key];
+        if (Array.isArray(response?.data)) return response.data;
+        if (Array.isArray(response?.results)) return response.results;
+        return [];
+      };
+
+      try {
+        const [
+          studentsResult,
+          teachersResult,
+          parentsResult,
+          academicYearResult,
+        ] = await Promise.allSettled([
+          principalServices.getStudents(),
+          principalServices.getTeachers(),
+          principalServices.getParents(),
+          academicYearServices.getCurrentAcademicYear(),
+        ]);
+
+        const studentsResponse = getResponseData(
+          studentsResult,
+          "students"
+        );
+        const teachersResponse = getResponseData(
+          teachersResult,
+          "teachers"
+        );
+        const parentsResponse = getResponseData(
+          parentsResult,
+          "parents"
+        );
+        const academicYearId = getResponseData(
+          academicYearResult,
+          "academic year"
+        );
+
+        let classesResponse = null;
+        if (academicYearResult.status === "fulfilled") {
+          try {
+            classesResponse = await principalServices.getClasses(
+              academicYearId || ""
+            );
+          } catch (error) {
+            console.error("Failed to load principal classes:", error);
+            failures.push("classes");
+          }
+        } else {
+          failures.push("classes");
+        }
+
+        if (!active) return;
+
+        setSummary({
+          totalStudents: getItems(studentsResponse, "students").length,
+          totalTeachers: getItems(teachersResponse, "teachers").length,
+          totalParents: getItems(parentsResponse, "parents").length,
+          totalClasses: getItems(classesResponse, "classes").length,
+        });
+
+        if (failures.length > 0) {
+          setSummaryError(
+            `Unable to load ${failures.join(", ")}. Tap here to retry.`
+          );
+        }
+      } catch (error) {
+        console.error("Failed to fetch principal summary:", error);
+        if (active) {
+          setSummaryError(
+            "Unable to load dashboard totals. Tap here to retry."
+          );
+        }
+      } finally {
+        if (active) setSummaryLoading(false);
+      }
+    };
+
+    fetchPrincipalSummary();
+
+    return () => {
+      active = false;
+    };
+  }, [summaryRetry, user]);
+
 
   /* ==========================================================
      AUTHORIZATION
@@ -257,142 +374,6 @@ const PrincipalDashboard = () => {
     });
 
   };
-
-  useEffect(() => {
-  const fetchPrincipalSummary = async () => {
-    try {
-      setSummaryLoading(true);
-
-      const [
-        studentsResponse,
-        teachersResponse,
-        parentsResponse,
-        classesResponse,
-      ] = await Promise.all([
-        principalServices.getStudents(),
-        principalServices.getTeachers(),
-        principalServices.getParents(),
-        principalServices.getClasses(await academicYearServices.getCurrentAcademicYear() || ""),
-      ]);
-
-      const students = Array.isArray(studentsResponse)
-        ? studentsResponse
-        : studentsResponse?.data ?? [];
-
-      const teachers = Array.isArray(teachersResponse)
-        ? teachersResponse
-        : teachersResponse?.data ?? [];
-
-      const parents = Array.isArray(parentsResponse)
-        ? parentsResponse
-        : parentsResponse?.data ?? [];
-
-      const classes = Array.isArray(classesResponse)
-        ? classesResponse
-        : classesResponse?.data ?? [];
-
-      setSummary({
-        totalStudents: students.length,
-        totalTeachers: teachers.length,
-        totalParents: parents.length,
-        totalClasses: classes.length,
-      });
-    } catch (error) {
-      console.error(
-        "Failed to fetch principal summary:",
-        error
-      );
-    } finally {
-      setSummaryLoading(false);
-    }
-  };
-
-  fetchPrincipalSummary();
-}, []);
-
-
-useEffect(() => {
-  const fetchPrincipalSummary = async () => {
-    try {
-      setSummaryLoading(true);
-
-      const currentAcademicYearId = await academicYearServices.getCurrentAcademicYear();
-
-
-      const results = await Promise.allSettled([
-        principalServices.getStudents(),
-        principalServices.getTeachers(),
-        principalServices.getParents(),
-        principalServices.getClasses(currentAcademicYearId || ""),
-      ]);
-
-      const [
-        studentsResult,
-        teachersResult,
-        parentsResult,
-        classesResult,
-      ] = results;
-
-
-
-      const getResponseData = (result: PromiseSettledResult<any>) => {
-        if (result.status !== "fulfilled") {
-          console.error("API request failed:", result.reason);
-          return null;
-        }
-
-        return result.value;
-      };
-
-      const studentsResponse = getResponseData(studentsResult);
-      const teachersResponse = getResponseData(teachersResult);
-      const parentsResponse = getResponseData(parentsResult);
-      const classesResponse = getResponseData(classesResult);
-
-
-      const getItems = (response: any, key: string): any[] => {
-  if (Array.isArray(response)) {
-    return response;
-  }
-
-  if (Array.isArray(response?.[key])) {
-    return response[key];
-  }
-
-  if (Array.isArray(response?.data)) {
-    return response.data;
-  }
-
-  if (Array.isArray(response?.results)) {
-    return response.results;
-  }
-
-  return [];
-};
-
-      const students = getItems(studentsResponse, "students");
-const teachers = getItems(teachersResponse, "teachers");
-const parents = getItems(parentsResponse, "parents");
-const classes = getItems(classesResponse, "classes");
-
-      setSummary({
-        totalStudents: students.length,
-        totalTeachers: teachers.length,
-        totalParents: parents.length,
-        totalClasses: classes.length,
-      });
-    } catch (error) {
-      console.error(
-        "Failed to fetch principal summary:",
-        error
-      );
-    } finally {
-      setSummaryLoading(false);
-    }
-  };
-
-  fetchPrincipalSummary();
-}, []);
 
   /* ==========================================================
      PRINCIPAL TILES
@@ -515,6 +496,33 @@ const classes = getItems(classesResponse, "classes");
 
       },
 
+    },
+
+    {
+      title: "import / Export",
+      subtitle: "Import and export data in bulk",
+      icon: "import",
+      iconBackground: "#F0F9FF",
+      iconColor: "#1D4ED8",
+      section: "Administration",
+      onPress: () => {
+        navigation.navigate(
+          RootStackScreenNames.ImportExport as never
+        );
+      },
+    },
+    {
+      title: "ID Card Generation",
+      subtitle: "Generate ID cards for students",
+      icon: "card-account-details",
+      iconBackground: "#F0F9FF",
+      iconColor: "#1D4ED8",
+      section: "Administration",
+      onPress: () => {
+        navigation.navigate(
+          RootStackScreenNames.IdCardGeneration as never
+        );
+      },
     },
 
 
@@ -822,9 +830,8 @@ const classes = getItems(classesResponse, "classes");
         "Administration",
 
       onPress: () => {
-
-        comingSoon(
-          "Complaint management coming next."
+        navigation.navigate(
+          RootStackScreenNames.PrincipalComplaints
         );
 
       },
@@ -860,6 +867,32 @@ const classes = getItems(classesResponse, "classes");
 
     },
 
+    {
+      title: "Coupons",
+
+      subtitle:
+        "Create and manage school coupons",
+
+      icon:
+        "ticket-confirmation-outline",
+
+      iconBackground:
+        "#F3E8FF",
+
+      iconColor:
+        "#7E22CE",
+
+      section:
+        "Administration",
+
+      onPress: () => {
+        navigation.navigate(
+          RootStackScreenNames.CouponList
+        );
+      },
+
+    },
+
 
     {
       title: "Audit Logs",
@@ -868,7 +901,7 @@ const classes = getItems(classesResponse, "classes");
         "View all user activities",
 
       icon:
-        "shield-search-outline",
+        "shield-search",
 
       iconBackground:
         "#F1EEFF",
@@ -913,11 +946,9 @@ const classes = getItems(classesResponse, "classes");
         "Communication",
 
       onPress: () => {
-
-        comingSoon(
-          "Announcements coming next."
+        navigation.navigate(
+          RootStackScreenNames.PrincipalAnnouncements
         );
-
       },
 
     },
@@ -951,15 +982,6 @@ const classes = getItems(classesResponse, "classes");
       ),
     }));
 }, [selectedFilter, tiles]);
-
-const [summary, setSummary] = useState({
-  totalStudents: 0,
-  totalTeachers: 0,
-  totalParents: 0,
-  totalClasses: 0,
-});
-
-const [summaryLoading, setSummaryLoading] = useState(true);
 
 const principalSummary = [
   {
@@ -1368,6 +1390,19 @@ const renderSummaryCard = (item: (typeof principalSummary)[number]) => {
   <Text style={styles.summarySectionTitle}>
     School Summary
   </Text>
+
+  {summaryError ? (
+    <TouchableOpacity
+      onPress={() =>
+        setSummaryRetry((attempt) => attempt + 1)
+      }
+      style={{ paddingVertical: 8 }}
+    >
+      <Text style={{ color: "#B42318" }}>
+        {summaryError}
+      </Text>
+    </TouchableOpacity>
+  ) : null}
 
   <View style={styles.summaryGrid}>
     {principalSummary.map((item) => (
@@ -2112,10 +2147,8 @@ const getGreeting = () => {
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => {
-
-    return {
+function useStyles() {
+  return StyleSheet.create({
 
       /* ======================================================
          PAGE
@@ -2185,10 +2218,10 @@ const useStyles =
 
       platformBrand: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         flex: 1,
 
@@ -2201,22 +2234,22 @@ const useStyles =
 ====================================================== */
 
 tilesGrid: {
-  flexDirection: "row",
-  flexWrap: "wrap",
+  flexDirection: "row" as const,
+  flexWrap: "wrap" as const,
   marginHorizontal: -4,
 },
 
 tilesGridMobile: {
-  flexDirection: "row",
-  flexWrap: "wrap",
+  flexDirection: "row" as const,
+  flexWrap: "wrap" as const,
 },
 
 tileWrapper: {
-  width: "33.333%",
+  width: "33.333%" as const,
 },
 
 tileWrapperDesktop: {
-  width: "33.333%",
+  width: "33.333%" as const,
 },
 
 tileTouchable: {
@@ -2237,30 +2270,30 @@ tileContent: {
   minHeight: 110,
   paddingVertical: 12,
   paddingHorizontal: 3,
-  alignItems: "center",
-  justifyContent: "center",
+  alignItems: "center" as const,
+  justifyContent: "center" as const,
 },
 
 tileIconWrapper: {
   width: 54,
   height: 54,
   borderRadius: 16,
-  alignItems: "center",
-  justifyContent: "center",
+  alignItems: "center"  as const,
+  justifyContent: "center" as const,
   marginBottom: 9,
 },
 
 tileIcon: {
-  margin: 0,
-  backgroundColor: "transparent",
+  margin: 0 as const,
+  backgroundColor: "transparent" as const,
 },
 
 tileTitle: {
   fontSize: 11,
   lineHeight: 15,
-  fontWeight: "700",
+  fontWeight: "700" as const,
   color: "#171717",
-  textAlign: "center",
+  textAlign: "center" as const,
 },
 
 tileSubtitle: {
@@ -2282,14 +2315,14 @@ summarySection: {
 
 summarySectionTitle: {
   fontSize: 20,
-  fontWeight: "800",
+  fontWeight: "800" as const,
   color: "#171717",
   marginBottom: Metrics.x3,
 },
 
 summaryGrid: {
-  flexDirection: "row",
-  flexWrap: "wrap",
+  flexDirection: "row" as const,
+  flexWrap: "wrap" as const,
   marginHorizontal: -4,
 },
 
@@ -2311,32 +2344,32 @@ summaryCard: {
 summaryCardContent: {
   paddingVertical: 14,
   paddingHorizontal: 12,
-  alignItems: "flex-start",
+  alignItems: "flex-start" as const,
 },
 
 summaryIconWrapper: {
   width: 46,
   height: 46,
   borderRadius: 14,
-  alignItems: "center",
-  justifyContent: "center",
+  alignItems: "center" as const,
+  justifyContent: "center" as const,
   marginBottom: 10,
 },
 
 summaryIcon: {
-  margin: 0,
+  margin: 0 as const,
 },
 
 summaryValue: {
   fontSize: 25,
-  fontWeight: "800",
+  fontWeight: "800" as const,
   color: "#171717",
   marginBottom: 3,
 },
 
 summaryTitle: {
   fontSize: 12,
-  fontWeight: "600",
+  fontWeight: "600" as const,
   color: Colors.subtext,
 },
 
@@ -2360,7 +2393,7 @@ summaryTitle: {
       platformName: {
         fontSize: 16,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         color: "#171717",
       },
@@ -2378,10 +2411,10 @@ summaryTitle: {
 
       platformActions: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         marginLeft:
           Metrics.x2,
@@ -2402,10 +2435,10 @@ summaryTitle: {
 
       profileButton: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         paddingVertical:
           Metrics.x1,
@@ -2440,7 +2473,7 @@ summaryTitle: {
       profileName: {
         fontSize: 13,
 
-        fontWeight: "700",
+        fontWeight: "700" as const,
 
         color: "#171717",
       },
@@ -2488,7 +2521,7 @@ summaryTitle: {
         color:
           Colors.subtext,
 
-        fontWeight: "600",
+        fontWeight: "600" as const,
 
         marginBottom:
           Metrics.x1,
@@ -2498,7 +2531,7 @@ summaryTitle: {
       pageTitle: {
         fontSize: 30,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         color: "#171717",
       },
@@ -2538,13 +2571,13 @@ summaryTitle: {
 
       schoolHeroRow: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         justifyContent:
-          "space-between",
+          "space-between" as const,
       },
 
 
@@ -2559,7 +2592,7 @@ summaryTitle: {
       schoolHeroEyebrow: {
         fontSize: 10,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         letterSpacing: 1,
 
@@ -2574,7 +2607,7 @@ summaryTitle: {
       schoolHeroTitle: {
         fontSize: 23,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         color: "#FFFFFF",
       },
@@ -2599,10 +2632,10 @@ summaryTitle: {
         borderRadius: 20,
 
         alignItems:
-          "center",
+          "center" as const,
 
         justifyContent:
-          "center",
+          "center" as const,
 
         backgroundColor:
           "rgba(255,255,255,0.14)",
@@ -2637,7 +2670,7 @@ summaryTitle: {
       sectionMainTitle: {
         fontSize: 20,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         color: "#171717",
       },
@@ -2720,10 +2753,10 @@ summaryTitle: {
 
       dropdownProfileHeader: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         padding:
           Metrics.x2,
@@ -2747,7 +2780,7 @@ summaryTitle: {
       dropdownUserName: {
         fontSize: 15,
 
-        fontWeight: "800",
+        fontWeight: "800" as const,
 
         color: "#171717",
       },
@@ -2769,7 +2802,7 @@ summaryTitle: {
         color:
           Colors.brandPrimary,
 
-        fontWeight: "700",
+        fontWeight: "700" as const,
 
         marginTop: 3,
       },
@@ -2783,10 +2816,10 @@ summaryTitle: {
 
       dropdownItem: {
         flexDirection:
-          "row",
+          "row" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         paddingVertical:
           Metrics.x2,
@@ -2806,10 +2839,10 @@ summaryTitle: {
         borderRadius: 12,
 
         alignItems:
-          "center",
+          "center" as const,
 
         justifyContent:
-          "center",
+          "center" as const,
 
         backgroundColor:
           "#F3F4F6",
@@ -2832,7 +2865,7 @@ summaryTitle: {
       dropdownItemTitle: {
         fontSize: 14,
 
-        fontWeight: "700",
+        fontWeight: "700" as const,
 
         color: "#171717",
       },
@@ -2880,7 +2913,7 @@ summaryTitle: {
 
 filterTitle: {
   fontSize: 16,
-  fontWeight: "800",
+  fontWeight: "800" as const,
   color: "#171717",
   marginBottom: Metrics.x2,
 },
@@ -2907,7 +2940,7 @@ filterChipActive: {
 
 filterChipText: {
   fontSize: 12,
-  fontWeight: "700",
+  fontWeight: "700" as const,
   color: "#6B7280",
 },
 
@@ -2933,10 +2966,10 @@ filterChipTextActive: {
         flex: 1,
 
         justifyContent:
-          "center",
+          "center" as const,
 
         alignItems:
-          "center",
+          "center" as const,
 
         padding:
           Metrics.x5,
@@ -2951,14 +2984,14 @@ filterChipTextActive: {
           Colors.error,
 
         textAlign:
-          "center",
+          "center" as const,
 
         fontSize: 16,
       },
 
-    };
+    });
 
-  });
+  }
 
 
 export {

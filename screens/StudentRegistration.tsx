@@ -11,6 +11,10 @@ import {
 } from "react-native-paper";
 
 import {
+  StyleSheet,
+} from "react-native";
+
+import {
   Page,
 } from "../components";
 
@@ -130,21 +134,21 @@ const useStyles = makeStyles(() => {
 
     container: {
       flex: 1,
-      justifyContent: "center",
+      justifyContent: "center" as const,
       paddingHorizontal: Metrics.x4,
     },
 
     title: {
       fontSize: 28,
-      fontWeight: "700",
-      textAlign: "center",
+      fontWeight: "700" as const,
+      textAlign: "center" as const,
       marginBottom: Metrics.x1,
     },
 
     subtitle: {
       fontSize: 15,
       color: "#777",
-      textAlign: "center",
+      textAlign: "center" as const,
       marginBottom: Metrics.x5,
     },
 
@@ -160,7 +164,7 @@ const useStyles = makeStyles(() => {
     description: {
       fontSize: 13,
       color: "#777",
-      textAlign: "center",
+      textAlign: "center" as const,
       marginBottom: Metrics.x5,
       paddingHorizontal: Metrics.x3,
     },

@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
+  
 } from "react-native";
 
 import {
@@ -67,7 +68,7 @@ type ClassGroup = {
 ============================================================ */
 
 const TeacherAttendanceScreen = () => {
-  const styles = useStyles(StyleSheet);
+  const styles = useStyles();
 
   const navigation =
     useNavigation<
@@ -1122,9 +1123,8 @@ const SummaryCard = ({
    STYLES
 ============================================================ */
 
-const useStyles = makeStyles(
-  (theme: any) => ({
-
+function useStyles() {
+  return StyleSheet.create({
     page: {
       flex: 1,
       backgroundColor:
@@ -1531,7 +1531,7 @@ const useStyles = makeStyles(
     },
 
   })
-);
+};
 
 
 export default TeacherAttendanceScreen;

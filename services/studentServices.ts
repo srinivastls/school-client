@@ -2,8 +2,11 @@ import {
   ClassStudentCountsResponse,
   CreateStudentFormFields,
   CreateStudentResponse,
+  StudentRegistrationRequest,
   EditStudentRequest,
   EditStudentResponse,
+  DeleteStudentRequest,
+  DeleteStudentResponse,
   GetStudentByCouponRequest,
   GetStudentRequest,
   GetStudentResponse,
@@ -12,8 +15,8 @@ import {
   StudentRegistrationOptionsResponse,
 } from "../types";
 
-import { useUserStore } from "../store/useUserStore";
 import { api } from "./client";
+import { normalizeParentAccountSetup } from "../utils/accountSetupUtils";
 
 
 const endpoints = {
@@ -29,6 +32,9 @@ const endpoints = {
 
   edit:
     "/student/edit",
+
+  delete:
+    "/student/delete/:studentId",
 
   classCounts:
     "/student/classCounts",
@@ -48,6 +54,9 @@ const endpoints = {
    */
   registrationOptions:
     "/student/registrationOptions",
+
+  idCard:
+    "/student/{studentId}/id-card",
 };
 
 
@@ -95,11 +104,8 @@ const getRegistrationOptions =
 ============================================================ */
 
 const createStudent = async (
-  payload: CreateStudentFormFields
+  payload: StudentRegistrationRequest
 ): Promise<CreateStudentResponse> => {
-
-
-  //const user = useUserStore((state) => state.user);
 
   /*
    * Middleware requires `siblings`.
@@ -135,7 +141,10 @@ const createStudent = async (
       payload.phoneNo,
 
     parentName:
-      payload.fatherName,
+      payload.parentName,
+
+    parentPhone:
+      payload.parentPhone,
 
     academicYearId:
       payload.academicYearId,
@@ -207,8 +216,16 @@ const createStudent = async (
       reqPayload
     );
 
+  const response = data as CreateStudentResponse & {
+    data?: { parentAccount?: unknown };
+  };
+  const parentAccount = normalizeParentAccountSetup(
+    response.parentAccount ?? response.data?.parentAccount
+  );
 
-  return data;
+  return parentAccount
+    ? { ...response, parentAccount }
+    : data;
 };
 
 
@@ -327,6 +344,25 @@ const editStudent = async (
     await api.post<EditStudentResponse>(
       endpoints.edit,
       reqPayload
+    );
+
+  return data;
+};
+
+
+/* ============================================================
+   DELETE STUDENT
+============================================================ */
+
+const deleteStudent = async (
+  payload: DeleteStudentRequest
+): Promise<DeleteStudentResponse> => {
+  const { data } =
+    await api.delete<DeleteStudentResponse>(
+      endpoints.delete.replace(
+        ":studentId",
+        encodeURIComponent(String(payload.studentId))
+      )
     );
 
   return data;
@@ -565,9 +601,58 @@ const getStudentsByClass = async ({
       }
     );
 
+
+
   return data;
 };
 
+
+
+
+
+const generateIdCard = async (
+  studentId: string,
+  formData: FormData
+): Promise<ArrayBuffer> => {
+  const { data } = await api.post<ArrayBuffer>(
+    `/student/${encodeURIComponent(studentId)}/id-card`,
+    formData,
+    {
+      responseType: "arraybuffer",
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      transformRequest: [(data: FormData) => data],
+    }
+  );
+
+  return data;
+};
+
+
+
+const generateBulkIdCards = async (
+  studentIds: string[],
+  academicYearId?: string
+): Promise<ArrayBuffer> => {
+  const { data } = await api.post<ArrayBuffer>(
+    "/students/id-cards/bulk",
+    {
+      studentIds,
+      ...(academicYearId ? { academicYearId } : {}),
+    },
+    {
+      responseType: "arraybuffer",
+      timeout: 120000,
+      headers: {
+        Accept: "application/pdf",
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  return data;
+};
 
 /* ============================================================
    EXPORT
@@ -585,12 +670,16 @@ export const studentServices = {
 
   editStudent,
 
+  deleteStudent,
+
   getClassStudentCounts,
 
   promoteDemote,
   promoteDemoteBulk,
 
   getStudentsByClass,
+  generateIdCard,
+  generateBulkIdCards,
   processBulkStudentPromotion,
   getPromotionStudents,
 };

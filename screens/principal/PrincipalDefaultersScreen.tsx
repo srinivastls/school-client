@@ -10,6 +10,7 @@ import {
   Text,
   View,
   Platform,
+  StyleSheet
 } from "react-native";
 
 import {
@@ -27,8 +28,8 @@ import {
   NativeStackNavigationProp,
 } from "@react-navigation/native-stack";
 
-import DropDownPicker from "react-native-dropdown-picker";
-import * as FileSystem from "expo-file-system";
+import DropDownPicker from "../../components/StyledDropDownPicker";
+import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import * as Print from "expo-print";
 
@@ -115,35 +116,6 @@ interface PendingDuesResponse {
 
   students: PendingDuesStudent[];
 }
-
-// type PendingDuesClassSummary = {
-//   classNumber: string;
-//   totalStudents: number;
-
-//   totalFeeAmount: number;
-//   totalPaidAmount: number;
-//   totalPendingAmount: number;
-
-//   pendingTuitionFee: number;
-//   pendingTextbookFee: number;
-//   pendingNotebookFee: number;
-//   pendingDiaryAmount: number;
-//   pendingOtherAmount: number;
-// };
-
-// type PendingDuesResponse = {
-//   percentage: number;
-
-//   classNumber: string;
-
-//   totalStudents: number;
-
-//   totalPendingAmount: number;
-
-//   classSummary: PendingDuesClassSummary[];
-
-//   students: PendingDuesStudent[];
-// };
 
 type ClassOption = {
   label: string;
@@ -1295,7 +1267,7 @@ const PrincipalDefaultersScreen = () => {
                 percentage.
               </Text>
             </View>
-          ) : null
+          ) : undefined
         }
 
         refreshControl={
@@ -1358,8 +1330,8 @@ const PrincipalDefaultersScreen = () => {
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
     /* ========================================================
        CONTAINER
     ======================================================== */
@@ -2033,7 +2005,7 @@ classSummaryStudents: {
 
       lineHeight: 18,
     },
-  }));
+  })};
 
 export {
   PrincipalDefaultersScreen,

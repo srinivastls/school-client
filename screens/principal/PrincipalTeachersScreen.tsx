@@ -16,6 +16,7 @@ import {
   FlatList,
   View,
   Text,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -325,7 +326,7 @@ const PrincipalTeachersScreen = () => {
               {filteredTeachers.length} of{" "}
               {teachers.length} teachers
             </Text>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
           <View style={styles.empty}>
@@ -365,8 +366,8 @@ const PrincipalTeachersScreen = () => {
    STYLES
 ============================================================ */
 
-const useStyles = makeStyles(() => {
-  return {
+function useStyles() {
+  return StyleSheet.create({
     container: {
       flex: 1,
       paddingHorizontal: Metrics.x4,
@@ -573,7 +574,7 @@ const useStyles = makeStyles(() => {
       textAlign: "center",
       marginTop: Metrics.x2,
     },
-  };
-});
+  });
+};
 
 export { PrincipalTeachersScreen };

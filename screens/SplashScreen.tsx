@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   View,
 } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import {
   NativeStackScreenProps,
@@ -21,6 +20,7 @@ import {
 import {
   Colors,
 } from "../theme";
+import { getAuthenticatedLandingRoute } from "../utils";
 
 
 type Props = NativeStackScreenProps<
@@ -48,43 +48,6 @@ const SplashScreen = ({
 
   useEffect(() => {
 
-    const checkStorage = async () => {
-
-      try {
-
-        const raw =
-          await AsyncStorage.getItem(
-            "userStore"
-          );
-
-        
-
-        
-
-        
-
-      } catch (error) {
-
-        console.error(
-          "SPLASH STORAGE ERROR:",
-          error
-        );
-
-      }
-
-    };
-
-    checkStorage();
-
-  }, [
-    hasHydrated,
-    user,
-    accessToken,
-  ]);
-
-
-  useEffect(() => {
-
     if (!hasHydrated) {
       return;
     }
@@ -102,8 +65,13 @@ const SplashScreen = ({
 
         routes: [
           {
-            name:
-              RootStackScreenNames.Home,
+            name: getAuthenticatedLandingRoute(
+              user.mustChangePassword === true,
+              {
+                passwordChange: RootStackScreenNames.ChangePassword,
+                home: RootStackScreenNames.Home,
+              }
+            ),
           },
         ],
 

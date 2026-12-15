@@ -27,7 +27,7 @@ import { studentServices } from "../../services/studentServices";
 import { sectionServices } from "../../services/sectionServices";
 import { RootStackParamList, RootStackScreenNames } from "../../types";
 import { useUserStore } from "../../store";
-import { Colors, Metrics } from "../../theme";
+import { Colors } from "../../theme";
 
 type Navigation = NativeStackNavigationProp<RootStackParamList>;
 

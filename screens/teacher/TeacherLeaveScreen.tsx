@@ -5,12 +5,13 @@ import React, {
 } from "react";
 
 import {
-  Alert,
   FlatList,
   RefreshControl,
   StyleSheet,
   View,
 } from "react-native";
+
+import { useConfirm } from "../../components/ConfirmProvider";
 
 import {
   ActivityIndicator,
@@ -27,7 +28,7 @@ import {
   useTheme,
 } from "react-native-paper";
 
-import DateTimePicker from "@react-native-community/datetimepicker";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 
 import {
   teacherServices,
@@ -106,11 +107,10 @@ const TeacherLeaveScreen = ({
   const [reason, setReason] =
     useState("");
 
-  const [datePicker, setDatePicker] =
-    useState<"FROM" | "TO" | null>(null);
-
   const [submitting, setSubmitting] =
     useState(false);
+
+  const { showAlert, confirm } = useConfirm();
 
   const loadLeaves = useCallback(
     async () => {
@@ -130,7 +130,7 @@ const TeacherLeaveScreen = ({
         setRequests(response.requests);
         setSummary(response.summary);
       } catch (error: any) {
-        Alert.alert(
+        showAlert(
           "Unable to load",
           error?.response?.data?.message ||
             "Unable to load leave requests."
@@ -157,7 +157,7 @@ const TeacherLeaveScreen = ({
 
   const submitLeave = async () => {
     if (!reason.trim()) {
-      Alert.alert(
+      showAlert(
         "Reason required",
         "Please enter the reason for your leave."
       );
@@ -165,7 +165,7 @@ const TeacherLeaveScreen = ({
     }
 
     if (toDate < fromDate) {
-      Alert.alert(
+      showAlert(
         "Invalid dates",
         "To date cannot be before from date."
       );
@@ -192,14 +192,14 @@ const TeacherLeaveScreen = ({
       setFromDate(today);
       setToDate(today);
 
-      Alert.alert(
+      showAlert(
         "Submitted",
         "Your leave request has been submitted successfully."
       );
 
       await loadLeaves();
     } catch (error: any) {
-      Alert.alert(
+      showAlert(
         "Unable to submit",
         error?.response?.data?.message ||
           "Unable to submit leave request."
@@ -209,44 +209,40 @@ const TeacherLeaveScreen = ({
     }
   };
 
-  const cancelRequest = (
-    request: TeacherLeaveRequest
-  ) => {
-    Alert.alert(
-      "Cancel leave?",
-      "This pending leave request will be cancelled.",
-      [
-        {
-          text: "Keep",
-          style: "cancel",
-        },
-        {
-          text: "Cancel Leave",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await teacherServices.cancelLeave(
-                request.id
-              );
+  
+const cancelRequest = async (
+  request: TeacherLeaveRequest
+) => {
+  const confirmed = await confirm({
+    title: "Cancel leave?",
+    message: "This pending leave request will be cancelled.",
+    confirmText: "Cancel Leave",
+    cancelText: "Keep",
+    destructive: true,
+  });
 
-              await loadLeaves();
+  if (!confirmed) return;
 
-              Alert.alert(
-                "Cancelled",
-                "Leave request cancelled successfully."
-              );
-            } catch (error: any) {
-              Alert.alert(
-                "Unable to cancel",
-                error?.response?.data?.message ||
-                  "Unable to cancel leave request."
-              );
-            }
-          },
-        },
-      ]
+  try {
+    await teacherServices.cancelLeave(request.id);
+
+    await loadLeaves();
+
+    void showAlert(
+      "Cancelled",
+      "Leave request cancelled successfully.",
+      "success"
     );
-  };
+  } catch (error: any) {
+    void showAlert(
+      "Unable to cancel",
+      error?.response?.data?.message ||
+        "Unable to cancel leave request.",
+      "error"
+    );
+  }
+};
+
 
   if (loading && requests.length === 0) {
     return (
@@ -462,45 +458,29 @@ const TeacherLeaveScreen = ({
                 ))}
               </View>
 
-              <Text
-                variant="labelLarge"
-                style={styles.fieldLabel}
-              >
-                From Date
-              </Text>
+              <DateTimePickerField
+                label="From Date"
+                value={formatApiDate(fromDate)}
+                onChangeText={(value) => {
+                  const [year, month, day] = value.split("-").map(Number);
+                  const date = new Date(year, month - 1, day);
+                  setFromDate(date);
+                  if (date > toDate) setToDate(date);
+                }}
+                format="YYYY-MM-DD"
+                style={styles.datePickerField}
+              />
 
-              <Button
-                mode="outlined"
-                icon="calendar"
-                onPress={() =>
-                  setDatePicker("FROM")
-                }
-                style={styles.dateButton}
-              >
-                {formatDisplayDate(
-                  fromDate
-                )}
-              </Button>
-
-              <Text
-                variant="labelLarge"
-                style={styles.fieldLabel}
-              >
-                To Date
-              </Text>
-
-              <Button
-                mode="outlined"
-                icon="calendar"
-                onPress={() =>
-                  setDatePicker("TO")
-                }
-                style={styles.dateButton}
-              >
-                {formatDisplayDate(
-                  toDate
-                )}
-              </Button>
+              <DateTimePickerField
+                label="To Date"
+                value={formatApiDate(toDate)}
+                onChangeText={(value) => {
+                  const [year, month, day] = value.split("-").map(Number);
+                  setToDate(new Date(year, month - 1, day));
+                }}
+                format="YYYY-MM-DD"
+                style={styles.datePickerField}
+              />
 
               <Text
                 variant="labelLarge"
@@ -549,32 +529,6 @@ const TeacherLeaveScreen = ({
         </Dialog>
       </Portal>
 
-      {/* Date picker */}
-      {datePicker && (
-        <DateTimePicker
-          value={
-            datePicker === "FROM"
-              ? fromDate
-              : toDate
-          }
-          mode="date"
-          onChange={(_, date) => {
-            setDatePicker(null);
-
-            if (!date) return;
-
-            if (datePicker === "FROM") {
-              setFromDate(date);
-
-              if (date > toDate) {
-                setToDate(date);
-              }
-            } else {
-              setToDate(date);
-            }
-          }}
-        />
-      )}
     </View>
   );
 };
@@ -915,8 +869,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
 
-  dateButton: {
-    borderRadius: 10,
+  datePickerField: {
+    marginBottom: 12,
   },
 
   characterCount: {

@@ -1,3 +1,4 @@
+// @ts-ignore The native package may be available at runtime without published TypeScript declarations.
 import {
   Printer,
   usePrintersDiscovery,

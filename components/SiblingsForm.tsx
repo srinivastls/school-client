@@ -37,7 +37,6 @@ const SiblingsForm = ({ siblingsRef, errors }: Props) => {
     updatedDetails: Partial<SiblingFormType>,
     index: number
   ) => {
-    const oldDetails = siblings[index];
     siblingsRef.current[index] = {
       ...siblingsRef.current[index],
       ...updatedDetails,

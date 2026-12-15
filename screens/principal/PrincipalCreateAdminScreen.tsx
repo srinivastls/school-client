@@ -4,7 +4,6 @@ import React, {
 
 import {
   ScrollView,
-  StyleSheet,
   View,
 } from "react-native";
 
@@ -36,7 +35,6 @@ import {
 
 import {
   Colors,
-  Metrics,
 } from "../../theme";
 import { principalCreateAdminStyles as styles } from "../../styles/principal.styles";
 

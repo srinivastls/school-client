@@ -6,7 +6,6 @@ import React, {
 
 import {
   ActivityIndicator,
-  Button,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -222,6 +221,12 @@ const DASHBOARD_MODULES: DashboardModule[] = [
     route: RootStackScreenNames.AdminLeaveApprovals,
   },
   {
+    title: "Complaints",
+    icon: "⚠",
+    accentColor: "#D64545",
+    route: RootStackScreenNames.PrincipalComplaints,
+  },
+  {
     title: "Class Teachers",
     icon: "◉",
     accentColor: "#B45309",
@@ -245,6 +250,12 @@ const DASHBOARD_MODULES: DashboardModule[] = [
     icon: "₹",
     accentColor: "#16803C",
     route: CommonScreens.finance,
+  },
+  {
+    title: "Coupons",
+    icon: "◇",
+    accentColor: "#7E22CE",
+    route: RootStackScreenNames.CouponList,
   },
   
   {
@@ -386,7 +397,6 @@ const AdminDashboard = () => {
     students,
     teachers,
     operations,
-    academicYear,
   } = dashboard;
 
   return (

@@ -8,6 +8,7 @@ import {
   FlatList,
   View,
   Text,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -35,6 +36,7 @@ import dayjs from "dayjs";
 import {
   attendanceServices,
 } from "../../services";
+import { DateTimePickerField } from "../../components/DateTimePickerField";
 
 import {
   Colors,
@@ -44,7 +46,6 @@ import {
 
 import {
   RootStackParamList,
-  RootStackScreenNames,
 } from "../../types";
 
 import {
@@ -673,29 +674,13 @@ const PrincipalAttendanceDashboardScreen =
                   }
                 >
 
-                  <Text
-                    style={
-                      styles.dateLabel
-                    }
-                  >
-                    ATTENDANCE DATE
-                  </Text>
-
-
-                  <Text
-                    style={
-                      styles.dateValue
-                    }
-                  >
-                    {
-                      dayjs(
-                        selectedDate,
-                        "DD/MM/YYYY"
-                      ).format(
-                        "DD MMM YYYY"
-                      )
-                    }
-                  </Text>
+                  <DateTimePickerField
+                    label="Attendance date"
+                    value={selectedDate}
+                    onChangeText={setSelectedDate}
+                    format="DD/MM/YYYY"
+                    style={{ flex: 1 }}
+                  />
 
 
                   {isToday ? (
@@ -1531,8 +1516,8 @@ const PrincipalAttendanceDashboardScreen =
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
 
     /* ==========================================================
        CONTAINER
@@ -1789,32 +1774,6 @@ const useStyles =
 
       justifyContent:
         "center",
-    },
-
-
-    dateLabel: {
-      fontSize: 9,
-
-      fontWeight:
-        "800",
-
-      color:
-        Colors.subtext,
-
-      letterSpacing: 0.7,
-    },
-
-
-    dateValue: {
-      fontSize: 18,
-
-      fontWeight:
-        "800",
-
-      color:
-        "#171717",
-
-      marginTop: 2,
     },
 
 
@@ -2540,7 +2499,7 @@ const useStyles =
       borderRadius: 10,
     },
 
-  }));
+  })};
 
 
 export {

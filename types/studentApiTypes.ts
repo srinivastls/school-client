@@ -25,7 +25,24 @@ export type CreateStudentRequest = Omit<
   
 
 };
-export type CreateStudentResponse = CommonResponse;
+export type WhatsAppDeliveryStatus =
+  | "sent"
+  | "disabled"
+  | "failed"
+  | "not_applicable";
+
+export type ParentAccountSetup = {
+  created: boolean;
+  reused: boolean;
+  schoolCode?: string;
+  identifier?: string;
+  password?: string;
+  whatsappDeliveryStatus?: WhatsAppDeliveryStatus;
+};
+
+export type CreateStudentResponse = CommonResponse & {
+  parentAccount?: ParentAccountSetup;
+};
 export type CreateStudentFormFields = Omit<
   CreateStudentRequest,
   "tie" | "diary" | "belt" | "arrears"
@@ -36,6 +53,11 @@ export type CreateStudentFormFields = Omit<
   arrears: string;
 
 };
+export type StudentRegistrationRequest =
+  CreateStudentFormFields & {
+    parentName: string;
+    parentPhone: string;
+  };
 
 export type GetStudentByCouponRequest = Pick<Coupon, "code">;
 
@@ -50,6 +72,11 @@ export type EditStudentRequest = Omit<
   arrears: string;
 };
 export type EditStudentResponse = CommonResponse;
+
+export type DeleteStudentRequest = {
+  studentId: NonNullable<Student["id"]>;
+};
+export type DeleteStudentResponse = CommonResponse;
 
 export type ClassStudentCountsResponse = CommonResponse & {
   countData: { classNumber: string; count: string }[];

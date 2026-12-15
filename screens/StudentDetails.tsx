@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -25,7 +26,6 @@ import {
   IconButton,
   Portal,
   Snackbar,
-  TextInput,
 } from "react-native-paper";
 
 import {
@@ -41,12 +41,13 @@ import {
 
 import {
   useQuery,
+  useQueryClient,
 } from "@tanstack/react-query";
 
 import {
-  Page,
   TransactionItem,
 } from "../components";
+import StudentIdCard from "../components/StudentIdCard";
 
 import {
   txnServices,
@@ -81,6 +82,7 @@ import {
 
 const StudentDetails = () => {
   const styles = useStyles();
+  const queryClient = useQueryClient();
 
   const route =
     useRoute<
@@ -393,16 +395,42 @@ const StudentDetails = () => {
 
   const handleDeleteStudent =
     async () => {
+      const studentId = currentStudent.id;
+      if (studentId === undefined || studentId === null || String(studentId).trim() === "") {
+        showSnackbar(
+          "Student ID is unavailable. Unable to delete student.",
+          Colors.errorBg
+        );
+        return;
+      }
+
       setDeleting(true);
 
       try {
-        showSnackbar(
-          "Delete Student API is not implemented yet."
-        );
+        await studentServices.deleteStudent({
+          studentId,
+        });
 
-        setShowDeleteDialog(
-          false
+        setShowDeleteDialog(false);
+        await queryClient.invalidateQueries();
+
+        if (navigation.canGoBack()) {
+          navigation.goBack();
+        }
+      } catch (error) {
+        const value = error as {
+          response?: {
+            status?: number;
+            data?: { message?: string };
+          };
+        };
+
+        showSnackbar(
+          value.response?.data?.message ??
+            "Unable to delete student.",
+          Colors.errorBg
         );
+        setShowDeleteDialog(false);
       } finally {
         setDeleting(false);
       }
@@ -1836,6 +1864,19 @@ const feeRows = useMemo(
 
         {renderActions()}
 
+        <StudentIdCard
+          studentId={String(
+            currentStudent.id ??
+              currentStudent.admissionNo
+          )}
+          admissionNo={
+            currentStudent.admissionNo
+          }
+          photoUrl={
+            currentStudent.photoUrl
+          }
+        />
+
 
         {/* ================================================================
             CONTENT GRID
@@ -2183,8 +2224,8 @@ const getInitials = (
    STYLES
 ============================================================================ */
 
-const useStyles = makeStyles(() => {
-  return {
+function useStyles() {
+  return StyleSheet.create({
 
     /* ========================================================================
        PAGE
@@ -3361,8 +3402,8 @@ const useStyles = makeStyles(() => {
       textAlign:
         "center",
     },
-  };
-});
+  });
+};
 
 
 /* ============================================================================

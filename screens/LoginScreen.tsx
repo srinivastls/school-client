@@ -34,9 +34,13 @@ import { useMutation } from "@tanstack/react-query";
 
 import { userServices } from "../services";
 
-import { isEmailValid } from "../utils";
+import {
+  getAuthenticatedLandingRoute,
+  isEmailValid,
+} from "../utils";
 
 import { useUserStore } from "../store";
+import { useConfirm } from "../components/ConfirmProvider";
 
 
 /* ============================================================================
@@ -92,6 +96,8 @@ const LoginScreen = ({
 
   const [passwordError, setPasswordError] =
     useState("");
+
+  const {showAlert} = useConfirm();
 
 
   /* ==========================================================================
@@ -224,6 +230,8 @@ const LoginScreen = ({
           return;
         }
 
+        
+
 
         /* --------------------------------------------------------------------
            CHECK ROLE
@@ -260,22 +268,30 @@ const LoginScreen = ({
         }
 
 
+
         /* --------------------------------------------------------------------
            SAVE USER
         -------------------------------------------------------------------- */
 
+        const mustChangePassword =
+          data.mustChangePassword ??
+          data.user?.mustChangePassword ??
+          false;
+
         setUserDetailsFromResponse(
-          data as unknown as Parameters<
+          {
+            ...data,
+            mustChangePassword,
+          } as unknown as Parameters<
             typeof setUserDetailsFromResponse
           >[0]
         );
 
-
-
-
-
         navigation.replace(
-          RootStackScreenNames.Home
+          getAuthenticatedLandingRoute(mustChangePassword, {
+            passwordChange: RootStackScreenNames.ChangePassword,
+            home: RootStackScreenNames.Home,
+          })
         );
       },
 
@@ -286,27 +302,18 @@ const LoginScreen = ({
 
       onError: (error: any) => {
 
-        console.log(
-          "================================="
-        );
+      
 
-        console.log(
-          "🔥 LOGIN API ERROR"
-        );
-
-        console.log(
+        showAlert(
           "STATUS:",
           error?.response?.status
         );
 
-        console.log(
+        showAlert(
           "ERROR:",
           error?.response?.data
         );
 
-        console.log(
-          "================================="
-        );
 
 
         const status =
@@ -530,11 +537,7 @@ const LoginScreen = ({
   ------------------------------------------------------------------------ */
 
   if (hasError) {
-
-    console.log(
-      "🔥 LOGIN VALIDATION FAILED"
-    );
-
+    
     return;
   }
 
@@ -543,16 +546,6 @@ const LoginScreen = ({
      LOGIN
   ------------------------------------------------------------------------ */
 
-  console.log(
-    "🔥 LOGIN VALIDATION PASSED"
-  );
-
-  console.log(
-    "🔥 LOGIN TYPE:",
-    isSchoolLogin
-      ? "SCHOOL"
-      : "PLATFORM"
-  );
 
 
   login();
@@ -784,12 +777,12 @@ const useStyles = makeStyles(() => {
     container: {
       flex: 1,
       margin: Metrics.x5,
-      justifyContent: "center",
+      justifyContent: "center" as const,
     },
 
     logoContainer: {
       width: "100%",
-      alignItems: "center",
+      alignItems: "center" as const,
       marginBottom: Metrics.x3,
     },
 
@@ -797,7 +790,7 @@ const useStyles = makeStyles(() => {
       height: 100,
       width: 100,
       borderRadius: 75,
-      resizeMode: "contain",
+      resizeMode: "contain" as const,
     },
 
     textInput: {
@@ -811,7 +804,7 @@ const useStyles = makeStyles(() => {
     },
 
     loginHint: {
-      textAlign: "center",
+      textAlign: "center" as const,
       marginTop: Metrics.x2,
       color: Colors.subtext,
       fontSize: 13,

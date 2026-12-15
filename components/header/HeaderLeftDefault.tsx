@@ -16,8 +16,8 @@ const useStyles = makeStyles(() => {
   return {
     container: {
       padding: Metrics.x4,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: "center" as const,
+      justifyContent: "center" as const,
     },
   };
 });

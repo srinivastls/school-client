@@ -24,6 +24,7 @@ export type StoredUser = {
   schoolId: string;
   schoolCode: string;
   schoolName: string;
+  mustChangePassword: boolean;
 };
 
 export type LoginResponse = {
@@ -43,10 +44,12 @@ export type LoginResponse = {
   schoolId: string;
   schoolCode: string;
   schoolName: string;
+  mustChangePassword?: boolean;
 
   accessToken: string;
   accessTokenTTL: number;
   accessTokenFetchedAt?: number;
+  refreshToken: string;
 };
 
 export type UserStore = {
@@ -58,6 +61,8 @@ export type UserStore = {
 
   accessTokenFetchedAt: number | null;
 
+  refreshToken: string | null;
+
   /**
    * IMPORTANT:
    * false = Zustand has not restored
@@ -67,6 +72,10 @@ export type UserStore = {
 
   setUserDetailsFromResponse: (
     response: LoginResponse
+  ) => void;
+
+  setMustChangePassword: (
+    required: boolean
   ) => void;
 
   logout: () => void;
@@ -83,6 +92,8 @@ export const useUserStore =
         accessTokenTTL: null,
 
         accessTokenFetchedAt: null,
+
+        refreshToken: null,
 
         hasHydrated: false,
 
@@ -107,6 +118,9 @@ export const useUserStore =
 
             schoolName:
               response.schoolName,
+
+            mustChangePassword:
+              response.mustChangePassword ?? false,
           };
 
           const accessTokenFetchedAt =
@@ -121,6 +135,9 @@ export const useUserStore =
 
             accessTokenTTL:
               response.accessTokenTTL,
+
+            refreshToken:
+              response.refreshToken,
 
             accessTokenFetchedAt,
 
@@ -137,6 +154,17 @@ export const useUserStore =
             response.accessToken;
         },
 
+        setMustChangePassword: (required) => {
+          set((state) => ({
+            user: state.user
+              ? {
+                  ...state.user,
+                  mustChangePassword: required,
+                }
+              : null,
+          }));
+        },
+
         logout: () => {
           delete api.defaults.headers.common[
             "x-access-token"
@@ -150,6 +178,7 @@ export const useUserStore =
             accessTokenTTL: null,
 
             accessTokenFetchedAt: null,
+            refreshToken: null,
 
             hasHydrated: true,
           });

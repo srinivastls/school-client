@@ -1,5 +1,4 @@
 import React, {
-  useMemo,
   useState,
   useEffect,
 } from "react";
@@ -12,6 +11,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -45,6 +45,7 @@ import {
   useUserStore,
 } from "../../store";
 import {teacherServices} from "../../services/teacherServices";
+import { academicYearServices } from "../../services";
 /* ============================================================
    TYPES
 ============================================================ */
@@ -137,6 +138,43 @@ const TeacherDashboard = () => {
   const [activeCategory, setActiveCategory] = useState<
   "All" | "Teaching" | "Academic Work" | "School"
 >("All");
+
+  const [summary, setSummary] = useState({
+    totalSections: 0,
+    totalStudents: 0,
+    totalSubjects: 0,
+    classTeacherSections: 0,
+  });
+  const [summaryError, setSummaryError] = useState("");
+  const [summaryRetry, setSummaryRetry] = useState(0);
+
+  useEffect(() => {
+    if (!user || user.role !== "TEACHER") return;
+
+    let active = true;
+    setSummaryError("");
+
+    const loadDashboard = async () => {
+      try {
+        const response = await teacherServices.getMyClasses();
+        if (active) setSummary(response.summary);
+      } catch (error: any) {
+        console.error("Failed to load teacher summary:", error);
+        if (active) {
+          setSummaryError(
+            error?.response?.data?.message ||
+              "Unable to load dashboard totals."
+          );
+        }
+      }
+    };
+
+    loadDashboard();
+
+    return () => {
+      active = false;
+    };
+  }, [summaryRetry, user]);
 
   /* ==========================================================
      AUTHORIZATION
@@ -295,6 +333,18 @@ const TeacherDashboard = () => {
 
     },
 
+    {
+      title: "Parent Complaints",
+      subtitle: "Review and respond to complaints assigned to you.",
+      icon: "message-alert-outline",
+      iconBackground: "#FFF0F0",
+      iconColor: "#D64545",
+      section: "Teaching",
+      onPress: () => {
+        navigation.navigate(RootStackScreenNames.PrincipalComplaints);
+      },
+    },
+
     /* ========================================================
        ACADEMIC WORK
     ======================================================== */
@@ -351,6 +401,37 @@ const TeacherDashboard = () => {
 
       },
 
+    },
+    {
+      title: "Reports",
+      subtitle: "View and generate reports.",
+      icon: "chart-bar",
+      iconBackground: "#F0F0F0",
+      iconColor: "#666666",
+      section: "Academic Work",
+      onPress: () => {
+        academicYearServices.getCurrentAcademicYear().then(academicYear => {
+          navigation.navigate(RootStackScreenNames.TeacherReports, {
+            academicYearId: academicYear.id,
+          });
+        });
+      },
+    },
+
+    {
+      title: "Results",
+      subtitle: "View your students' results.",
+      icon: "chart-bar",
+      iconBackground: "#F0F0F0",
+      iconColor: "#666666",
+      section: "Academic Work",
+      onPress: () => {
+        academicYearServices.getCurrentAcademicYear().then(academicYear => {
+          navigation.navigate(RootStackScreenNames.TeacherResults, {
+            academicYearId: academicYear.id,
+          });
+        });
+      },
     },
 
     {
@@ -516,27 +597,6 @@ const renderQuickAccess = () => {
     </View>
   );
 };
-
-const [summary, setSummary] = useState({
-  totalSections: 0,
-  totalStudents: 0,
-  totalSubjects: 0,
-  classTeacherSections: 0,
-});
-
-useEffect(() => {
-  const loadDashboard = async () => {
-    try {
-      const response = await teacherServices.getMyClasses();
-
-      setSummary(response.summary);
-    } catch (error) {
-      console.error("Failed to load teacher summary:", error);
-    }
-  };
-
-  loadDashboard();
-}, []);
 
   /* ==========================================================
      HEADER
@@ -879,6 +939,18 @@ useEffect(() => {
           />
 
         </View>
+        {summaryError ? (
+          <TouchableOpacity
+            onPress={() =>
+              setSummaryRetry((attempt) => attempt + 1)
+            }
+            style={{ paddingVertical: 8 }}
+          >
+            <Text style={{ color: "#B42318" }}>
+              {summaryError} Tap to retry.
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
       </View>
     );
@@ -1403,12 +1475,9 @@ const getGreeting = () => {
    STYLES
 ============================================================ */
 
-const useStyles = makeStyles(
-  () => {
-
-    return {
-
-      /* ======================================================
+function useStyles() {
+  return StyleSheet.create({
+    /* ======================================================
          PAGE
       ====================================================== */
 
@@ -2336,10 +2405,10 @@ tileArrow: {
 
       },
 
-    };
+    });
 
-  }
-);
+  };
+
 
 export {
   TeacherDashboard,

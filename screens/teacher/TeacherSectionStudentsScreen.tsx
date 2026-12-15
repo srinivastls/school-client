@@ -14,13 +14,13 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
   Avatar,
   Card,
   Chip,
-  Divider,
 } from "react-native-paper";
 
 import {
@@ -74,7 +74,6 @@ const TeacherSectionStudentsScreen =
 
     const {
       sectionId,
-      classId,
       classNumber,
       sectionName,
     } =
@@ -868,9 +867,8 @@ const TeacherSectionStudentsScreen =
    STYLES
 ============================================================ */
 
-const useStyles =
-  makeStyles(() => ({
-
+function useStyles() {
+  return StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor:
@@ -1219,7 +1217,7 @@ const useStyles =
       fontWeight: "800",
     },
 
-  }));
+  })};
 
 
 export {

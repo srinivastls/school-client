@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 
 export const makeStyles =
   <
-    S extends StyleSheet.NamedStyles<S> | StyleSheet.NamedStyles<any>,
+    S extends Record<string, any>,
     P extends any[]
   >(
     generateStyles: (...props: P) => S

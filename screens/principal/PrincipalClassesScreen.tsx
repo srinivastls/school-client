@@ -4,6 +4,7 @@ import {
   FlatList,
   View,
   Text,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -90,8 +91,6 @@ const PrincipalClassesScreen = () => {
 
   const {
   data: academicYear,
-  isLoading: isAcademicYearLoading,
-  isError: isAcademicYearError,
 } = useQuery({
   queryKey: [
     "current-academic-year",
@@ -873,9 +872,8 @@ const PrincipalClassesScreen = () => {
    STYLES
 ============================================================================ */
 
-const useStyles = makeStyles(() => {
-
-  return {
+function useStyles() {
+  return StyleSheet.create({
 
     /* ========================================================================
        CONTAINER
@@ -1521,9 +1519,9 @@ const useStyles = makeStyles(() => {
         10,
     },
 
-  };
+  });
 
-});
+};
 
 
 export {

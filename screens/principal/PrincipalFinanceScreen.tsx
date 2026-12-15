@@ -4,6 +4,7 @@ import {
   FlatList,
   Text,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -256,23 +257,10 @@ const PrincipalFinanceScreen = () => {
     } | undefined)?.total
   );
 
-  const dailyWalletTotal = toAmount(
-    (dailyResponse as unknown as {
-      walletTotal?: unknown;
-    } | undefined)?.walletTotal
-  );
-
-
   const weeklyTotal = toAmount(
     (weeklyResponse as unknown as {
       total?: unknown;
     } | undefined)?.total
-  );
-
-  const weeklyWalletTotal = toAmount(
-    (weeklyResponse as unknown as {
-      walletTotal?: unknown;
-    } | undefined)?.walletTotal
   );
 
 
@@ -1258,7 +1246,8 @@ const PrincipalFinanceScreen = () => {
    STYLES
 ============================================================ */
 
-const useStyles = makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
 
   /* ==========================================================
      CONTAINER
@@ -1884,7 +1873,7 @@ const useStyles = makeStyles(() => ({
     borderRadius: 10,
   },
 
-}));
+})};
 
 
 export {

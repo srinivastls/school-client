@@ -1,0 +1,66 @@
+build:
+  name: ShikshaVega Unsigned iOS Device Build
+
+  steps:
+    - eas/checkout
+
+    - eas/install_node_modules
+
+    - eas/resolve_build_config
+
+    - eas/prebuild:
+        inputs:
+          clean: true
+
+    - run:
+        name: Install CocoaPods
+        working_directory: ./ios
+        command: pod install
+
+    - run:
+        name: Compile iOS device application
+        command: |
+          set -e
+
+          xcodebuild \
+            -workspace ios/shikshavega.xcworkspace \
+            -scheme shikshavega \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ios/build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+    - run:
+        name: Package unsigned IPA
+        command: |
+          set -e
+
+          APP_PATH="ios/build/DerivedData/Build/Products/Release-iphoneos/shikshavega.app"
+
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Device application not found"
+            find ios/build/DerivedData/Build/Products -maxdepth 4 -name "*.app"
+            exit 1
+          fi
+
+          mkdir -p ios/build/Payload
+
+          cp -R "$APP_PATH" ios/build/Payload/
+
+          cd ios/build
+
+          zip -qry ShikshaVega-unsigned.ipa Payload
+
+          test -f ShikshaVega-unsigned.ipa
+
+          echo "Unsigned IPA created successfully"
+          ls -lh ShikshaVega-unsigned.ipa
+
+    - eas/upload_artifact:
+        name: ShikshaVega unsigned iOS IPA
+        inputs:
+          type: application-archive
+          path: ios/build/ShikshaVega-unsigned.ipa

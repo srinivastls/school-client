@@ -1,12 +1,13 @@
 import {
   SigninRequest,
   SigninResponse,
+  ChangePasswordRequest,
+  ChangePasswordResponse,
   DeleteUserRequest,
   DeleteUserResponse,
 } from "../types";
 
 import { api } from "./client";
-import { PrincipalProfileResponse } from "./principalServices";
 
 /* ============================================================================
    ENDPOINTS
@@ -21,6 +22,8 @@ const endpoints = {
   signup: "/auth/signup",
 
   delete: "/auth/delete",
+
+  changePassword: "/auth/change-password",
 };
 
 
@@ -117,20 +120,22 @@ const signin = async (
   return result;
 };
 
+const changePassword = async (
+  payload: ChangePasswordRequest
+): Promise<ChangePasswordResponse> => {
+  const response =
+    await api.post<ChangePasswordResponse>(
+      endpoints.changePassword,
+      payload
+    );
+
+  return response.data;
+};
+
 
 /* ============================================================================
    SIGNUP
 ============================================================================ */
-
-// const signup = (
-//   payload: SignupRequest
-// ) => {
-//   return api.post<SigninResponse>(
-//     endpoints.signup,
-//     payload
-//   );
-// };
-
 
 /* ============================================================================
    UPDATE TEACHER STATUS
@@ -264,6 +269,8 @@ const deleteUser = (
 export const userServices = {
 
   signin,
+
+  changePassword,
 
   deleteUser,
 

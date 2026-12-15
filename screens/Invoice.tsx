@@ -1,5 +1,5 @@
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Platform,
   ScrollView,
@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native";
 import { Button, Card, Divider, Snackbar } from "react-native-paper";
-import { Colors, makeStyles, Metrics } from "../theme";
+import { Colors, makeStyles } from "../theme";
 import { RootStackParamList, RootStackScreenNames } from "../types";
 import { formatToIndianAmount } from "../utils";
 import * as Print from "expo-print";
@@ -310,7 +310,7 @@ function InfoRow({ label, value }: { label: string; value: string | number | und
 /* ============================================================
    FEE ROW
 ============================================================ */
-function FeeRow({ label, amount }: { label: string; amount: number }): JSX.Element {
+function FeeRow({ label, amount }: { label: string; amount: number }): React.ReactElement {
   const s = rowStyles();
   return (
     <View style={s.row}>
@@ -585,7 +585,8 @@ const Invoice = ({
 /* ============================================================
    STYLES
 ============================================================ */
-const useStyles = makeStyles(() => ({
+function useStyles() {
+  return StyleSheet.create({
   container:    { flex: 1, backgroundColor: "#F3F4F8" },
   scroll:       { padding: 16, paddingBottom: 40 },
   card:         { marginBottom: 12, borderRadius: 16, backgroundColor: "#fff", overflow: "hidden" },
@@ -611,6 +612,6 @@ const useStyles = makeStyles(() => ({
   footer:       { alignItems: "center", marginTop: 20, paddingTop: 16, borderTopWidth: 1, borderTopColor: "#E5E7EB" },
   footerText:   { fontSize: 10, color: "#9CA3AF", marginTop: 2, textAlign: "center" },
   snack:        { backgroundColor: "#1F2937", borderRadius: 10 },
-}));
+})};
 
 export { Invoice };

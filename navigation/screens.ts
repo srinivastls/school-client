@@ -1,13 +1,10 @@
 import {
-  AdminListScreen,
-  ClassFeeFormScreen,
   CouponListScreen,
+  ChangePasswordScreen,
   CreateCouponScreen,
   Invoice,
   LoginScreen,
   OldStudentRegistrationFormScreen,
-  //Payment,
-  PercentageUnpaidFeeScreen,
   SplashScreen,
   StudentDetails,
   StudentFeeHistory,
@@ -25,7 +22,6 @@ import { PrincipalParentsScreen } from "../screens/principal/PrincipalParentsScr
 import { PrincipalClassesScreen } from "../screens/principal/PrincipalClassesScreen";
 import { PrincipalClassStudentsScreen } from "../screens/principal/PrincipalClassStudentsScreen";
 import { PrincipalFinanceScreen } from "../screens/principal/PrincipalFinanceScreen";
-import { Component } from "react";
 
 export const RootScreens: Screen[] = [
   {
@@ -33,11 +29,11 @@ export const RootScreens: Screen[] = [
     component: LoginScreen,
     options: { headerShown: false },
   },
-  // {
-  //   name: RootStackScreenNames.Signup,
-  //   component: SignupScreen,
-  //   options: { headerTitle: "Create Admin" },
-  // },
+  {
+    name: RootStackScreenNames.ChangePassword,
+    component: ChangePasswordScreen,
+    options: { headerShown: false, gestureEnabled: false },
+  },
   {
     name: RootStackScreenNames.Home,
     component: HomeScreen,
@@ -53,11 +49,7 @@ export const RootScreens: Screen[] = [
     component: CouponListScreen,
     options: { headerTitle: "Coupons List" },
   },
-  {
-    name: RootStackScreenNames.AdminList,
-    component: AdminListScreen,
-    options: { headerTitle: "Admin List" },
-  },
+ 
   {
     name: RootStackScreenNames.StudentRegistrationForm,
     component: StudentRegistrationFormScreen,
@@ -68,20 +60,7 @@ export const RootScreens: Screen[] = [
     component: OldStudentRegistrationFormScreen,
     options: { headerTitle: "Student Registration" },
   },
-  {
-    name: RootStackScreenNames.ClassFeeForm,
-    component: ClassFeeFormScreen,
-  },
-  {
-    name: RootStackScreenNames.PercentageUnpaidFee,
-    component: PercentageUnpaidFeeScreen,
-    options: { headerTitle: "Report" },
-  },
-  // {
-  //   name: RootStackScreenNames.MonthOrDateFeeHistory,
-  //   component: MonthOrDateFeeHistory,
-  //   options: { headerTitle: "Report" },
-  // },
+
   {
     name: RootStackScreenNames.StudentFeeHistory,
     component: StudentFeeHistory,
@@ -97,11 +76,6 @@ export const RootScreens: Screen[] = [
     component: Invoice,
     options: { headerTitle: "Invoice" },
   },
-  // {
-  //   name: RootStackScreenNames.Payment,
-  //   component: Payment,
-  //   options: { headerTitle: "Payment" },
-  // },
   {
     name: RootStackScreenNames.SplashScreen,
     component: SplashScreen,

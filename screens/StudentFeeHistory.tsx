@@ -20,6 +20,7 @@ import {
   Page,
   TransactionItem,
 } from "../components";
+import { DateTimePickerField } from "../components/DateTimePickerField";
 
 import { reportServices } from "../services";
 
@@ -175,16 +176,17 @@ const StudentFeeHistory = () => {
           OR
         </Text>
 
-        <TextInput
+        <DateTimePickerField
           label="Date (DD/MM/YYYY)"
           value={date}
+          allowClear
           onChangeText={(text) => {
             setSelectedMonth((selectedMonth) =>
               text ? null : selectedMonth
             );
             setDate(text);
           }}
-          mode="outlined"
+          format="DD/MM/YYYY"
         />
 
         <View style={styles.marginBottomX5} />

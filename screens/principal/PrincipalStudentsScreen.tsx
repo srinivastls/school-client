@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -21,7 +22,6 @@ import {
   Button,
   Card,
   Divider,
-  IconButton,
   Snackbar,
   TextInput,
 } from "react-native-paper";
@@ -46,9 +46,6 @@ import {
 } from "@react-navigation/native";
 
 import {
-  studentServices,
-} from "../../services/studentServices";
-import {
   principalServices,
 } from "../../services/principalServices";
 import {
@@ -63,7 +60,7 @@ import {
 
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import * as XLSX from "xlsx";
 
 /* ============================================================
@@ -391,11 +388,6 @@ const PrincipalStudentsScreen = () => {
   const { width } =
     useWindowDimensions();
 
-
-  /* ==========================================================
-     RESPONSIVE
-  ========================================================== */
-
   const isSmallScreen =
     width < 600;
 
@@ -403,16 +395,12 @@ const PrincipalStudentsScreen = () => {
     width >= 600 &&
     width < 1024;
 
-  const isDesktop =
-    width >= 1024;
-
   const horizontalPadding =
     isSmallScreen
       ? Metrics.x3
       : isTablet
         ? Metrics.x4
         : Metrics.x6;
-
 
   /* ==========================================================
      USER
@@ -915,192 +903,6 @@ const PrincipalStudentsScreen = () => {
         </Modal>
       );
     };
-
-
-  /* ==========================================================
-     NAVBAR
-  ========================================================== */
-
-  // const renderNavbar =
-  //   () => {
-  //     return null;
-  //     return (
-  //       <View
-  //         style={
-  //           styles.navbar
-  //         }
-  //       >
-
-  //         {/* LEFT */}
-
-  //         <View
-  //           style={
-  //             styles.navbarLeft
-  //           }
-  //         >
-
-  //           <TouchableOpacity
-  //             activeOpacity={0.8}
-  //             onPress={
-  //               goToDashboard
-  //             }
-  //             style={
-  //               styles.backButton
-  //             }
-  //           >
-
-  //             <Text
-  //               style={
-  //                 styles.backIcon
-  //               }
-  //             >
-  //               ‹
-  //             </Text>
-
-  //           </TouchableOpacity>
-
-  //           <Avatar.Icon
-  //             size={
-  //               isSmallScreen
-  //                 ? 42
-  //                 : 46
-  //             }
-  //             icon="school"
-  //             color="#FFFFFF"
-  //             style={
-  //               styles.navbarLogo
-  //             }
-  //           />
-
-  //           <View
-  //             style={
-  //               styles.navbarBrand
-  //             }
-  //           >
-
-  //             <Text
-  //               style={
-  //                 styles.navbarSchoolName
-  //               }
-  //               numberOfLines={1}
-  //             >
-  //               {user.schoolName ||
-  //                 "School Platform"}
-  //             </Text>
-
-  //             <Text
-  //               style={
-  //                 styles.navbarSubtitle
-  //               }
-  //             >
-  //               Principal Administration
-  //             </Text>
-
-  //           </View>
-
-  //         </View>
-
-
-  //         {/* RIGHT */}
-
-  //         <View
-  //           style={
-  //             styles.navbarRight
-  //           }
-  //         >
-
-  //           <IconButton
-  //             icon="refresh"
-  //             size={
-  //               isSmallScreen
-  //                 ? 20
-  //                 : 22
-  //             }
-  //             iconColor={
-  //               Colors.brandPrimary
-  //             }
-  //             onPress={() => {
-  //               refetch();
-  //             }}
-  //             style={
-  //               styles.refreshButton
-  //             }
-  //           />
-
-  //           <TouchableOpacity
-  //             activeOpacity={0.8}
-  //             onPress={() => {
-  //               setProfileMenuVisible(
-  //                 true
-  //               );
-  //             }}
-  //             style={[
-  //               styles.profileButton,
-  //               profileMenuVisible &&
-  //                 styles.profileButtonActive,
-  //             ]}
-  //           >
-
-  //             <Avatar.Text
-  //               size={
-  //                 isSmallScreen
-  //                   ? 38
-  //                   : 42
-  //               }
-  //               label={getInitials(
-  //                 user.name
-  //               )}
-  //               color="#FFFFFF"
-  //               style={
-  //                 styles.profileAvatar
-  //               }
-  //             />
-
-  //             {!isSmallScreen && (
-  //               <View
-  //                 style={
-  //                   styles.profileDetails
-  //                 }
-  //               >
-
-  //                 <Text
-  //                   style={
-  //                     styles.profileName
-  //                   }
-  //                   numberOfLines={1}
-  //                 >
-  //                   {user.name ||
-  //                     "Principal"}
-  //                 </Text>
-
-  //                 <Text
-  //                   style={
-  //                     styles.profileRole
-  //                   }
-  //                 >
-  //                   Principal
-  //                 </Text>
-
-  //               </View>
-  //             )}
-
-  //             <Text
-  //               style={
-  //                 styles.profileArrow
-  //               }
-  //             >
-  //               {profileMenuVisible
-  //                 ? "⌃"
-  //                 : "⌄"}
-  //             </Text>
-
-  //           </TouchableOpacity>
-
-  //         </View>
-
-  //       </View>
-  //     );
-  //   };
 
 
   /* ==========================================================
@@ -2151,11 +1953,9 @@ const formatNumber = (
    STYLES
 ============================================================ */
 
-const useStyles = makeStyles(
-  () => {
-    return {
-
-      /* ======================================================
+function useStyles() {
+  return StyleSheet.create({
+    /* ======================================================
          PAGE
       ====================================================== */
 
@@ -3078,9 +2878,9 @@ collectFeeText: {
 
         fontSize: 16,
       },
-    };
+    });
   }
-);
+;
 
 
 /* ============================================================

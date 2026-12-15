@@ -14,7 +14,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -29,10 +28,10 @@ import {
   Card,
   Divider,
   IconButton,
-  Menu,
   Searchbar,
   Snackbar,
 } from "react-native-paper";
+import { StyledDropdownMenu as Menu } from "../../components/StyledDropdownMenu";
 
 import { useQuery } from "@tanstack/react-query";
 
@@ -45,8 +44,6 @@ import { Page } from "../../components";
 import {
   Colors,
   Metrics,
-  CommonStyles,
-  Typography
 } from "../../theme";
 
 import {
@@ -60,6 +57,7 @@ import {
 
 import { useUserStore } from "../../store";
 import { DashboardModuleCard } from "../admin/DashboardModuleCard";
+import { useConfirm } from "../../components/ConfirmProvider";
 
 
 /* ============================================================
@@ -359,6 +357,12 @@ const DASHBOARD_MODULES: DashboardModule[] = [
     route: RootStackScreenNames.PlatformSchools,
   },
   {
+    title: "WhatsApp Services",
+    icon: "💬",
+    accentColor: "#16A34A",
+    route: RootStackScreenNames.PlatformSchools,
+  },
+  {
     title: "Profile",
     icon: "👤",
     accentColor: "#7C3AED",
@@ -510,16 +514,13 @@ const PlatformAdminDashboard = ({
     "name"
   );
 
-  const [
-      loggingOut,
-      setLoggingOut,
-    ] = useState(false);
-
 
   const [
     sortMenuVisible,
     setSortMenuVisible,
   ] = useState(false);
+
+  const {showAlert} = useConfirm();
 
 
   /* ==========================================================
@@ -638,9 +639,9 @@ const PlatformAdminDashboard = ({
 
         } catch (error) {
 
-          console.log(
+          showAlert(
             "Platform refresh error:",
-            error
+            "Unable to refresh platform information.",
           );
 
         } finally {

@@ -89,8 +89,8 @@ const useStyles = makeStyles(() => ({
 
   lottieContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: "center" as const,
+    alignItems: "center" as const,
   },
 
   lottie: {

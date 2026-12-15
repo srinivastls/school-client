@@ -36,6 +36,7 @@ export type SchoolUser = {
   schoolId: string;
   schoolCode: string;
   schoolName: string;
+  mustChangePassword?: boolean;
 };
 
 /* ============================================================================
@@ -54,7 +55,15 @@ export type SigninResponse = {
   accessToken: string;
   accessTokenTTL: number;
   accessTokenFetchedAt: number;
+  mustChangePassword?: boolean;
 };
+
+export type ChangePasswordRequest = {
+  currentPassword: string;
+  newPassword: string;
+};
+
+export type ChangePasswordResponse = CommonResponse;
 
 /* ============================================================================
    PLATFORM ADMIN SIGN IN
@@ -89,12 +98,20 @@ export enum CouponStatus {
   APPLIED = "APPLIED",
 }
 
+export enum CouponDiscountType {
+  AMOUNT = "AMOUNT",
+  PERCENT = "PERCENT",
+}
+
 export type Coupon = {
+  id: string;
   code: string;
+  discountType: CouponDiscountType;
   classNumber: string;
   discount: string;
   status: CouponStatus;
   createdAt: string;
+  academicYearId?: string;
 };
 
 export type Sibling = {
@@ -102,6 +119,7 @@ export type Sibling = {
   name: string;
 };
 export type Student = {
+  id?: string | number;
   admissionNo: string;
   name: string;
   aadhaar: string;
@@ -123,6 +141,7 @@ export type Student = {
   couponCode?: Coupon;
   tcNo?: string;
   siblings: Sibling[];
+  photoUrl?: string | null;
 };
 
 export enum PaymentMode {
