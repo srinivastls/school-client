@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
-import { ActivityIndicator, Button, Card, Chip, Divider, Menu, ProgressBar, Text, useTheme } from "react-native-paper";
+import { ActivityIndicator, Button, Card, Chip, Divider, ProgressBar, Text, useTheme } from "react-native-paper";
+import { StyledDropdownMenu as Menu } from "../../components/StyledDropdownMenu";
 import { useConfirm } from "../../components/ConfirmProvider";
 import analyticsServices, { AnalyticsOptions, ReportCardAnalytics } from "../../services/principalReportCardAnalyticsServices";
 import { useRoute } from "@react-navigation/native";

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
-import { ActivityIndicator, Card, Chip, Divider, Menu, Button, Text, useTheme } from "react-native-paper";
+import { ActivityIndicator, Card, Chip, Divider, Button, Text, useTheme } from "react-native-paper";
+import { StyledDropdownMenu as Menu } from "../../components/StyledDropdownMenu";
 import { useRoute } from "@react-navigation/native";
 import type { RouteProp } from "@react-navigation/native";
 import { useConfirm } from "../../components/ConfirmProvider";

@@ -60,6 +60,7 @@ Route names declared in `types/screenTypes.ts`:
 
 - Home = `Home`
 - Login = `Login`
+- ChangePassword = `ChangePassword`
 - Signup = `Signup`
 - CreateCoupon = `CreateCoupon`
 - CouponList = `CouponList`
@@ -167,6 +168,8 @@ Routes referenced by the application or legacy navigation registry:
 - AdminStudentRegistration (App.tsx)
 - AdminTeacherAttendance (App.tsx)
 - BulkImport (App.tsx)
+- ChangePassword (App.tsx)
+- ChangePassword (navigation/screens.ts)
 - ClassManagement (App.tsx)
 - CouponList (App.tsx)
 - CouponList (navigation/screens.ts)
@@ -293,6 +296,7 @@ The application currently has more than one route surface. When adding a screen,
 | `screens/admin/BulkImportScreen.tsx` | admin | BulkImportScreen |
 | `screens/admin/DashboardModuleCard.tsx` | admin | DashboardModuleCard |
 | `screens/BulkStudentIdCards.tsx` | BulkStudentIdCards.tsx | — |
+| `screens/ChangePasswordScreen.tsx` | ChangePasswordScreen.tsx | ChangePasswordScreen |
 | `screens/CouponListScreen.tsx` | CouponListScreen.tsx | — |
 | `screens/CreateCouponScreen.tsx` | CreateCouponScreen.tsx | — |
 | `screens/EditStudentScreen.tsx` | EditStudentScreen.tsx | — |
@@ -594,13 +598,14 @@ The following table is generated from imports and source usage. It is the most u
 | `screens/admin/BulkImportScreen.tsx` | `services/bulkImportServices` | — | uses confirmation/alert bridge |
 | `screens/admin/DashboardModuleCard.tsx` | — | — | local UI/state only |
 | `screens/BulkStudentIdCards.tsx` | `services/studentServices`, `services/principalServices`, `services/academicYearServices` | — | local UI/state only |
+| `screens/ChangePasswordScreen.tsx` | `services` | `ChangePassword`, `Home` | uses authenticated user store; uses confirmation/alert bridge |
 | `screens/CouponListScreen.tsx` | `services` | `StudentDetails` | reads server data (useQuery); uses confirmation/alert bridge |
 | `screens/CreateCouponScreen.tsx` | `services` | `CouponList` | uses confirmation/alert bridge |
 | `screens/EditStudentScreen.tsx` | `services/studentServices` | `EditStudent`, `StudentDetails`, `Login`, `PrincipalDashboard` | reads server data (useQuery); uses authenticated user store; uses confirmation/alert bridge |
 | `screens/HomeScreen.tsx` | — | `Home`, `PlatformAdminDashboard`, `PrincipalDashboard`, `AdminDashboard`, `TeacherDashboard`, `ParentDashboard` | uses authenticated user store |
 | `screens/index.ts` | — | — | local UI/state only |
 | `screens/Invoice.tsx` | — | `Invoice` | local UI/state only |
-| `screens/LoginScreen.tsx` | `services` | `Login`, `Home` | writes server data (useMutation); uses authenticated user store; uses confirmation/alert bridge |
+| `screens/LoginScreen.tsx` | `services` | `Login`, `ChangePassword`, `Home` | writes server data (useMutation); uses authenticated user store; uses confirmation/alert bridge |
 | `screens/OldStudentRegistrationFormScreen.tsx` | `services/studentServices` | `EditStudent` | uses confirmation/alert bridge |
 | `screens/parent/ParentChildDetailsScreen.tsx` | `services/parentServices` | `ParentChildDetails`, `Invoice`, `ParentResults`, `ParentComplaint` | local UI/state only |
 | `screens/parent/ParentComplaintScreen.tsx` | `services/parentServices` | `ParentComplaint` | local UI/state only |
@@ -651,10 +656,10 @@ The following table is generated from imports and source usage. It is the most u
 | `screens/principal/PrincipalTeachersScreen.tsx` | `services/principalServices` | `PrincipalTeacherDetails`, `PrincipalCreateTeacher` | reads server data (useQuery) |
 | `screens/principal/PrincipalTeacherSubjectMappingScreen.tsx` | `services/teacherSubjectMappingServices` | — | uses confirmation/alert bridge |
 | `screens/principal/PrincipalTimetableManagementScreen.tsx` | `services/principalTimetableServices` | — | uses confirmation/alert bridge |
-| `screens/ProfileScreen.tsx` | `services/authServices` | — | uses confirmation/alert bridge |
+| `screens/ProfileScreen.tsx` | `services/authServices` | `ChangePassword` | uses confirmation/alert bridge |
 | `screens/PromotionDemotion.tsx` | `services/academicYearServices`, `services/studentServices` | — | reads server data (useQuery); uses confirmation/alert bridge |
 | `screens/SectionManagementScreen.tsx` | `services/classServices`, `services/academicYearServices`, `services/sectionServices` | `PrincipalClassStudents` | reads server data (useQuery); writes server data (useMutation); uses confirmation/alert bridge |
-| `screens/SplashScreen.tsx` | — | `SplashScreen`, `Home`, `Login` | uses authenticated user store |
+| `screens/SplashScreen.tsx` | — | `SplashScreen`, `ChangePassword`, `Home`, `Login` | uses authenticated user store |
 | `screens/StudentDetails.tsx` | `services`, `services/studentServices` | `StudentDetails`, `EditStudent`, `Login`, `PrincipalDashboard`, `Invoice` | reads server data (useQuery); uses authenticated user store |
 | `screens/StudentFeeHistory.tsx` | `services` | — | local UI/state only |
 | `screens/StudentRegistration.tsx` | — | `StudentRegistrationForm`, `OldStudentRegistrationFormScreen` | local UI/state only |
@@ -741,6 +746,7 @@ The following table is generated from imports and source usage. It is the most u
 - `components/icon/icon.tsx`: IconProps
 - `components/icon/iconTypes.ts`: IconPackType, IconSize
 - `components/ModuleNavigationBar.tsx`: ModuleNavigationBar
+- `components/ParentAccountOutcomeDialog.tsx`: ParentAccountOutcomeDialog
 - `components/SiblingsForm.tsx`: SiblingFormType
 - `components/StudentList.tsx`: Student
 - `components/WhatsAppFeeReminderCard.tsx`: WhatsAppFeeReminderCard
@@ -759,6 +765,7 @@ The following table is generated from imports and source usage. It is the most u
 - `styles/principal.styles.ts`: principalCreateAdminStyles, principalCreateTeacherStyles, principalAdminDetailsStyles, principalParentDetailsStyles, principalTeacherDetailsStyles
 - `theme/colors.ts`: Colors
 - `theme/commonStyles.ts`: CommonStyles
+- `theme/dropdownStyles.ts`: dropDownPickerStyles, nativePickerStyles
 - `theme/makeStyles.ts`: makeStyles
 - `theme/metrics.ts`: Metrics
 - `theme/typography.ts`: Typography
@@ -822,6 +829,7 @@ The type layer defines the contract used by navigation and feature services:
 - `eslint-plugin-react` ^7.31.7
 - `expo` ~58.1.0
 - `expo-asset` ~58.0.20
+- `expo-clipboard` ~58.0.4
 - `expo-constants` ~58.0.15
 - `expo-document-picker` ~58.0.5
 - `expo-file-system` ~58.0.13
@@ -833,8 +841,8 @@ The type layer defines the contract used by navigation and feature services:
 - `expo-system-ui` ~58.0.7
 - `lottie-react-native` ~7.5.0
 - `patch-package` ^8.0.1
-- `react` ^19.3.0
-- `react-dom` ^19.3.0
+- `react` 19.3.0
+- `react-dom` 19.3.0
 - `react-hook-form` 7.89.0
 - `react-native` 0.88.1
 - `react-native-dropdown-picker` ^5.4.2
@@ -871,28 +879,31 @@ This section is intentionally exhaustive. It lists every application source file
 
 | File | Declarations |
 |---|---|
-| `App.tsx` | RootStack (line 320), queryClient (line 324), navigationRef (line 328), theme (line 332), ExitConfirmationHandler (line 358), subscription (line 372), App (line 460) |
+| `App.tsx` | RootStack (line 321), queryClient (line 325), navigationRef (line 329), theme (line 333), ExitConfirmationHandler (line 359), subscription (line 373), App (line 461) |
 | `components/AttendanceLeavePrimitives.tsx` | Field (line 4), Button (line 8), State (line 11), styles (line 16) |
 | `components/ClassList.tsx` | ClassValueMode (line 10), ClassListProps (line 12), ClassList (line 37), styles (line 48), focused (line 50), classes (line 72), items (line 80), zIndexProp (line 145), useStyles (line 171) |
-| `components/ConfirmProvider.tsx` | ReactNode (line 8), AlertType (line 20), AlertOptions (line 22), ConfirmOptions (line 29), DialogRequest (line 37), DialogRequestOptions (line 58), ConfirmContextValue (line 62), ConfirmContext (line 83), getErrorMessage (line 86), value (line 96), apiMessage (line 104), ConfirmProvider (line 121), theme (line 127), queue (line 131), nextId (line 133), enqueue (line 134), item (line 140), finish (line 154), completed (line 156), next (line 157), showAlertWithOptions (line 163), showAlert (line 176), confirm (line 186), showError (line 199), pending (line 220), alertColor (line 225), useConfirm (line 300), context (line 302) |
-| `components/CouponForm.tsx` | CouponFormValues (line 13), CouponFormProps (line 15), FormErrors (line 25), CouponForm (line 27), availableYears (line 60), update (line 138), validate (line 146), nextErrors (line 148), code (line 149), discount (line 150), numericDiscount (line 151), submit (line 169), nextErrors (line 171), typeLabel (line 180), styles (line 329) |
+| `components/ConfirmProvider.tsx` | ReactNode (line 8), AlertType (line 21), AlertOptions (line 23), ConfirmOptions (line 30), DialogRequest (line 38), DialogRequestOptions (line 59), ConfirmContextValue (line 63), ConfirmContext (line 84), ConfirmProvider (line 87), theme (line 93), queue (line 97), nextId (line 99), enqueue (line 100), item (line 106), finish (line 120), completed (line 122), next (line 123), showAlertWithOptions (line 129), showAlert (line 142), confirm (line 152), showError (line 165), pending (line 186), alertColor (line 191), useConfirm (line 266), context (line 268) |
+| `components/CouponForm.tsx` | CouponFormValues (line 14), CouponFormProps (line 16), FormErrors (line 26), CouponForm (line 28), availableYears (line 61), update (line 139), validate (line 147), nextErrors (line 149), code (line 150), discount (line 151), numericDiscount (line 152), submit (line 170), nextErrors (line 172), typeLabel (line 181), styles (line 336) |
 | `components/DashboardNavTiles.tsx` | NavTileItem (line 38), renderNavTile (line 49), isSecondColItem (line 63), isLastItem (line 66), addMarginRight (line 69), styles (line 73), useNavStyles (line 102), DashboardNavTiles (line 144), user (line 165), role (line 170), navigation (line 179), isPrincipal (line 185), isAdmin (line 188), isTeacher (line 191), isParent (line 194), canCreateAdmin (line 205), canViewAdminList (line 208), canViewClassData (line 217), isParentDashboard (line 227), tiles (line 234) |
 | `components/DashboardPaymentTracker.tsx` | getSafeAmount (line 6), amount (line 17), data (line 22), amount (line 25), numericAmount (line 35), PaymentTrackerItem (line 45), styles (line 53), amount (line 54), useTrackerItemStyles (line 67), DashboardPaymentTracker (line 90) |
-| `components/DateTimePickerField.tsx` | PickerFormat (line 10), PickerMode (line 12), Props (line 13), makeLocalDate (line 26), date (line 28), parseDate (line 35), isoMatch (line 37), displayMatch (line 45), monthMatch (line 54), formatDate (line 62), year (line 64), month (line 65), day (line 66), parseTime (line 72), match (line 74), date (line 76), formatTime (line 81), DateTimePickerField (line 86), pickerFormat (line 100), parsedValue (line 101), pickerValue (line 103), inputType (line 106), inputValue (line 108), selectedValue (line 128), selectedDate (line 137), styles (line 213) |
+| `components/DateTimePickerField.tsx` | PickerFormat (line 13), PickerMode (line 15), Props (line 16), makeLocalDate (line 29), date (line 31), parseDate (line 38), isoMatch (line 40), displayMatch (line 48), monthMatch (line 57), formatDate (line 65), year (line 67), month (line 68), day (line 69), parseTime (line 75), match (line 77), date (line 79), formatTime (line 84), DateTimePickerField (line 89), pickerFormat (line 104), parsedValue (line 105), pickerValue (line 107), handleDateChange (line 108), openPicker (line 117), inputType (line 138), inputValue (line 140), selectedValue (line 160), selectedDate (line 169), styles (line 257) |
 | `components/header/HeaderLeftDefault.tsx` | HeaderLeftDefault (line 5), styles (line 7), useStyles (line 14) |
 | `components/header/index.ts` | — |
 | `components/icon/icon.tsx` | sizeMap (line 20), iconPacks (line 29), IconProps (line 46), Icon (line 51), IconComponent (line 54), sizeVal (line 55) |
 | `components/icon/iconTypes.ts` | IconPackType (line 1), IconSize (line 16) |
 | `components/icon/index.ts` | — |
 | `components/index.ts` | — |
-| `components/ModuleNavigationBar.tsx` | NavItem (line 15), roleItems (line 21), roleLabels (line 54), getInitials (line 62), ModuleNavigationBarProps (line 65), ModuleNavigationBar (line 70), isCompact (line 73), user (line 74), logout (line 75), role (line 78), items (line 79), visibleItems (line 80), initials (line 81), navigateTo (line 84), handleLogout (line 89), active (line 111), styles (line 217) |
+| `components/ModuleNavigationBar.tsx` | NavItem (line 15), roleItems (line 21), roleLabels (line 54), getInitials (line 62), ModuleNavigationBarProps (line 65), ModuleNavigationBar (line 70), isCompact (line 73), user (line 74), logout (line 75), role (line 78), items (line 79), visibleItems (line 80), initials (line 81), navigateTo (line 91), handleLogout (line 96), active (line 118), styles (line 224) |
 | `components/MonthDropdown.tsx` | months (line 3), Props (line 18), MonthDropdown (line 25), zIndexProp (line 33) |
 | `components/Page.tsx` | Loader (line 6), styles (line 8), Error (line 30), styles (line 32), Page (line 55), styles (line 69), useStyles (line 83) |
+| `components/ParentAccountOutcomeDialog.tsx` | Props (line 15), ParentAccountOutcomeDialog (line 20), display (line 27), copyCredentials (line 35), Clipboard (line 42), styles (line 128) |
 | `components/PaymentForm.tsx` | PaymentForm (line 7), useStyles (line 18), styles (line 37) |
 | `components/SiblingsForm.tsx` | SiblingFormType (line 7), Props (line 9), SiblingsForm (line 14), addSibling (line 19), newList (line 22), deleteSibling (line 27), newList (line 30), onChange (line 35), styles (line 100) |
 | `components/StudentDetailsCard.tsx` | useStyles (line 11), StudentDetailsCard (line 42), styles (line 50), navigation (line 51), totalFee (line 61), arrearsAmount (line 65), safePendingAmount (line 68), discountAmount (line 71), paidAmount (line 72) |
-| `components/StudentIdCard.tsx` | MAX_PHOTO_SIZE (line 21), ACCEPTED_TYPES (line 23), ACCEPTED_EXTENSIONS (line 24), AcademicYear (line 25), Props (line 30), ErrorResponse (line 36), getErrorMessage (line 40), requestError (line 42), responseData (line 46), status (line 48), parsed (line 54), message (line 72), getAcademicYears (line 82), value (line 84), getFileExtension (line 91), lowerName (line 93), isAcceptedPhoto (line 96), StudentIdCard (line 101), previewUri (line 136), selectedPhotoLabel (line 138), choosePhoto (line 142), result (line 145), asset (line 155), browserFile (line 161), fileInfo (line 167), DOWNLOAD_FOLDER_KEY (line 177), openPdf (line 180), fileName (line 182), blob (line 186), pdfUrl (line 190), link (line 192), buffer (line 206), base64 (line 210), permission (line 220), fileUri (line 237), generate (line 261), formData (line 273), browserFile (line 283), pdf (line 305), styles (line 362) |
+| `components/StudentIdCard.tsx` | MAX_PHOTO_SIZE (line 22), ACCEPTED_TYPES (line 24), ACCEPTED_EXTENSIONS (line 25), AcademicYear (line 26), Props (line 31), ErrorResponse (line 37), getErrorMessage (line 41), requestError (line 43), responseData (line 47), status (line 49), parsed (line 55), message (line 73), getAcademicYears (line 83), value (line 85), getFileExtension (line 92), lowerName (line 94), isAcceptedPhoto (line 97), StudentIdCard (line 102), previewUri (line 137), selectedPhotoLabel (line 139), choosePhoto (line 143), result (line 146), asset (line 156), browserFile (line 162), fileInfo (line 168), DOWNLOAD_FOLDER_KEY (line 178), openPdf (line 181), fileName (line 183), blob (line 187), pdfUrl (line 191), link (line 193), buffer (line 207), base64 (line 211), permission (line 221), fileUri (line 238), generate (line 262), formData (line 274), browserFile (line 284), pdf (line 306), styles (line 365) |
 | `components/StudentList.tsx` | Student (line 10), StudentListProps (line 22), StudentList (line 31), selectedSet (line 39), allSelected (line 44), selectedCount (line 50), toggleStudent (line 54), selectAll (line 64), nextIds (line 67), deselectVisibleStudents (line 76), visibleIds (line 78), toggleSelectAll (line 86), checked (line 149), styles (line 255) |
+| `components/StyledDropdownMenu.tsx` | MenuProps (line 5), ButtonProps (line 7), styleAnchor (line 8), hasIcon (line 13), StyledDropdownMenu (line 27), styles (line 39) |
+| `components/StyledDropDownPicker.tsx` | DropDownPickerProps (line 2), ValueType (line 3), StyledDropDownPicker (line 7) |
 | `components/TransactionItem.tsx` | TransactionItem (line 14), styles (line 24), useStyles (line 77) |
 | `components/WhatsAppFeeReminderCard.tsx` | FeeDueReminderResult (line 13), WhatsAppFeeReminderCard (line 16), user (line 18), sendReminders (line 26), formattedDueDate (line 33), confirmed (line 44), response (line 54), status (line 59), data (line 68), styles (line 177) |
 | `components/WhatsAppServicesSection.tsx` | WhatsAppEnabledServices (line 14), WhatsAppServiceKey (line 15), ServiceDefinition (line 24), parentServices (line 30), principalServices (line 60), getEnabledValues (line 78), WhatsAppServicesSection (line 93), pendingRef (line 105), viewState (line 115), updateService (line 122), previousValue (line 128), response (line 133), renderService (line 157), serviceLabels (line 243), styles (line 248) |
@@ -901,7 +912,7 @@ This section is intentionally exhaustive. It lists every application source file
 | `index.js` | — |
 | `navigation/index.ts` | — |
 | `navigation/modules.ts` | CommonModuleKey (line 1), CommonModule (line 8), CommonScreens (line 15), COMMON_MODULES (line 34) |
-| `navigation/screens.ts` | RootScreens (line 24) |
+| `navigation/screens.ts` | RootScreens (line 25) |
 | `screens/admin/admin.styles.ts` | adminStyles (line 2) |
 | `screens/admin/AdminAttendanceCalendar.tsx` | AdminAttendanceCalendar (line 3), items (line 5) |
 | `screens/admin/AdminCommunication.tsx` | AdminCommunication (line 3) |
@@ -917,25 +928,26 @@ This section is intentionally exhaustive. It lists every application source file
 | `screens/admin/AdminStudentDetails.tsx` | Props (line 15), unwrap (line 20), AdminStudentDetails (line 27), entries (line 78) |
 | `screens/admin/AdminStudentEdit.tsx` | Props (line 18), FormState (line 23), emptyForm (line 44), unwrap (line 65), value (line 72), AdminStudentEdit (line 79), update (line 87), load (line 93), response (line 96), student (line 99), save (line 140), field (line 198), locked (line 199) |
 | `screens/admin/AdminStudentManagement.tsx` | Props (line 17), StudentRecord (line 22), FILTERS (line 32), asArray (line 34), normalize (line 43), AdminStudentManagement (line 69), loadStudents (line 80), response (line 91), message (line 98), visibleStudents (line 108), query (line 110), matchesSearch (line 113), matchesFilter (line 117), renderStudent (line 131), styles (line 265) |
-| `screens/admin/AdminStudentRegistration.tsx` | Props (line 18), Option (line 23), FormState (line 25), initialForm (line 45), getRoot (line 65), getArray (line 67), toOption (line 74), value (line 81), label (line 88), normalizeOptions (line 98), root (line 100), AdminStudentRegistration (line 114), update (line 124), loadOptions (line 130), response (line 132), options (line 133), submit (line 161), required (line 163), renderOptions (line 205), renderInput (line 233), renderDateInput (line 246) |
+| `screens/admin/AdminStudentRegistration.tsx` | Props (line 26), Option (line 31), FormState (line 33), initialForm (line 55), getRoot (line 77), getArray (line 79), toOption (line 86), value (line 93), label (line 100), normalizeOptions (line 110), root (line 112), AdminStudentRegistration (line 126), update (line 137), loadOptions (line 143), response (line 145), options (line 146), submit (line 173), required (line 175), response (line 220), parentAccount (line 241), renderOptions (line 249), renderInput (line 277), renderDateInput (line 300) |
 | `screens/admin/AdminTeacherAttendance.tsx` | TeacherAttendanceStatus (line 37), TeacherAttendance (line 43), Teacher (line 50), AttendanceState (line 61), COLORS (line 71), getErrorMessage (line 94), responseMessage (line 99), AdminTeacherAttendance (line 131), showSnackbar (line 163), loadTeachers (line 179), response (line 190), loadedTeachers (line 195), initialAttendance (line 201), existingAttendance (line 208), markAttendanceMutation (line 258), updateStatus (line 271), updateLeaveType (line 294), updateRemark (line 317), markAllPresent (line 340), updatedAttendance (line 342), summary (line 370), status (line 378), attendancePercentage (line 409), submitAttendance (line 423), teachersOnLeaveWithoutType (line 435), teacherAttendance (line 438), payload (line 455), teacherAttendance (line 460), status (line 462), alreadySubmitted (line 488), shouldOverride (line 494), selectDate (line 537), changeDate (line 544), current (line 546), renderStatus (line 562), selected (line 568), renderTeacher (line 596), teacherAttendance (line 604), status (line 605), remarkOpen (line 608), renderHeader (line 739), today (line 802), renderEmpty (line 949), renderFooter (line 978), styles (line 1047) |
 | `screens/admin/BulkImportScreen.tsx` | BulkImportScreen (line 8), chooseFile (line 15), result (line 20), asset (line 35), selectedFileName (line 47), isCsv (line 49), isXlsx (line 51), isXls (line 52), formData (line 64), browserFile (line 68), previewResult (line 97), commit (line 120), previewId (line 127), message (line 163), styles (line 251) |
 | `screens/admin/DashboardModuleCard.tsx` | DashboardModuleCardProps (line 8), DashboardModuleCard (line 15), styles (line 47) |
 | `screens/BulkStudentIdCards.tsx` | Student (line 19), AcademicYear (line 25), getStudents (line 31), result (line 33), saveBulkPdf (line 56), blob (line 57), url (line 62), link (line 63), base64 (line 75), uri (line 81), permission (line 89), destination (line 93), BulkStudentIdCards (line 113), loadData (line 128), studentList (line 139), studentsWithIds (line 144), response (line 147), details (line 151), id (line 156), validStudents (line 184), allSelected (line 224), toggleStudent (line 230), toggleAll (line 242), generate (line 252), validIds (line 253), pdf (line 270), responseData (line 286), parsed (line 291), selected (line 379), styles (line 440) |
-| `screens/CouponListScreen.tsx` | Filter (line 30), getErrorMessage (line 32), value (line 34), StatusBadge (line 39), formatDiscount (line 52), CouponListScreenContent (line 57), navigation (line 60), query (line 71), coupons (line 76), classes (line 77), filteredCoupons (line 81), term (line 83), closeForm (line 93), save (line 100), changeStatus (line 130), confirmed (line 133), remove (line 154), confirmed (line 156), value (line 170), openStudent (line 179), student (line 182), CouponListScreen (line 271), FilterPickerProps (line 275), FilterPicker (line 282), styles (line 291) |
+| `screens/ChangePasswordScreen.tsx` | Props (line 27), PasswordErrors (line 32), getApiErrorMessage (line 38), value (line 41), message (line 44), ChangePasswordScreen (line 52), mustChangePassword (line 54), setMustChangePassword (line 57), subscription (line 76), submit (line 84), nextErrors (line 86), styles (line 297) |
+| `screens/CouponListScreen.tsx` | Filter (line 31), getErrorMessage (line 33), value (line 35), StatusBadge (line 40), formatDiscount (line 53), CouponListScreenContent (line 58), navigation (line 61), query (line 72), coupons (line 77), classes (line 78), filteredCoupons (line 82), term (line 84), closeForm (line 94), save (line 101), changeStatus (line 131), confirmed (line 134), remove (line 155), confirmed (line 157), value (line 171), openStudent (line 180), student (line 183), CouponListScreen (line 272), FilterPickerProps (line 276), FilterPicker (line 283), styles (line 292) |
 | `screens/CreateCouponScreen.tsx` | getErrorMessage (line 14), response (line 16), CreateCouponScreenContent (line 23), navigation (line 26), submit (line 30), CreateCouponScreen (line 58) |
 | `screens/EditStudentScreen.tsx` | Props (line 77), AcademicYearOption (line 88), ClassOption (line 96), SectionOption (line 103), getInitials (line 114), parts (line 121), EditStudentScreen (line 144), styles (line 149), user (line 155), logout (line 160), isMobile (line 170), isTablet (line 173), horizontalPadding (line 177), preFetchedData (line 189), queryClient (line 198), initialAcademicYearId (line 262), initialClassNumber (line 266), initialSectionName (line 277), showSnackbar (line 410), availableAcademicYears (line 432), availableClasses (line 458), result (line 502), year (line 507), classes (line 510), item (line 524), classesForSelectedYear (line 560), selectedClassDetails (line 601), availableSections (line 625), validateData (line 751), feeFields (line 902), field (line 923), onSubmit (line 952), siblings (line 970), editPayload (line 977), followUpErrors (line 1062), updatedStudent (line 1089), handleLogout (line 1125), renderError (line 1149), renderOption (line 1171), renderProfileMenu (line 1217), renderNavbar (line 1401), renderStudentSummary (line 1596), classNumber (line 1599), useStyles (line 2855) |
 | `screens/HomeScreen.tsx` | HomeScreenProps (line 25), HomeScreen (line 36), user (line 40), validRoles (line 147) |
 | `screens/index.ts` | — |
 | `screens/Invoice.tsx` | InvoiceTransaction (line 19), InvoiceStudent (line 40), SCHOOL (line 54), money (line 64), safe (line 66), buildReceiptHtml (line 74), th (line 91), rowsHtml (line 92), pageW (line 102), pageM (line 104), bodyW (line 105), win (line 263), downloadHtmlFile (line 285), blob (line 286), url (line 287), a (line 288), InfoRow (line 300), s (line 301), FeeRow (line 313), s (line 314), rowStyles (line 322), Invoice (line 334), styles (line 337), showMsg (line 348), name (line 360), admissionNo (line 362), phoneNo (line 363), studentClass (line 364), sectionName (line 365), paidTuitionFee (line 366), paidTextBookFee (line 368), paidNoteBookFee (line 369), paidDiary (line 370), paidTie (line 371), paidBelt (line 372), paidArrears (line 373), paidOther (line 374), paidAmount (line 375), remainingAmount (line 376), paymentRows (line 377), receiptParams (line 394), handleA4 (line 407), html (line 410), handlePrint (line 426), html (line 429), handleThermal (line 436), html (line 440), useStyles (line 588) |
-| `screens/LoginScreen.tsx` | LoginNavigationProp (line 46), LoginScreen (line 57), styles (line 63), setUserDetailsFromResponse (line 70), request (line 145), result (line 163), role (line 206), validRoles (line 236), status (line 306), serverMessage (line 311), onPress (line 381), isSchoolLogin (line 416), identifier (line 425), isEmail (line 477), normalizedPhone (line 480), isMobile (line 487), useStyles (line 762) |
+| `screens/LoginScreen.tsx` | LoginNavigationProp (line 49), LoginScreen (line 60), styles (line 66), setUserDetailsFromResponse (line 73), request (line 148), result (line 166), role (line 209), validRoles (line 239), mustChangePassword (line 275), status (line 316), serverMessage (line 321), onPress (line 391), isSchoolLogin (line 426), identifier (line 435), isEmail (line 487), normalizedPhone (line 490), isMobile (line 497), useStyles (line 772) |
 | `screens/OldStudentRegistrationFormScreen.tsx` | OldStudentRegistrationFormScreen (line 40), styles (line 71), navigation (line 74), showError (line 87), onPress (line 105), trimmedAdmissionNo (line 107), student (line 131), useStyles (line 250) |
 | `screens/parent/ParentChildDetailsScreen.tsx` | FeeBreakdown (line 19), MonetaryValue (line 20), ParentAttendanceResponse (line 21), ParentChild (line 22), ParentFeesResponse (line 23), ChildRoute (line 34), ChildNavigation (line 39), ParentChildDetailsProps (line 44), FEE_CATEGORIES (line 50), ATTENDANCE_STATUSES (line 60), formatRelationship (line 68), ParentChildDetailsScreen (line 72), route (line 78), navigation (line 79), child (line 80), childId (line 81), section (line 82), attendanceRequest (line 99), feesRequest (line 100), appliedDates (line 101), loadAttendance (line 102), requestId (line 107), loadFees (line 126), requestId (line 128), applyAttendanceFilters (line 167), from (line 169), to (line 170), error (line 171), openInvoice (line 188), categories (line 193), remainingBalance (line 194), childAttendance (line 240), childFees (line 242), ModuleCard (line 501), FeeBreakdownRows (line 523), SummaryAmount (line 540), Loading (line 547), RequestError (line 554), styles (line 561) |
 | `screens/parent/ParentComplaintScreen.tsx` | ParentChild (line 17), ParentComplaintsResponse (line 18), ParentComplaint (line 19), ParentComplaintCategory (line 20), Navigation (line 25), ParentComplaintScreen (line 30), navigation (line 32), submitInProgress (line 45), complaintRequest (line 52), loadChildren (line 53), linkedChildren (line 58), loadComplaints (line 75), requestId (line 77), submitComplaint (line 117), validationError (line 120), response (line 139), startAnotherComplaint (line 156), selectedChild (line 164), formDisabled (line 166), formatCategory (line 423), formatCreatedAt (line 427), date (line 429), Detail (line 432), styles (line 439) |
 | `screens/parent/parentComplaintUtils.ts` | getComplaintValidationError (line 3) |
 | `screens/parent/ParentDashboard.tsx` | FeeBreakdown (line 40), ParentChild (line 41), ParentDashboardResponse (line 42), NavigationProp (line 55), ParentDashboardScreen (line 65), navigation (line 67), parent (line 219), children (line 222), firstName (line 230), renderChild (line 242), remaining (line 248), renderEmptyChildren (line 540), formatRelationship (line 887), FEE_CATEGORIES (line 909), formatAmount (line 919), amount (line 921), getStatusStyle (line 926), getStatusDotStyle (line 946), getStatusTextStyle (line 967), styles (line 993) |
 | `screens/parent/parentPortalUtils.ts` | isValidApiDate (line 5), date (line 9), getDateRangeError (line 14), formatParentAmount (line 24), amount (line 26), formatParentDate (line 31), date (line 33), getParentErrorMessage (line 38), responseMessage (line 40), getPaymentAmounts (line 44), details (line 48), categories (line 49), runLatestRequest (line 60) |
-| `screens/parent/ParentResultsScreen.tsx` | Child (line 9), SubjectResult (line 14), ExamResult (line 18), ParentResultsScreen (line 23), route (line 25), requestedChildId (line 26), theme (line 27), selectedChild (line 37), selectedExam (line 39), loadChildren (line 40), data (line 42), loadResults (line 50), data (line 53), nextResults (line 54), onRefresh (line 71), styles (line 121) |
+| `screens/parent/ParentResultsScreen.tsx` | Child (line 10), SubjectResult (line 15), ExamResult (line 19), ParentResultsScreen (line 24), route (line 26), requestedChildId (line 27), theme (line 28), selectedChild (line 38), selectedExam (line 40), loadChildren (line 41), data (line 43), loadResults (line 51), data (line 54), nextResults (line 55), onRefresh (line 72), styles (line 122) |
 | `screens/platform/AdminProfileScreen.tsx` | ProfileScreenProps (line 36), AdminProfileScreen (line 44), theme (line 48), loadProfile (line 76), response (line 81), userProfile (line 84), onRefresh (line 124), response (line 128), userProfile (line 131), startEditing (line 164), cancelEditing (line 180), saveProfile (line 196), response (line 209), updatedProfile (line 215), SectionHeader (line 622), InfoRow (line 650), getInitials (line 689), parts (line 693), formatRole (line 717), formatDateTime (line 737), date (line 741), styles (line 760) |
 | `screens/platform/CreatePrincipalScreen.tsx` | ScreenRouteProp (line 55), NavigationProp (line 60), FormErrors (line 66), MAX_NAME_LENGTH (line 80), MAX_EMAIL_LENGTH (line 82), MAX_PASSWORD_LENGTH (line 84), MAX_PHONE_LENGTH (line 86), MAX_DESIGNATION_LENGTH (line 88), CreatePrincipalScreen (line 95), navigation (line 97), route (line 100), queryClient (line 109), showMessage (line 196), clearError (line 219), next (line 230), isValidEmail (line 246), isValidPhone (line 255), digits (line 264), getPasswordStrength (line 276), validateField (line 346), validate (line 500), newErrors (line 502), cleanName (line 504), cleanEmail (line 508), passwordStrength (line 637), formReady (line 651), onCreatePrincipal (line 685), response (line 711), formatted (line 1201), SectionHeader (line 1746), FieldLabel (line 1813), FieldFeedback (line 1851), ReviewRow (line 1947) |
 | `screens/platform/CreateSchoolScreen.styles.ts` | styles (line 15) |
@@ -948,12 +960,12 @@ This section is intentionally exhaustive. It lists every application source file
 | `screens/principal/BulkImportExportScreen.tsx` | Props (line 9), formats (line 11), BulkImportExportScreen (line 12), openDropdown (line 16), renderDropdown (line 17), selectedOption (line 18), chooseFile (line 27), validate (line 28), commit (line 32), saveStaff (line 33), exportFile (line 34), blob (line 36), url (line 37), bytes (line 39), base64 (line 41), uri (line 42), Button (line 44), allModules (line 45), label (line 61), updateFilter (line 79) |
 | `screens/principal/ClassDetailsScreen.tsx` | PrincipalClassDetailsScreenProps (line 69), ClassDetails (line 78), PrincipalClassDetailsScreen (line 97), styles (line 101), navigation (line 102), isSmallScreen (line 114), isTablet (line 117), horizontalPadding (line 121), user (line 141), logout (line 146), createSectionMutation (line 223), message (line 249), handleCreateSection (line 264), trimmedName (line 266), response (line 324), renderCreateSectionModal (line 390), sections (line 520), message (line 532), searchValue (line 550), filteredSections (line 555), totalStudents (line 580), assignedTeachers (line 590), handleLogout (line 600), goBack (line 621), handleRefresh (line 629), openSectionStudents (line 638), renderNavbar (line 653), renderProfileDropdown (line 806), renderPageHeader (line 1023), renderClassHero (line 1092), renderFees (line 1225), renderSectionHeader (line 1285), renderSearch (line 1337), renderSection (line 1419), renderEmpty (line 1594), renderFee (line 1801), displayValue (line 1806), getInitials (line 1839), parts (line 1846), formatNumber (line 1868), feeStyles (line 1887), useStyles (line 1916) |
 | `screens/principal/ClassManagementScreen.tsx` | AcademicYear (line 23), ClassItem (line 31), formatDate (line 48), date (line 51), getTotalFee (line 64), ClassManagementScreen (line 77), loadAcademicYears (line 118), response (line 122), years (line 125), currentYear (line 133), loadClasses (line 158), response (line 167), normalizedClasses (line 172), selectedYear (line 222), onRefresh (line 238), openCreateModal (line 255), openEditModal (line 272), validateForm (line 301), fees (line 350), saveClass (line 379), confirmDelete (line 462), confirmed (line 465), deleteClass (line 477), renderClass (line 513), totalFee (line 519), FeeItem (line 1113), SummaryItem (line 1131), Input (line 1149), styles (line 1191) |
-| `screens/principal/ExamSetupScreen.tsx` | dateOnly (line 15), date (line 18), isDate (line 22), ExamSetupScreen (line 26), route (line 29), academicYearId (line 30), load (line 49), visibleExams (line 75), matchesSearch (line 77), matchesPublished (line 79), resetForm (line 83), openCreate (line 93), openEdit (line 98), validate (line 109), save (line 120), validationError (line 122), payload (line 131), togglePublished (line 154), next (line 157), confirmed (line 158), confirmDelete (line 185), confirmed (line 187), renderExam (line 211), styles (line 361) |
-| `screens/principal/ExamSubjectsScreen.tsx` | ExamSubjectsScreen (line 8), route (line 10), academicYearId (line 11), loadBase (line 35), loadRows (line 52), params (line 56), visibleRows (line 70), formSubjects (line 74), openCreate (line 75), openEdit (line 80), save (line 85), max (line 86), weight (line 87), payload (line 92), remove (line 101), confirmed (line 103), renderRow (line 131), styles (line 182) |
-| `screens/principal/ExamTimetableScreen.tsx` | dateOnly (line 9), d (line 11), validDate (line 15), validTime (line 16), ExamTimetableScreen (line 17), route (line 19), academicYearId (line 20), loadBase (line 45), loadEntries (line 62), params (line 66), visibleEntries (line 80), formSubjects (line 85), openCreate (line 86), openEdit (line 91), save (line 95), payload (line 100), remove (line 113), confirmed (line 115), renderEntry (line 141), styles (line 211) |
+| `screens/principal/ExamSetupScreen.tsx` | dateOnly (line 16), date (line 19), isDate (line 23), ExamSetupScreen (line 27), route (line 30), academicYearId (line 31), load (line 50), visibleExams (line 76), matchesSearch (line 78), matchesPublished (line 80), resetForm (line 84), openCreate (line 94), openEdit (line 99), validate (line 110), save (line 121), validationError (line 123), payload (line 132), togglePublished (line 155), next (line 158), confirmed (line 159), confirmDelete (line 186), confirmed (line 188), renderExam (line 212), styles (line 362) |
+| `screens/principal/ExamSubjectsScreen.tsx` | ExamSubjectsScreen (line 9), route (line 11), academicYearId (line 12), loadBase (line 36), loadRows (line 53), params (line 57), visibleRows (line 71), formSubjects (line 75), openCreate (line 76), openEdit (line 81), save (line 86), max (line 87), weight (line 88), payload (line 93), remove (line 102), confirmed (line 104), renderRow (line 132), styles (line 183) |
+| `screens/principal/ExamTimetableScreen.tsx` | dateOnly (line 10), d (line 12), validDate (line 16), validTime (line 17), ExamTimetableScreen (line 18), route (line 20), academicYearId (line 21), loadBase (line 46), loadEntries (line 63), params (line 67), visibleEntries (line 81), formSubjects (line 86), openCreate (line 87), openEdit (line 92), save (line 96), payload (line 101), remove (line 114), confirmed (line 116), renderEntry (line 142), styles (line 212) |
 | `screens/principal/PrincipalAcademicsScreen.tsx` | AcademicTile (line 10), PrincipalAcademicsScreen (line 15), styles (line 17), navigation (line 18), user (line 19), logout (line 20), notify (line 23), handleLogout (line 26), confirmed (line 27), tiles (line 49), openTile (line 65), currentAcademicYearId (line 75), currentAcademicYearId (line 97), currentAcademicYearId (line 119), currentAcademicYearId (line 141), currentAcademicYearId (line 163), currentAcademicYearId (line 185), currentAcademicYearId (line 207), currentAcademicYearId (line 229), currentAcademicYearId (line 251), useStyles (line 333) |
 | `screens/principal/PrincipalAdminsScreen.tsx` | Admin (line 51), NavigationProp (line 84), PrincipalAdminsScreen (line 94), styles (line 96), navigation (line 98), admins (line 145), filteredAdmins (line 153), value (line 156), renderAdmin (line 277), useStyles (line 727) |
-| `screens/principal/PrincipalAnnouncementsScreen.tsx` | AnnouncementSendResult (line 18), WhatsAppAnnouncement (line 19), PrincipalAnnouncementsScreen (line 22), user (line 24), canManageAnnouncements (line 26), loadAnnouncements (line 36), response (line 46), loaded (line 47), selectedAnnouncement (line 69), sendAnnouncement (line 74), confirmed (line 88), response (line 97), styles (line 275) |
+| `screens/principal/PrincipalAnnouncementsScreen.tsx` | AnnouncementSendResult (line 18), WhatsAppAnnouncement (line 19), PrincipalAnnouncementsScreen (line 23), user (line 25), canManageAnnouncements (line 27), loadAnnouncements (line 37), response (line 47), loaded (line 48), selectedAnnouncement (line 70), sendAnnouncement (line 75), confirmed (line 89), response (line 98), styles (line 278) |
 | `screens/principal/PrincipalAttendanceDashboardScreen.tsx` | SummaryCard (line 58), PrincipalAttendanceDashboardScreen (line 70), styles (line 73), navigation (line 81), user (line 93), message (line 168), changeDate (line 193), current (line 197), next (line 203), isToday (line 222), formatPercentage (line 233), studentCards (line 249), summary (line 254), renderSummaryCard (line 336), refreshing (line 413), useStyles (line 1517) |
 | `screens/principal/PrincipalClassesScreen.tsx` | ClassCount (line 54), PrincipalClassesScreen (line 64), styles (line 66), navigation (line 73), user (line 85), academicYearId (line 100), classCounts (line 134), openClass (line 142), renderClass (line 160), studentCount (line 166), useStyles (line 873) |
 | `screens/principal/PrincipalClassStudentsScreen.tsx` | Navigation (line 30), Props (line 32), Student (line 40), SectionTeacher (line 46), SectionResponse (line 56), AvailableTeacher (line 79), AvailableTeachersResponse (line 91), PrincipalClassStudentsScreen (line 95), navigation (line 97), queryClient (line 98), user (line 100), logout (line 101), isSmallScreen (line 104), showMessage (line 112), sectionQuery (line 117), classId (line 126), classSectionsQuery (line 128), teachersQuery (line 137), assignTeacherMutation (line 148), removeTeacherMutation (line 170), section (line 189), classDetails (line 191), students (line 192), classNumber (line 193), sectionName (line 194), assignedSection (line 195), sections (line 197), classTeacher (line 203), filteredStudents (line 206), value (line 208), availableTeachers (line 220), value (line 222), teachers (line 223), openTeacherModal (line 238), closeTeacherModal (line 244), submitTeacherAssignment (line 254), confirmRemoveTeacher (line 266), openStudent (line 274), fullStudent (line 277), handleLogout (line 291), renderStudent (line 299), selected (line 619), getInitials (line 706), parts (line 711), styles (line 722) |
@@ -969,9 +981,9 @@ This section is intentionally exhaustive. It lists every application source file
 | `screens/principal/PrincipalParentDetailsScreen.tsx` | ParentChild (line 50), Parent (line 78), RouteProps (line 106), PrincipalParentDetailsScreen (line 117), route (line 120), navigation (line 123), queryClient (line 130), showMessage (line 170), onToggleStatus (line 195), response (line 217), initial (line 279), InfoRow (line 687), formatRelationship (line 734), formatDate (line 764), date (line 772), styles (line 798) |
 | `screens/principal/PrincipalParentsScreen.tsx` | ParentChild (line 45), Parent (line 75), NavigationProp (line 103), PrincipalParentsScreen (line 113), styles (line 116), navigation (line 119), parents (line 144), filteredParents (line 153), value (line 159), renderParent (line 198), children (line 204), useStyles (line 543) |
 | `screens/principal/PrincipalPendingDuesScreen.tsx` | PercentageOption (line 72), ClassOption (line 77), formatAmount (line 87), number (line 91), escapeHtml (line 105), getClassName (line 135), PrincipalPendingDuesScreen (line 156), styles (line 159), navigation (line 162), percentageOptions (line 274), updateClassOptions (line 319), values (line 323), unique (line 327), options (line 331), loadInitialReport (line 349), data (line 352), showMessage (line 386), generateReport (line 410), data (line 419), refreshReport (line 465), data (line 474), openStudent (line 496), student (line 503), students (line 528), groupedStudents (line 537), groups (line 540), key (line 550), createStudentRows (line 589), buildPdfHtml (line 688), generatedAt (line 695), rows (line 701), classRows (line 707), downloadPdf (line 1020), html (line 1044), result (line 1048), downloadExcel (line 1129), studentRows (line 1158), studentSheet (line 1227), classRows (line 1238), classSheet (line 1256), summarySheet (line 1267), workbook (line 1308), base64 (line 1337), fileUri (line 1349), printReport (line 1425), html (line 1449), renderStudent (line 1490), renderClassSection (line 1898), classPending (line 1905), renderSummary (line 1999), renderEmpty (line 2138), useStyles (line 2801) |
-| `screens/principal/PrincipalReportCardAnalyticsScreen.tsx` | PrincipalReportCardAnalyticsScreen (line 7), route (line 9), academicYearId (line 10), theme (line 11), loadOptions (line 21), data (line 24), selectedExam (line 34), availableClasses (line 36), loadAnalytics (line 38), onRefresh (line 45), metric (line 46), styles (line 88) |
-| `screens/principal/PrincipalReportCardsScreen.tsx` | PrincipalReportCardsScreen (line 9), route (line 11), academicYearId (line 12), theme (line 13), loadOptions (line 16), selectedExam (line 18), availableClasses (line 19), loadPreview (line 21), onRefresh (line 23), exportPdf (line 24), completeCards (line 26), esc (line 28), logo (line 29), pages (line 30), html (line 38), printWindow (line 48), file (line 70), togglePublish (line 94), styles (line 116) |
-| `screens/principal/PrincipalResultsScreen.tsx` | ResultStudent (line 7), ResultClass (line 8), PrincipalResultsScreen (line 9), route (line 11), academicYearId (line 12), theme (line 13), selectedExam (line 24), classOptions (line 26), visibleClasses (line 27), loadExams (line 28), data (line 31), loadReport (line 35), data (line 38), refresh (line 47), togglePublish (line 49), next (line 52), ok (line 53), styles (line 105) |
+| `screens/principal/PrincipalReportCardAnalyticsScreen.tsx` | PrincipalReportCardAnalyticsScreen (line 8), route (line 10), academicYearId (line 11), theme (line 12), loadOptions (line 22), data (line 25), selectedExam (line 35), availableClasses (line 37), loadAnalytics (line 39), onRefresh (line 46), metric (line 47), styles (line 89) |
+| `screens/principal/PrincipalReportCardsScreen.tsx` | PrincipalReportCardsScreen (line 10), route (line 12), academicYearId (line 13), theme (line 14), loadOptions (line 17), selectedExam (line 19), availableClasses (line 20), loadPreview (line 22), onRefresh (line 24), exportPdf (line 25), completeCards (line 27), esc (line 29), logo (line 30), pages (line 31), html (line 39), printWindow (line 49), file (line 71), togglePublish (line 95), styles (line 117) |
+| `screens/principal/PrincipalResultsScreen.tsx` | ResultStudent (line 8), ResultClass (line 9), PrincipalResultsScreen (line 10), route (line 12), academicYearId (line 13), theme (line 14), selectedExam (line 25), classOptions (line 27), visibleClasses (line 28), loadExams (line 29), data (line 32), loadReport (line 36), data (line 39), refresh (line 48), togglePublish (line 50), next (line 53), ok (line 54), styles (line 106) |
 | `screens/principal/PrincipalStudentPerformanceTrendsScreen.tsx` | AnyRecord (line 6), PrincipalStudentPerformanceTrendsScreen (line 7), route (line 10), academicYearId (line 11), loadOptions (line 19), result (line 24), loadTrends (line 29), result (line 34), chosenClass (line 43), doExport (line 45), styles (line 105) |
 | `screens/principal/PrincipalStudentsScreen.tsx` | Student (line 68), ExportRow (line 101), asText (line 131), getStudentClass (line 143), rawClass (line 145), nestedValue (line 156), getExportRows (line 193), escapeHtml (line 249), buildStudentReportHtml (line 257), columns (line 262), headerHtml (line 293), bodyHtml (line 297), PrincipalStudentsScreen (line 376), styles (line 378), navigation (line 379), isSmallScreen (line 389), isTablet (line 392), horizontalPadding (line 396), user (line 407), logout (line 412), students (line 522), searchValue (line 566), availableClasses (line 571), classSet (line 573), filteredStudents (line 586), studentName (line 589), admissionNo (line 594), className (line 600), matchesSearch (line 602), matchesClass (line 607), totalStudents (line 623), handleLogout (line 631), goToDashboard (line 654), openStudentRegistration (line 665), renderProfileDropdown (line 677), renderPageHeader (line 910), renderSummary (line 977), exportRows (line 1153), exportToExcel (line 1159), worksheet (line 1162), workbook (line 1164), base64 (line 1172), fileUri (line 1177), exportToPDF (line 1211), html (line 1214), printStudents (line 1250), html (line 1253), renderSearch (line 1271), renderStudent (line 1459), studentName (line 1465), admissionNo (line 1470), className (line 1475), renderEmpty (line 1611), getInitials (line 1909), parts (line 1916), formatNumber (line 1941), useStyles (line 1954) |
 | `screens/principal/PrincipalSubjectManagementScreen.tsx` | PrincipalSubjectManagementScreen (line 24), theme (line 28), route (line 29), academicYearId (line 30), notify (line 46), loadData (line 52), selectedClass (line 80), filteredSubjects (line 82), openCreate (line 91), openEdit (line 103), saveSubject (line 111), cleanName (line 113), cleanCode (line 114), duplicate (line 117), payload (line 128), deleteSubject (line 144), confirmed (line 147), active (line 215), styles (line 327) |
@@ -979,24 +991,24 @@ This section is intentionally exhaustive. It lists every application source file
 | `screens/principal/PrincipalTeachersScreen.tsx` | Teacher (line 36), GetTeachersResponse (line 52), PrincipalTeachersScreen (line 56), navigation (line 58), styles (line 62), teachers (line 110), filteredTeachers (line 118), value (line 120), renderTeacher (line 148), useStyles (line 367) |
 | `screens/principal/PrincipalTeacherSubjectMappingScreen.tsx` | Option (line 16), ClassOption (line 18), Mapping (line 19), PrincipalTeacherSubjectMappingScreen (line 41), theme (line 42), notify (line 62), loadBaseOptions (line 70), loadedYears (line 78), currentYear (line 80), loadYearData (line 89), loadedClasses (line 101), selectedTeacher (line 161), selectedClass (line 163), sections (line 164), selectedSection (line 165), subjects (line 166), selectedSubject (line 167), filteredMappings (line 168), query (line 170), createMapping (line 187), removeMapping (line 214), confirmed (line 215), Picker (line 246), selected (line 266), styles (line 407) |
 | `screens/principal/PrincipalTimetableManagementScreen.tsx` | DAYS (line 26), PERIODS (line 36), getMessage (line 37), PrincipalTimetableManagementScreen (line 40), theme (line 42), route (line 43), academicYearId (line 44), classes (line 71), teachers (line 73), mappings (line 74), selectedClass (line 75), sections (line 76), selectedSection (line 77), subjects (line 78), eligibleTeachers (line 81), ids (line 84), loadOptions (line 91), data (line 101), nextSections (line 118), loadEntries (line 123), data (line 128), visibleEntries (line 143), query (line 145), openCreateModal (line 159), openEditModal (line 174), saveEntry (line 185), payload (line 197), deleteEntry (line 225), deleteEntryConfirmed (line 239), changeClass (line 248), nextClass (line 251), changeSubject (line 256), possible (line 259), styles (line 428) |
-| `screens/ProfileScreen.tsx` | ProfileScreenProps (line 35), ProfileScreen (line 43), theme (line 47), loadProfile (line 75), response (line 80), userProfile (line 83), onRefresh (line 123), response (line 127), userProfile (line 130), startEditing (line 162), cancelEditing (line 178), saveProfile (line 194), response (line 207), updatedProfile (line 213), SectionHeader (line 690), InfoRow (line 718), getInitials (line 757), parts (line 761), formatRole (line 785), formatDateTime (line 805), date (line 809), styles (line 828) |
+| `screens/ProfileScreen.tsx` | ProfileScreenProps (line 36), ProfileScreen (line 44), theme (line 48), loadProfile (line 76), response (line 81), userProfile (line 84), onRefresh (line 124), response (line 128), userProfile (line 131), startEditing (line 163), cancelEditing (line 179), saveProfile (line 195), response (line 208), updatedProfile (line 214), SectionHeader (line 717), InfoRow (line 745), getInitials (line 784), parts (line 788), formatRole (line 812), formatDateTime (line 832), date (line 836), styles (line 855) |
 | `screens/PromotionDemotion.tsx` | AcademicYear (line 23), AcademicYearResponse (line 31), PromotionStatus (line 38), Section (line 44), ClassDetails (line 49), PromotionStudent (line 56), PromotionStudentsResponse (line 81), BulkPromotionItem (line 107), BulkPromotionRequest (line 115), PromotionDemotionProps (line 121), getAcademicYearFromResponse (line 130), getAcademicYearsFromResponse (line 149), PromotionDemotion (line 172), currentAcademicYear (line 251), sourceAcademicYearId (line 256), academicYears (line 282), targetAcademicYearItems (line 287), hasValidSourceAcademicYear (line 301), hasValidTargetAcademicYear (line 306), students (line 360), sourceClasses (line 362), targetClasses (line 364), sourceClassItems (line 370), selectedSourceClass (line 379), sourceSectionItems (line 385), targetClassItems (line 399), selectedTargetClass (line 408), targetSectionItems (line 414), filteredStudents (line 450), allStudentsSelected (line 465), toggleSelectAll (line 471), newIds (line 485), toggleStudent (line 492), statusItems (line 507), handleSubmit (line 533), payload (line 592), item (line 598), response (line 615), message (line 630), isSelected (line 958), admissionNumber (line 961), className (line 966), sectionName (line 971), styles (line 1081) |
 | `screens/SectionManagementScreen.tsx` | AcademicYear (line 41), SchoolClass (line 49), AvailableTeacher (line 56), ManagedSection (line 63), getErrorMessage (line 72), normalizeYears (line 75), values (line 77), normalizeClasses (line 93), values (line 95), SectionManagementScreen (line 109), navigation (line 111), colorScheme (line 113), isDark (line 114), palette (line 115), yearsQuery (line 157), years (line 164), years (line 172), selectedYear (line 178), classesQuery (line 180), classes (line 188), sectionsQuery (line 193), sections (line 199), sectionIds (line 202), studentCountsQuery (line 213), entries (line 217), response (line 220), count (line 221), section (line 227), getStudentCount (line 246), filteredSections (line 250), value (line 252), classNumber (line 255), displayName (line 256), sectionNameValue (line 257), teacher (line 258), matchesSearch (line 259), isAssigned (line 266), matchesFilter (line 268), assignedCount (line 276), studentCount (line 278), teachersQuery (line 282), availableTeachers (line 288), response (line 290), values (line 291), filteredTeachers (line 311), value (line 313), openTeacherModal (line 323), closeTeacherModal (line 337), assignTeacherMutation (line 347), message (line 360), removeTeacherMutation (line 369), message (line 382), deleteSectionMutation (line 391), message (line 402), confirmDeleteSection (line 408), submitTeacherAssignment (line 413), confirmRemoveTeacher (line 427), confirmed (line 431), createMutation (line 446), copyMutation (line 464), openCreate (line 484), confirmRemoveTeacherFor (line 491), submitCreate (line 495), name (line 497), duplicate (line 513), submitCopy (line 527), confirmed (line 541), selectedClass (line 562), styles (line 1261) |
-| `screens/SplashScreen.tsx` | Props (line 23), SplashScreen (line 29), user (line 34), accessToken (line 38), hasHydrated (line 42) |
-| `screens/StudentDetails.tsx` | StudentDetails (line 82), styles (line 84), queryClient (line 85), route (line 86), navigation (line 94), isSmallScreen (line 108), isTablet (line 111), horizontalPadding (line 115), user (line 127), logout (line 132), showSnackbar (line 192), currentStudent (line 280), classNumber (line 293), error (line 307), onSiblingPress (line 329), sibling (line 340), onRefresh (line 370), onEditStudent (line 380), handleDeleteStudent (line 395), value (line 412), handleLogout (line 434), goToDashboard (line 457), gotoInvoice (line 463), renderTransaction (line 481), renderFeeRow (line 507), feeRows (line 540), renderProfileDropdown (line 579), renderNavbar (line 798), renderStudentHero (line 988), renderActions (line 1106), renderInformation (line 1182), renderFeeSummary (line 1252), renderCoupon (line 1382), coupon (line 1390), renderSiblings (line 1488), renderTransactions (line 1610), initialLoading (line 1736), renderInfoRow (line 2137), getInitials (line 2185), parts (line 2192), useStyles (line 2217) |
+| `screens/SplashScreen.tsx` | Props (line 24), SplashScreen (line 30), user (line 35), accessToken (line 39), hasHydrated (line 43) |
+| `screens/StudentDetails.tsx` | StudentDetails (line 82), styles (line 84), queryClient (line 85), route (line 86), navigation (line 94), isSmallScreen (line 108), isTablet (line 111), horizontalPadding (line 115), user (line 127), logout (line 132), showSnackbar (line 192), currentStudent (line 280), classNumber (line 293), error (line 307), onSiblingPress (line 329), sibling (line 340), onRefresh (line 370), onEditStudent (line 380), handleDeleteStudent (line 395), studentId (line 398), value (line 421), handleLogout (line 443), goToDashboard (line 466), gotoInvoice (line 472), renderTransaction (line 490), renderFeeRow (line 516), feeRows (line 549), renderProfileDropdown (line 588), renderNavbar (line 807), renderStudentHero (line 997), renderActions (line 1115), renderInformation (line 1191), renderFeeSummary (line 1261), renderCoupon (line 1391), coupon (line 1399), renderSiblings (line 1497), renderTransactions (line 1619), initialLoading (line 1745), renderInfoRow (line 2146), getInitials (line 2194), parts (line 2201), useStyles (line 2226) |
 | `screens/StudentFeeHistory.tsx` | renderTransaction (line 37), StudentFeeHistory (line 47), styles (line 55), showSnackbar (line 72), onPress (line 87), transactions (line 126), renderItem (line 152), useStyles (line 235) |
 | `screens/StudentRegistration.tsx` | StudentRegistration (line 30), navigation (line 32), styles (line 36), openNewStudentRegistration (line 42), openOldStudentRegistration (line 55), useStyles (line 131) |
-| `screens/StudentRegistrationFormScreen.tsx` | RegistrationSection (line 82), RegistrationClass (line 87), RegistrationAcademicYear (line 100), RegistrationOptionsResponse (line 112), Props (line 123), getInitials (line 134), parts (line 141), getFirstName (line 159), getGreeting (line 172), hour (line 175), StudentRegistrationFormScreen (line 188), isSmallScreen (line 205), isTablet (line 208), horizontalPadding (line 212), logout (line 234), user (line 240), queryClient (line 251), ParentRelationship (line 269), StudentRegistrationFormFields (line 274), academicYears (line 304), initialAcademicYearId (line 314), selectedAcademicYear (line 365), availableClasses (line 377), selectedClassDetails (line 386), availableSections (line 398), currentYear (line 419), matchingYear (line 463), sectionExists (line 504), defaultValues (line 537), siblingsRef (line 669), showSnackbar (line 711), handleLogout (line 765), validateData (line 788), feeFields (line 980), field (line 1003), sibling (line 1037), onSubmit (line 1064), valid (line 1068), followUpErrors (line 1124), fullStudent (line 1130), renderError (line 1198), selectedAcademicYearName (line 1227), selectedClassLabel (line 1231), selectedSectionLabel (line 1244), renderProfileDropdown (line 1258), renderNavbar (line 1488), renderForm (line 1710), styles (line 2985) |
+| `screens/StudentRegistrationFormScreen.tsx` | RegistrationSection (line 88), RegistrationClass (line 93), RegistrationAcademicYear (line 106), RegistrationOptionsResponse (line 118), Props (line 129), getInitials (line 140), parts (line 147), getFirstName (line 165), getGreeting (line 178), hour (line 181), StudentRegistrationFormScreen (line 194), isSmallScreen (line 211), isTablet (line 214), horizontalPadding (line 218), logout (line 240), user (line 246), queryClient (line 257), ParentRelationship (line 275), StudentRegistrationFormFields (line 280), academicYears (line 312), initialAcademicYearId (line 322), selectedAcademicYear (line 373), availableClasses (line 385), selectedClassDetails (line 394), availableSections (line 406), currentYear (line 427), matchingYear (line 471), sectionExists (line 512), defaultValues (line 545), parentAccountOutcomeDismissed (line 692), siblingsRef (line 700), showSnackbar (line 742), handleLogout (line 796), validateData (line 819), feeFields (line 1033), field (line 1056), sibling (line 1090), onSubmit (line 1117), valid (line 1122), parentAccount (line 1171), followUpErrors (line 1185), fullStudent (line 1192), dismissParentAccountOutcome (line 1275), renderError (line 1294), selectedAcademicYearName (line 1323), selectedClassLabel (line 1327), selectedSectionLabel (line 1340), renderProfileDropdown (line 1354), renderNavbar (line 1584), renderForm (line 1806), styles (line 3128) |
 | `screens/teacher/StudentAttendanceScreen.tsx` | AcademicYear (line 56), Student (line 64), AttendanceState (line 86), SectionItem (line 92), getErrorMessage (line 101), StudentAttendanceScreen (line 116), styles (line 118), showSnackbar (line 230), loadAcademicYear (line 258), response (line 265), years (line 273), currentYear (line 285), studentsQuery (line 338), response (line 360), loadedStudents (line 362), initialAttendance (line 365), loadStudents (line 402), markAttendanceMutation (line 443), updateStatus (line 460), updateRemark (line 485), markAllPresent (line 510), updated (line 513), summary (line 549), status (line 564), attendancePercentage (line 619), submitAttendance (line 639), payload (line 682), alreadySubmitted (line 716), shouldOverride (line 722), changeDate (line 766), current (line 770), renderStatus (line 809), selected (line 816), renderStudent (line 858), studentAttendance (line 867), status (line 871), remarkOpen (line 876), renderHeader (line 1050), renderFooter (line 1563), useStyles (line 1682) |
 | `screens/teacher/TeacherAttendanceScreen.tsx` | ClassGroup (line 56), TeacherAttendanceScreen (line 68), styles (line 70), navigation (line 71), isDesktop (line 81), loadSections (line 131), response (line 142), classGroups (line 189), map (line 192), visibleGroups (line 253), handleRefresh (line 276), openAttendance (line 289), renderHeader (line 316), renderClass (line 597), or (line 1026), SummaryCard (line 1065), useStyles (line 1124) |
 | `screens/teacher/TeacherDashboard.tsx` | TeacherTile (line 51), TeacherDashboard (line 68), styles (line 70), navigation (line 72), isSmallScreen (line 86), isTablet (line 89), isDesktop (line 93), horizontalPadding (line 96), user (line 107), logout (line 112), loadDashboard (line 155), response (line 158), comingSoon (line 214), handleLogout (line 223), tiles (line 248), filteredTiles (line 535), renderQuickAccess (line 547), categories (line 549), isActive (line 571), renderHeader (line 603), renderTile (line 963), renderProfileDropdown (line 1010), StatCard (line 1320), getInitials (line 1400), parts (line 1408), getFirstName (line 1437), getGreeting (line 1455), hour (line 1457), useStyles (line 1476) |
 | `screens/teacher/TeacherLeaveScreen.tsx` | LEAVE_TYPES (line 37), Filter (line 64), TeacherLeaveScreen (line 70), theme (line 74), loadLeaves (line 113), status (line 118), response (line 123), onRefresh (line 147), submitLeave (line 156), today (line 188), cancelRequest (line 210), confirmed (line 215), date (line 465), LeaveCard (line 536), LeaveStatus (line 620), Summary (line 651), getLeaveTypeLabel (line 681), formatApiDate (line 702), formatDisplayDate (line 710), styles (line 720) |
-| `screens/teacher/TeacherMarksEntryScreen.tsx` | RootStackParamList (line 50), Props (line 58), MarksOptionsResponse (line 68), MarksEntryResponse (line 76), StudentMark (line 84), MarkValue (line 110), getStudentKey (line 122), TeacherMarksEntryScreen (line 124), theme (line 128), loadOptions (line 194), response (line 200), classes (line 263), selectedClass (line 269), sections (line 289), subjects (line 311), section (line 313), exams (line 349), selected (line 351), classSections (line 379), loadEntry (line 489), response (line 505), initialMarks (line 513), onRefresh (line 563), updateMark (line 607), cleaned (line 619), parts (line 620), toggleAbsent (line 666), current (line 670), absent (line 672), markAllAbsent (line 708), confirmed (line 712), updated (line 722), clearAllMarks (line 744), confirmed (line 748), updated (line 758), validateMarks (line 780), maxMarks (line 784), current (line 792), numeric (line 834), saveDraft (line 886), payload (line 896), current (line 900), finalizeMarks (line 988), alreadyFinalized (line 992), confirmed (line 1005), payload (line 1019), current (line 1021), filteredStudents (line 1070), query (line 1074), statistics (line 1126), current (line 1158), total (line 1186), selectedSection (line 1222), selectedSubject (line 1230), selectedExam (line 1242), student (line 2084), current (line 2086), finalized (line 2098), Stat (line 2533), getInitials (line 2582), parts (line 2588), styles (line 2622) |
+| `screens/teacher/TeacherMarksEntryScreen.tsx` | RootStackParamList (line 42), Props (line 50), MarksOptionsResponse (line 60), MarksEntryResponse (line 68), StudentMark (line 76), MarkValue (line 102), getStudentKey (line 114), TeacherMarksEntryScreen (line 116), theme (line 120), loadOptions (line 186), response (line 192), classes (line 255), selectedClass (line 261), sections (line 281), subjects (line 303), section (line 305), exams (line 341), selected (line 343), classSections (line 371), loadEntry (line 481), response (line 497), initialMarks (line 505), onRefresh (line 555), updateMark (line 599), cleaned (line 611), parts (line 612), toggleAbsent (line 658), current (line 662), absent (line 664), markAllAbsent (line 700), confirmed (line 704), updated (line 714), clearAllMarks (line 736), confirmed (line 740), updated (line 750), validateMarks (line 772), maxMarks (line 776), current (line 784), numeric (line 826), saveDraft (line 878), payload (line 888), current (line 892), finalizeMarks (line 980), alreadyFinalized (line 984), confirmed (line 997), payload (line 1011), current (line 1013), filteredStudents (line 1062), query (line 1066), statistics (line 1118), current (line 1150), total (line 1178), selectedSection (line 1214), selectedSubject (line 1222), selectedExam (line 1234), student (line 2076), current (line 2078), finalized (line 2090), Stat (line 2525), getInitials (line 2574), parts (line 2580), styles (line 2614) |
 | `screens/teacher/TeacherMyAttendanceScreen.tsx` | RootStackParamList (line 33), Props (line 37), TeacherMyAttendanceScreen (line 42), theme (line 44), loadAttendance (line 65), onRefresh (line 98), changeMonth (line 107), date (line 111), next (line 117), monthTitle (line 125), summary (line 151), percentage (line 153), SummaryCard (line 481), StatusChip (line 516), AttendanceRow (line 563), getCurrentMonth (line 613), date (line 615), formatDisplayDate (line 621), date (line 628), getStatusIcon (line 638), styles (line 663) |
 | `screens/teacher/TeacherMyClassesScreen.tsx` | TeacherSubject (line 52), TeacherSection (line 59), TeacherClass (line 77), TeacherMyClassesScreen (line 94), styles (line 96), navigation (line 98), isDesktop (line 108), loadClasses (line 166), response (line 189), sections (line 208), classMap (line 216), exists (line 282), groupedClasses (line 308), totalSections (line 359), totalStudents (line 362), totalSubjects (line 373), handleRefresh (line 437), filteredClasses (line 450), query (line 453), classText (line 467), sectionText (line 471), subjectText (line 481), openClass (line 519), section (line 527), renderHeader (line 548), renderClass (line 755), classTeacherSections (line 761), SummaryCard (line 1304), useStyles (line 1365) |
 | `screens/teacher/TeacherMyStudentsScreen.tsx` | FilterSection (line 42), TeacherMyStudentsScreen (line 52), navigation (line 56), loadStudents (line 107), response (line 121), classes (line 162), map (line 168), visibleSections (line 219), filteredStudents (line 246), query (line 253), matchesSearch (line 261), matchesClass (line 282), matchesSection (line 287), clearFilters (line 313), handleClassFilter (line 319), handleSectionFilter (line 338), openAttendanceHistory (line 356), handleRefresh (line 382), SummaryCard (line 851), styles (line 888) |
 | `screens/teacher/TeacherProfileScreen.tsx` | TeacherProfileScreen (line 32), theme (line 36), loadProfile (line 57), response (line 62), onRefresh (line 94), response (line 98), startEditing (line 126), cancelEditing (line 134), saveProfile (line 142), response (line 154), InfoRow (line 583), getInitials (line 618), parts (line 620), formatDateTime (line 640), date (line 644), styles (line 657) |
-| `screens/teacher/TeacherReportCardsScreen.tsx` | TeacherReportCardsScreen (line 9), route (line 10), academicYearId (line 11), theme (line 12), loadOptions (line 15), selectedExam (line 17), availableSections (line 18), loadPreview (line 20), onRefresh (line 22), exportPdf (line 23), completeCards (line 25), esc (line 27), logo (line 28), pages (line 29), html (line 37), printWindow (line 46), file (line 68), styles (line 112) |
+| `screens/teacher/TeacherReportCardsScreen.tsx` | TeacherReportCardsScreen (line 10), route (line 11), academicYearId (line 12), theme (line 13), loadOptions (line 16), selectedExam (line 18), availableSections (line 19), loadPreview (line 21), onRefresh (line 23), exportPdf (line 24), completeCards (line 26), esc (line 28), logo (line 29), pages (line 30), html (line 38), printWindow (line 47), file (line 69), styles (line 113) |
 | `screens/teacher/TeacherSectionAttendanceScreen.tsx` | RouteParams (line 38), pad (line 50), formatDateForApi (line 53), getStatusLabel (line 64), getNextStatus (line 89), TeacherSectionAttendanceScreen (line 120), navigation (line 123), route (line 126), dateString (line 211), loadAttendance (line 224), response (line 238), map (line 253), student (line 263), message (line 292), selectDate (line 327), confirmed (line 331), changeDate (line 345), next (line 347), updateStatus (line 358), current (line 365), markAllPresent (line 396), updated (line 408), student (line 414), markAllHoliday (line 441), confirmed (line 447), updated (line 459), localSummary (line 479), students (line 482), student (line 494), status (line 497), saveAttendance (line 545), unmarked (line 553), confirmed (line 558), updated (line 569), alreadySubmitted (line 584), shouldOverride (line 590), payload (line 604), value (line 606), message (line 632), handleBack (line 649), confirmed (line 653), openStudentHistory (line 673), openRemarkEditor (line 702), renderStudent (line 714), status (line 722), styles (line 1537) |
 | `screens/teacher/TeacherSectionDetailsScreen.tsx` | TeacherSubject (line 56), TeacherSection (line 63), TeacherMyClassesResponse (line 81), SectionDetailsRouteProp (line 103), TeacherSectionDetailsScreen (line 112), styles (line 114), navigation (line 115), route (line 122), isDesktop (line 133), validParams (line 174), loadSection (line 184), response (line 206), sections (line 209), foundSection (line 212), handleRefresh (line 277), subjects (line 288), openStudents (line 309), openAttendance (line 337), openSubjects (line 365), openTimetable (line 384), StatCard (line 1056), ActionCard (line 1112), InfoRow (line 1197), useStyles (line 1260) |
 | `screens/teacher/TeacherSectionStudentsScreen.tsx` | RouteParams (line 49), TeacherSectionStudentsScreen (line 57), styles (line 61), navigation (line 63), route (line 70), isDesktop (line 83), loadStudents (line 146), response (line 160), handleRefresh (line 216), filteredStudents (line 230), query (line 233), renderStudent (line 276), initials (line 285), ListHeader (line 449), useStyles (line 868) |
@@ -1010,7 +1022,7 @@ This section is intentionally exhaustive. It lists every application source file
 | `services/adminAttendanceLeaveServices.ts` | AttendanceStatus (line 2), unwrap (line 8), adminAttendanceLeaveServices (line 13), formattedParams (line 21), response (line 27), formattedParams (line 36), response (line 42), response (line 48), response (line 65), response (line 76), response (line 89) |
 | `services/adminServices.ts` | AdminDashboardData (line 1), AdminDashboardResponse (line 36), adminServices (line 41), response (line 44) |
 | `services/attendanceServices.ts` | StudentAttendanceStatus (line 5), AttendanceStudent (line 16), StudentAttendanceSummary (line 36), TeacherAttendanceSummary (line 47), ClassAttendanceSummary (line 57), SectionAttendanceSummary (line 72), AttendanceDashboardResponse (line 89), getAttendanceDashboard (line 111), GetStudentsForAttendanceRequest (line 131), GetStudentsForAttendanceResponse (line 138), getStudentsForAttendance (line 146), StudentAttendanceItem (line 172), MarkStudentAttendanceRequest (line 178), MarkStudentAttendanceResponse (line 186), markStudentAttendance (line 193), attendanceServices (line 209) |
-| `services/authServices.ts` | endpoints (line 13), signin (line 29), schoolCode (line 45), endpoint (line 48), requestPayload (line 75), response (line 102), result (line 108), updateTeacherStatus (line 127), response (line 132), Profile (line 143), AdminProfile (line 166), ProfileResponse (line 181), AdminProfileResponse (line 185), UpdateProfilePayload (line 189), getProfile (line 199), response (line 201), getPlatformAdminProfile (line 205), response (line 209), updateProfile (line 217), response (line 221), deleteUser (line 237), userServices (line 252) |
+| `services/authServices.ts` | endpoints (line 15), signin (line 33), schoolCode (line 49), endpoint (line 52), requestPayload (line 79), response (line 106), result (line 112), changePassword (line 122), response (line 126), updateTeacherStatus (line 143), response (line 148), Profile (line 159), AdminProfile (line 182), ProfileResponse (line 197), AdminProfileResponse (line 201), UpdateProfilePayload (line 205), getProfile (line 215), response (line 217), getPlatformAdminProfile (line 221), response (line 225), updateProfile (line 233), response (line 237), deleteUser (line 253), userServices (line 268) |
 | `services/bulkImportExportServices.ts` | ImportModule (line 2), ExportModule (line 3), getBulkMetadata (line 4), validateBulkImport (line 5), form (line 6), commitBulkImport (line 11), downloadBulkExport (line 12), createIndividualStaff (line 14), getExportFilterOptions (line 16) |
 | `services/bulkImportServices.ts` | BulkModule (line 2), ImportPreviewResponse (line 8), PreviewApiResponse (line 23), bulkImportServices (line 28), baseURL (line 40), persistedUserDetails (line 43), parsed (line 49), uploadURL (line 52), response (line 55), responseText (line 74), response (line 116) |
 | `services/classServices.ts` | CopyClassesRequest (line 17), CopyClassesResponse (line 22), endpoints (line 58), getAllClasses (line 82), getClassesByAcademicYear (line 101), createClass (line 123), getClassDetails (line 141), editClassDetails (line 170), deleteClass (line 188), copyClassesToAcademicYear (line 206), classServices (line 224) |
@@ -1042,7 +1054,7 @@ This section is intentionally exhaustive. It lists every application source file
 | `services/reportServices.ts` | PendingDuesStudent (line 13), PendingDuesClassSummary (line 54), PendingDuesResponse (line 63), endpoints (line 91), getPercUnpaidStudents (line 111), getPendingDues (line 137), params (line 146), getMonthOrDateReport (line 178), getStudentMonthOrDateReport (line 196), reportServices (line 214) |
 | `services/sectionServices.ts` | SectionTeacher (line 5), Section (line 15), ClassWithSections (line 25), GetSectionsByClassResponse (line 32), CopySectionsRequest (line 41), CopiedSection (line 46), SkippedSection (line 52), CopySectionsResponse (line 57), AssignClassTeacherRequest (line 77), AssignedSection (line 82), AssignClassTeacherResponse (line 90), RemoveClassTeacherRequest (line 99), RemoveClassTeacherResponse (line 103), ClassTeacherAssignmentSection (line 108), GetClassTeacherAssignmentsResponse (line 113), CreateSectionRequest (line 120), CreateSectionResponse (line 126), AvailableClassTeacher (line 151), GetAvailableClassTeachersResponse (line 170), endpoints (line 178), getSectionsByClass (line 211), getClassTeacherAssignments (line 228), copySectionsToAcademicYear (line 250), assignClassTeacher (line 267), createSection (line 280), deleteSection (line 294), removeClassTeacher (line 315), getAvailableClassTeachers (line 333), GetStudentsBySectionResponse (line 344), getStudentsBySection (line 367), sectionServices (line 390) |
 | `services/sessionBridge.ts` | SessionExpiredHandler (line 1), registerSessionExpiredHandler (line 5), handleSessionExpired (line 17) |
-| `services/studentServices.ts` | endpoints (line 20), getStudentById (line 69), getRegistrationOptions (line 88), createStudent (line 105), siblings (line 113), reqPayload (line 117), getStudentByCoupon (line 224), editStudent (line 242), reqPayload (line 246), deleteStudent (line 345), getClassStudentCounts (line 364), PromotionStatus (line 382), PromotionSection (line 389), PromotionTargetClass (line 394), PromotionStudentResponse (line 401), PromotionStudentsResponse (line 440), BulkPromotionItem (line 475), BulkPromotionRequest (line 485), BulkPromotionResponse (line 491), GetPromotionStudentsParams (line 500), getPromotionStudents (line 506), processBulkStudentPromotion (line 525), promoteDemoteBulk (line 537), promoteDemote (line 552), getStudentsByClass (line 570), generateIdCard (line 597), generateBulkIdCards (line 620), studentServices (line 649) |
+| `services/studentServices.ts` | endpoints (line 20), getStudentById (line 69), getRegistrationOptions (line 88), createStudent (line 105), siblings (line 113), reqPayload (line 117), response (line 218), parentAccount (line 222), getStudentByCoupon (line 235), editStudent (line 253), reqPayload (line 257), deleteStudent (line 356), getClassStudentCounts (line 375), PromotionStatus (line 393), PromotionSection (line 400), PromotionTargetClass (line 405), PromotionStudentResponse (line 412), PromotionStudentsResponse (line 451), BulkPromotionItem (line 486), BulkPromotionRequest (line 496), BulkPromotionResponse (line 502), GetPromotionStudentsParams (line 511), getPromotionStudents (line 517), processBulkStudentPromotion (line 536), promoteDemoteBulk (line 548), promoteDemote (line 563), getStudentsByClass (line 581), generateIdCard (line 608), generateBulkIdCards (line 631), studentServices (line 660) |
 | `services/teacherReportCardServices.ts` | TeacherReportCardOptions (line 2), TeacherReportCardPreview (line 3), getOptions (line 4), getPreview (line 5), teacherReportCardServices (line 6) |
 | `services/teacherServices.ts` | TeacherSubject (line 5), TeacherSection (line 12), TeacherAcademicYear (line 30), GetTeacherAssignedSectionsResponse (line 37), TeacherAttendanceStatus (line 59), TeacherSectionAttendanceStudent (line 67), TeacherSectionAttendanceResponse (line 94), getSectionAttendance (line 129), response (line 136), saveSectionAttendance (line 148), response (line 158), endpoints (line 174), TeacherSectionStudent (line 179), TeacherStudentAttendanceHistoryItem (line 206), TeacherStudentAttendanceHistoryResponse (line 215), TeacherSectionStudentsResponse (line 256), getMyClasses (line 284), getSectionStudents (line 304), response (line 307), getStudentAttendanceHistory (line 318), response (line 323), TeacherMyStudent (line 335), TeacherMyStudentsSection (line 368), TeacherMyStudentsResponse (line 379), getMyStudents (line 398), response (line 400), TeacherMarksSubject (line 406), TeacherMarksSection (line 414), TeacherMarksClass (line 420), TeacherMarksExam (line 427), TeacherMarksOptionsResponse (line 455), TeacherMarksEntryStudent (line 467), TeacherMarksEntryResponse (line 483), getTeacherMarksOptions (line 537), response (line 541), getTeacherMarksEntry (line 548), response (line 555), saveTeacherMarks (line 569), response (line 589), TeacherMyAttendanceStatus (line 597), TeacherMyAttendanceRecord (line 604), TeacherMyAttendanceResponse (line 613), TeacherMyAttendanceTodayResponse (line 637), getMyAttendance (line 643), response (line 649), getMyAttendanceToday (line 658), response (line 661), TeacherLeaveType (line 667), TeacherLeaveStatus (line 674), TeacherLeaveRequest (line 679), TeacherLeaveResponse (line 695), getMyLeaves (line 706), response (line 711), applyLeave (line 720), response (line 727), cancelLeave (line 734), response (line 736), TeacherProfile (line 742), TeacherProfileResponse (line 767), getMyProfile (line 771), response (line 773), updateMyProfile (line 779), response (line 785), TeacherTimetableDay (line 792), TeacherTimetableEntry (line 801), TeacherTimetableDayData (line 829), TeacherTimetableResponse (line 834), getMyTimetable (line 849), response (line 853), TeacherAssignedSection (line 859), TeacherAssignedSectionsResponse (line 881), getAssignedSections (line 894), response (line 896), teacherServices (line 902) |
 | `services/teacherStudentPerformanceTrendServices.ts` | teacherStudentPerformanceTrendServices (line 2), response (line 5), response (line 9) |
@@ -1051,7 +1063,7 @@ This section is intentionally exhaustive. It lists every application source file
 | `services/userServices.ts` | — |
 | `storage.ts` | zustandStorage (line 3), value (line 10) |
 | `store/index.ts` | — |
-| `store/useUserStore.ts` | StoredUser (line 9), LoginResponse (line 28), UserStore (line 52), useUserStore (line 77), user (line 97), accessTokenFetchedAt (line 116) |
+| `store/useUserStore.ts` | StoredUser (line 9), LoginResponse (line 29), UserStore (line 54), useUserStore (line 83), user (line 103), accessTokenFetchedAt (line 125) |
 | `styles/createPrincipal.styles.ts` | createPrincipalStyles (line 3) |
 | `styles/dashboard.styles.ts` | dashboardStyles (line 3) |
 | `styles/index.ts` | — |
@@ -1060,6 +1072,7 @@ This section is intentionally exhaustive. It lists every application source file
 | `styles/principal.styles.ts` | principalCreateAdminStyles (line 3), principalCreateTeacherStyles (line 68), principalAdminDetailsStyles (line 112), principalParentDetailsStyles (line 143), principalTeacherDetailsStyles (line 179) |
 | `theme/colors.ts` | Colors (line 1) |
 | `theme/commonStyles.ts` | CommonStyles (line 6) |
+| `theme/dropdownStyles.ts` | dropDownPickerStyles (line 3), nativePickerStyles (line 38) |
 | `theme/index.ts` | — |
 | `theme/makeStyles.ts` | makeStyles (line 2), styles (line 11) |
 | `theme/metrics.ts` | BASE_METRIC (line 1), Metrics (line 2) |
@@ -1068,15 +1081,17 @@ This section is intentionally exhaustive. It lists every application source file
 | `types/classApiTypes.ts` | GetAllClassesResponse (line 3), CreateClassRequest (line 7), CreateClassResponse (line 9), GetClassResponse (line 10), EditClassRequest (line 12), EditClassResponse (line 14), DeleteClassRequest (line 15), DeleteClassResponse (line 17) |
 | `types/commonApiTypes.ts` | CommonResponse (line 1) |
 | `types/couponApiTypes.ts` | GetAllCouponsResponse (line 6), CreateCouponRequest (line 8), UpdateCouponRequest (line 16), EditCouponStatusRequest (line 25), DeleteCouponRequest (line 30) |
-| `types/entityTypes.ts` | SchoolUserRole (line 6), PlatformAdminRole (line 13), AcademicYear (line 17), GetAcademicYearsResponse (line 25), SchoolUser (line 29), SigninRequest (line 44), SigninResponse (line 51), PlatformAdminSigninRequest (line 62), PlatformAdminSigninResponse (line 67), Class (line 77), CouponStatus (line 86), CouponDiscountType (line 91), Coupon (line 96), Sibling (line 107), Student (line 112), PaymentMode (line 137), AmountDetails (line 142), Transaction (line 151), CreateSchoolRequest (line 162), CreatePrincipalRequest (line 181), DeleteUserRequest (line 193), DeleteUserResponse (line 196) |
+| `types/entityTypes.ts` | SchoolUserRole (line 6), PlatformAdminRole (line 13), AcademicYear (line 17), GetAcademicYearsResponse (line 25), SchoolUser (line 29), SigninRequest (line 45), SigninResponse (line 52), ChangePasswordRequest (line 60), ChangePasswordResponse (line 65), PlatformAdminSigninRequest (line 71), PlatformAdminSigninResponse (line 76), Class (line 86), CouponStatus (line 95), CouponDiscountType (line 100), Coupon (line 105), Sibling (line 116), Student (line 121), PaymentMode (line 146), AmountDetails (line 151), Transaction (line 160), CreateSchoolRequest (line 171), CreatePrincipalRequest (line 190), DeleteUserRequest (line 202), DeleteUserResponse (line 205) |
 | `types/index.ts` | ArrayElement (line 9) |
 | `types/reportApiTypes.ts` | GetPercUnpaidStudentRequest (line 3), GetPercUnpaidStudentResponse (line 5), GetMonthOrDateReportRequest (line 10), GetMonthOrDateReportResponse (line 17), GetStudentMonthOrDateReportRequest (line 18), GetStudentMonthOrDateReportResponse (line 25), PendingDueStudent (line 27), PendingDuesStudent (line 78), PendingDuesClassSummary (line 118), GetPendingDuesResponse (line 126), PendingDuesResponse (line 140) |
-| `types/screenTypes.ts` | InvoiceStudentParams (line 3), InvoiceTransactionParams (line 14), RootStackScreenNames (line 36), ParentChild (line 165), RootStackParamList (line 184), Screen (line 441) |
-| `types/studentApiTypes.ts` | GetStudentRequest (line 3), GetStudentResponse (line 5), CreateStudentRequest (line 6), CreateStudentResponse (line 28), CreateStudentFormFields (line 29), GetStudentByCouponRequest (line 39), EditStudentRequest (line 41), EditStudentResponse (line 52), DeleteStudentRequest (line 53), DeleteStudentResponse (line 55), ClassStudentCountsResponse (line 56), PromoteDemoteRequest (line 60), PromoteDemoteResponse (line 62), StudentRegistrationSection (line 63), StudentRegistrationClass (line 68), StudentRegistrationAcademicYear (line 81), StudentRegistrationOptionsResponse (line 91), PromotionStatus (line 98), BulkPromotionItem (line 105), BulkPromotionRequest (line 113), BulkPromotionResponse (line 119) |
+| `types/screenTypes.ts` | InvoiceStudentParams (line 3), InvoiceTransactionParams (line 14), RootStackScreenNames (line 36), ParentChild (line 166), RootStackParamList (line 185), Screen (line 443) |
+| `types/studentApiTypes.ts` | GetStudentRequest (line 3), GetStudentResponse (line 5), CreateStudentRequest (line 6), WhatsAppDeliveryStatus (line 28), ParentAccountSetup (line 33), CreateStudentResponse (line 42), CreateStudentFormFields (line 46), StudentRegistrationRequest (line 56), GetStudentByCouponRequest (line 61), EditStudentRequest (line 63), EditStudentResponse (line 74), DeleteStudentRequest (line 75), DeleteStudentResponse (line 79), ClassStudentCountsResponse (line 80), PromoteDemoteRequest (line 84), PromoteDemoteResponse (line 86), StudentRegistrationSection (line 87), StudentRegistrationClass (line 92), StudentRegistrationAcademicYear (line 105), StudentRegistrationOptionsResponse (line 115), PromotionStatus (line 122), BulkPromotionItem (line 129), BulkPromotionRequest (line 137), BulkPromotionResponse (line 143) |
 | `types/txnApiTypes.ts` | StudentTxnsRequest (line 3), StudentTxnsResponse (line 5), GetTotalTxnAmountRequest (line 6), GetTotalTxnAmountResponse (line 8), RecordTxnResponse (line 9), RecordTxnRequest (line 44) |
 | `types/userApiTypes.ts` | GetAllUsersResponse (line 3), DeleteUserRequest (line 5), DeleteUserResponse (line 7) |
+| `utils/accountSetupUtils.ts` | ParentAccountDisplay (line 4), whatsAppMessages (line 14), isRecord (line 21), validWhatsAppStatuses (line 26), getWhatsAppMessage (line 33), message (line 38), normalizeParentAccountSetup (line 48), credentials (line 53), status (line 63), getParentAccountDisplay (line 99), credentials (line 103), getParentAccountFromError (line 153), responseData (line 158), nestedData (line 163), formatParentCredentials (line 171), getAuthenticatedLandingRoute (line 180), isValidIndianMobileNumber (line 188) |
 | `utils/apiUtils.ts` | throwApiError (line 1) |
 | `utils/dateUtils.ts` | getDateRange (line 2), currDate (line 7), range (line 9), getDateRangeFromStartOf (line 16), currDate (line 18), firstDayOfMonth (line 19), diff (line 20) |
+| `utils/errorUtils.ts` | readMessage (line 1), messages (line 11), record (line 18), getUserFacingErrorMessage (line 29), value (line 35), responseData (line 38), responseMessage (line 39) |
 | `utils/index.ts` | — |
 | `utils/numberUtils.ts` | formatToIndianAmount (line 1), otherNumbers (line 7), res (line 9) |
 | `utils/stringUtils.ts` | isEmailValid (line 1), isNonEmptyAlphabets (line 4), isNonEmptyNumerals (line 8), isNonEmptyDecimalNumber (line 12), isNonEmptyAlphaNumerals (line 16), isNonEmptyAlphabetsWithSpace (line 20), isAadhaarValid (line 24), isValidDate (line 28), isValidPhoneNo (line 34) |
@@ -1095,99 +1110,103 @@ Each row means the source file imports or requires the target file. This is a st
 | `App.tsx` | `components/ModuleNavigationBar.tsx` | line 79 |
 | `App.tsx` | `types/index.ts` | line 83 |
 | `App.tsx` | `screens/LoginScreen.tsx` | line 93 |
-| `App.tsx` | `screens/HomeScreen.tsx` | line 95 |
-| `App.tsx` | `screens/index.ts` | line 96 |
-| `App.tsx` | `screens/SplashScreen.tsx` | line 98 |
-| `App.tsx` | `screens/principal/PrincipalSubjectManagementScreen.tsx` | line 100 |
-| `App.tsx` | `screens/admin/AdminFeatureMenuScreen.tsx` | line 102 |
-| `App.tsx` | `screens/admin/AdminStudentManagement.tsx` | line 104 |
-| `App.tsx` | `screens/admin/AdminStudentRegistration.tsx` | line 106 |
-| `App.tsx` | `screens/admin/AdminStudentEdit.tsx` | line 108 |
-| `App.tsx` | `screens/admin/AdminStudentDetails.tsx` | line 110 |
-| `App.tsx` | `screens/admin/BulkImportScreen.tsx` | line 114 |
-| `App.tsx` | `screens/admin/AdminFinanceManagement.tsx` | line 118 |
-| `App.tsx` | `screens/admin/AdminStaffManagement.tsx` | line 120 |
-| `App.tsx` | `screens/admin/AdminAttendanceCalendar.tsx` | line 122 |
-| `App.tsx` | `screens/admin/AdminCommunication.tsx` | line 124 |
-| `App.tsx` | `screens/admin/AdminSchoolSettings.tsx` | line 126 |
-| `App.tsx` | `screens/admin/AdminReports.tsx` | line 128 |
-| `App.tsx` | `screens/platform/AdminProfileScreen.tsx` | line 132 |
-| `App.tsx` | `screens/StudentDetails.tsx` | line 136 |
-| `App.tsx` | `screens/admin/AdminDashboard.tsx` | line 139 |
-| `App.tsx` | `screens/teacher/TeacherDashboard.tsx` | line 141 |
-| `App.tsx` | `screens/parent/ParentDashboard.tsx` | line 143 |
-| `App.tsx` | `screens/platform/PlatformSchoolsScreen.tsx` | line 145 |
-| `App.tsx` | `screens/platform/PlatformAdminDashboard.tsx` | line 147 |
-| `App.tsx` | `screens/platform/CreateSchoolScreen.tsx` | line 149 |
-| `App.tsx` | `screens/platform/CreatePrincipalScreen.tsx` | line 151 |
-| `App.tsx` | `screens/principal/PrincipalStudentsScreen.tsx` | line 152 |
-| `App.tsx` | `screens/platform/PlatformAdminSchoolDetails.tsx` | line 160 |
-| `App.tsx` | `screens/principal/PrincipalTeachersScreen.tsx` | line 166 |
-| `App.tsx` | `screens/principal/PrincipalParentsScreen.tsx` | line 174 |
-| `App.tsx` | `screens/principal/PrincipalClassesScreen.tsx` | line 182 |
-| `App.tsx` | `screens/principal/PrincipalClassStudentsScreen.tsx` | line 190 |
-| `App.tsx` | `screens/principal/PrincipalFinanceScreen.tsx` | line 198 |
-| `App.tsx` | `screens/ProfileScreen.tsx` | line 204 |
-| `App.tsx` | `screens/principal/PrincipalAcademicsScreen.tsx` | line 206 |
-| `App.tsx` | `screens/principal/PrincipalDashboard.tsx` | line 214 |
-| `App.tsx` | `screens/StudentRegistrationFormScreen.tsx` | line 218 |
-| `App.tsx` | `screens/EditStudentScreen.tsx` | line 220 |
-| `App.tsx` | `screens/OldStudentRegistrationFormScreen.tsx` | line 222 |
-| `App.tsx` | `screens/principal/PrincipalCreateTeacherScreen.tsx` | line 224 |
-| `App.tsx` | `screens/principal/PrincipalTeacherDetailsScreen.tsx` | line 226 |
-| `App.tsx` | `screens/parent/ParentChildDetailsScreen.tsx` | line 228 |
-| `App.tsx` | `screens/principal/PrincipalParentDetailsScreen.tsx` | line 230 |
-| `App.tsx` | `screens/principal/PrincipalCreateAdminScreen.tsx` | line 232 |
-| `App.tsx` | `screens/principal/PrincipalAdminsScreen.tsx` | line 234 |
-| `App.tsx` | `screens/principal/AdminDetailsScreen.tsx` | line 236 |
-| `App.tsx` | `screens/principal/PrincipalCollectFeeScreen.tsx` | line 238 |
-| `App.tsx` | `screens/Invoice.tsx` | line 240 |
-| `App.tsx` | `screens/principal/PrincipalPendingDuesScreen.tsx` | line 242 |
-| `App.tsx` | `screens/principal/PrincipalAttendanceDashboardScreen.tsx` | line 244 |
-| `App.tsx` | `screens/principal/PrincipalComplaintsScreen.tsx` | line 246 |
-| `App.tsx` | `screens/principal/PrincipalAnnouncementsScreen.tsx` | line 247 |
-| `App.tsx` | `screens/principal/ClassDetailsScreen.tsx` | line 249 |
-| `App.tsx` | `screens/principal/AcademicYearManagementScreen.tsx` | line 251 |
-| `App.tsx` | `screens/principal/ClassManagementScreen.tsx` | line 253 |
-| `App.tsx` | `screens/principal/PrincipalClassTeachersScreen.tsx` | line 255 |
-| `App.tsx` | `screens/teacher/TeacherMyClassesScreen.tsx` | line 257 |
-| `App.tsx` | `screens/teacher/TeacherSectionDetailsScreen.tsx` | line 259 |
-| `App.tsx` | `screens/teacher/TeacherSectionStudentsScreen.tsx` | line 261 |
-| `App.tsx` | `screens/teacher/TeacherSectionAttendanceScreen.tsx` | line 263 |
-| `App.tsx` | `screens/teacher/TeacherStudentAttendanceHistoryScreen.tsx` | line 265 |
-| `App.tsx` | `screens/teacher/TeacherMyStudentsScreen.tsx` | line 267 |
-| `App.tsx` | `screens/teacher/TeacherMarksEntryScreen.tsx` | line 269 |
-| `App.tsx` | `screens/teacher/TeacherMyAttendanceScreen.tsx` | line 271 |
-| `App.tsx` | `screens/teacher/TeacherLeaveScreen.tsx` | line 273 |
-| `App.tsx` | `screens/teacher/TeacherProfileScreen.tsx` | line 275 |
-| `App.tsx` | `screens/teacher/TeacherTimetableScreen.tsx` | line 277 |
-| `App.tsx` | `screens/teacher/TeacherAttendanceScreen.tsx` | line 279 |
-| `App.tsx` | `screens/principal/PrincipalDefaultersScreen.tsx` | line 281 |
-| `App.tsx` | `screens/admin/AdminLeaveApprovals.tsx` | line 283 |
-| `App.tsx` | `screens/admin/AdminTeacherAttendance.tsx` | line 285 |
-| `App.tsx` | `screens/SectionManagementScreen.tsx` | line 289 |
-| `App.tsx` | `screens/principal/PrincipalTimetableManagementScreen.tsx` | line 291 |
-| `App.tsx` | `screens/principal/PrincipalTeacherSubjectMappingScreen.tsx` | line 293 |
-| `App.tsx` | `screens/principal/ExamSetupScreen.tsx` | line 295 |
-| `App.tsx` | `screens/principal/ExamSubjectsScreen.tsx` | line 297 |
-| `App.tsx` | `screens/principal/ExamTimetableScreen.tsx` | line 299 |
-| `App.tsx` | `screens/principal/PrincipalResultsScreen.tsx` | line 303 |
-| `App.tsx` | `screens/parent/ParentResultsScreen.tsx` | line 305 |
-| `App.tsx` | `screens/parent/ParentComplaintScreen.tsx` | line 306 |
-| `App.tsx` | `screens/principal/PrincipalReportCardsScreen.tsx` | line 308 |
-| `App.tsx` | `screens/principal/PrincipalReportCardAnalyticsScreen.tsx` | line 310 |
-| `App.tsx` | `screens/principal/PrincipalStudentPerformanceTrendsScreen.tsx` | line 312 |
-| `App.tsx` | `screens/teacher/TeacherStudentPerformanceTrendsScreen.tsx` | line 314 |
-| `App.tsx` | `screens/teacher/TeacherReportCardsScreen.tsx` | line 316 |
-| `App.tsx` | `screens/principal/BulkImportExportScreen.tsx` | line 318 |
-| `App.tsx` | `screens/BulkStudentIdCards.tsx` | line 319 |
+| `App.tsx` | `screens/ChangePasswordScreen.tsx` | line 94 |
+| `App.tsx` | `screens/HomeScreen.tsx` | line 96 |
+| `App.tsx` | `screens/index.ts` | line 97 |
+| `App.tsx` | `screens/SplashScreen.tsx` | line 99 |
+| `App.tsx` | `screens/principal/PrincipalSubjectManagementScreen.tsx` | line 101 |
+| `App.tsx` | `screens/admin/AdminFeatureMenuScreen.tsx` | line 103 |
+| `App.tsx` | `screens/admin/AdminStudentManagement.tsx` | line 105 |
+| `App.tsx` | `screens/admin/AdminStudentRegistration.tsx` | line 107 |
+| `App.tsx` | `screens/admin/AdminStudentEdit.tsx` | line 109 |
+| `App.tsx` | `screens/admin/AdminStudentDetails.tsx` | line 111 |
+| `App.tsx` | `screens/admin/BulkImportScreen.tsx` | line 115 |
+| `App.tsx` | `screens/admin/AdminFinanceManagement.tsx` | line 119 |
+| `App.tsx` | `screens/admin/AdminStaffManagement.tsx` | line 121 |
+| `App.tsx` | `screens/admin/AdminAttendanceCalendar.tsx` | line 123 |
+| `App.tsx` | `screens/admin/AdminCommunication.tsx` | line 125 |
+| `App.tsx` | `screens/admin/AdminSchoolSettings.tsx` | line 127 |
+| `App.tsx` | `screens/admin/AdminReports.tsx` | line 129 |
+| `App.tsx` | `screens/platform/AdminProfileScreen.tsx` | line 133 |
+| `App.tsx` | `screens/StudentDetails.tsx` | line 137 |
+| `App.tsx` | `screens/admin/AdminDashboard.tsx` | line 140 |
+| `App.tsx` | `screens/teacher/TeacherDashboard.tsx` | line 142 |
+| `App.tsx` | `screens/parent/ParentDashboard.tsx` | line 144 |
+| `App.tsx` | `screens/platform/PlatformSchoolsScreen.tsx` | line 146 |
+| `App.tsx` | `screens/platform/PlatformAdminDashboard.tsx` | line 148 |
+| `App.tsx` | `screens/platform/CreateSchoolScreen.tsx` | line 150 |
+| `App.tsx` | `screens/platform/CreatePrincipalScreen.tsx` | line 152 |
+| `App.tsx` | `screens/principal/PrincipalStudentsScreen.tsx` | line 153 |
+| `App.tsx` | `screens/platform/PlatformAdminSchoolDetails.tsx` | line 161 |
+| `App.tsx` | `screens/principal/PrincipalTeachersScreen.tsx` | line 167 |
+| `App.tsx` | `screens/principal/PrincipalParentsScreen.tsx` | line 175 |
+| `App.tsx` | `screens/principal/PrincipalClassesScreen.tsx` | line 183 |
+| `App.tsx` | `screens/principal/PrincipalClassStudentsScreen.tsx` | line 191 |
+| `App.tsx` | `screens/principal/PrincipalFinanceScreen.tsx` | line 199 |
+| `App.tsx` | `screens/ProfileScreen.tsx` | line 205 |
+| `App.tsx` | `screens/principal/PrincipalAcademicsScreen.tsx` | line 207 |
+| `App.tsx` | `screens/principal/PrincipalDashboard.tsx` | line 215 |
+| `App.tsx` | `screens/StudentRegistrationFormScreen.tsx` | line 219 |
+| `App.tsx` | `screens/EditStudentScreen.tsx` | line 221 |
+| `App.tsx` | `screens/OldStudentRegistrationFormScreen.tsx` | line 223 |
+| `App.tsx` | `screens/principal/PrincipalCreateTeacherScreen.tsx` | line 225 |
+| `App.tsx` | `screens/principal/PrincipalTeacherDetailsScreen.tsx` | line 227 |
+| `App.tsx` | `screens/parent/ParentChildDetailsScreen.tsx` | line 229 |
+| `App.tsx` | `screens/principal/PrincipalParentDetailsScreen.tsx` | line 231 |
+| `App.tsx` | `screens/principal/PrincipalCreateAdminScreen.tsx` | line 233 |
+| `App.tsx` | `screens/principal/PrincipalAdminsScreen.tsx` | line 235 |
+| `App.tsx` | `screens/principal/AdminDetailsScreen.tsx` | line 237 |
+| `App.tsx` | `screens/principal/PrincipalCollectFeeScreen.tsx` | line 239 |
+| `App.tsx` | `screens/Invoice.tsx` | line 241 |
+| `App.tsx` | `screens/principal/PrincipalPendingDuesScreen.tsx` | line 243 |
+| `App.tsx` | `screens/principal/PrincipalAttendanceDashboardScreen.tsx` | line 245 |
+| `App.tsx` | `screens/principal/PrincipalComplaintsScreen.tsx` | line 247 |
+| `App.tsx` | `screens/principal/PrincipalAnnouncementsScreen.tsx` | line 248 |
+| `App.tsx` | `screens/principal/ClassDetailsScreen.tsx` | line 250 |
+| `App.tsx` | `screens/principal/AcademicYearManagementScreen.tsx` | line 252 |
+| `App.tsx` | `screens/principal/ClassManagementScreen.tsx` | line 254 |
+| `App.tsx` | `screens/principal/PrincipalClassTeachersScreen.tsx` | line 256 |
+| `App.tsx` | `screens/teacher/TeacherMyClassesScreen.tsx` | line 258 |
+| `App.tsx` | `screens/teacher/TeacherSectionDetailsScreen.tsx` | line 260 |
+| `App.tsx` | `screens/teacher/TeacherSectionStudentsScreen.tsx` | line 262 |
+| `App.tsx` | `screens/teacher/TeacherSectionAttendanceScreen.tsx` | line 264 |
+| `App.tsx` | `screens/teacher/TeacherStudentAttendanceHistoryScreen.tsx` | line 266 |
+| `App.tsx` | `screens/teacher/TeacherMyStudentsScreen.tsx` | line 268 |
+| `App.tsx` | `screens/teacher/TeacherMarksEntryScreen.tsx` | line 270 |
+| `App.tsx` | `screens/teacher/TeacherMyAttendanceScreen.tsx` | line 272 |
+| `App.tsx` | `screens/teacher/TeacherLeaveScreen.tsx` | line 274 |
+| `App.tsx` | `screens/teacher/TeacherProfileScreen.tsx` | line 276 |
+| `App.tsx` | `screens/teacher/TeacherTimetableScreen.tsx` | line 278 |
+| `App.tsx` | `screens/teacher/TeacherAttendanceScreen.tsx` | line 280 |
+| `App.tsx` | `screens/principal/PrincipalDefaultersScreen.tsx` | line 282 |
+| `App.tsx` | `screens/admin/AdminLeaveApprovals.tsx` | line 284 |
+| `App.tsx` | `screens/admin/AdminTeacherAttendance.tsx` | line 286 |
+| `App.tsx` | `screens/SectionManagementScreen.tsx` | line 290 |
+| `App.tsx` | `screens/principal/PrincipalTimetableManagementScreen.tsx` | line 292 |
+| `App.tsx` | `screens/principal/PrincipalTeacherSubjectMappingScreen.tsx` | line 294 |
+| `App.tsx` | `screens/principal/ExamSetupScreen.tsx` | line 296 |
+| `App.tsx` | `screens/principal/ExamSubjectsScreen.tsx` | line 298 |
+| `App.tsx` | `screens/principal/ExamTimetableScreen.tsx` | line 300 |
+| `App.tsx` | `screens/principal/PrincipalResultsScreen.tsx` | line 304 |
+| `App.tsx` | `screens/parent/ParentResultsScreen.tsx` | line 306 |
+| `App.tsx` | `screens/parent/ParentComplaintScreen.tsx` | line 307 |
+| `App.tsx` | `screens/principal/PrincipalReportCardsScreen.tsx` | line 309 |
+| `App.tsx` | `screens/principal/PrincipalReportCardAnalyticsScreen.tsx` | line 311 |
+| `App.tsx` | `screens/principal/PrincipalStudentPerformanceTrendsScreen.tsx` | line 313 |
+| `App.tsx` | `screens/teacher/TeacherStudentPerformanceTrendsScreen.tsx` | line 315 |
+| `App.tsx` | `screens/teacher/TeacherReportCardsScreen.tsx` | line 317 |
+| `App.tsx` | `screens/principal/BulkImportExportScreen.tsx` | line 319 |
+| `App.tsx` | `screens/BulkStudentIdCards.tsx` | line 320 |
 | `components/AttendanceLeavePrimitives.tsx` | `theme/index.ts` | line 3 |
+| `components/ClassList.tsx` | `components/StyledDropDownPicker.tsx` | line 4 |
 | `components/ClassList.tsx` | `services/index.ts` | line 8 |
 | `components/ClassList.tsx` | `theme/index.ts` | line 9 |
 | `components/ConfirmProvider.tsx` | `services/confirmBridge.ts` | line 20 |
+| `components/ConfirmProvider.tsx` | `utils/errorUtils.ts` | line 21 |
 | `components/CouponForm.tsx` | `services/index.ts` | line 5 |
 | `components/CouponForm.tsx` | `types/index.ts` | line 6 |
 | `components/CouponForm.tsx` | `theme/index.ts` | line 13 |
+| `components/CouponForm.tsx` | `theme/dropdownStyles.ts` | line 14 |
 | `components/DashboardNavTiles.tsx` | `theme/index.ts` | line 14 |
 | `components/DashboardNavTiles.tsx` | `types/index.ts` | line 20 |
 | `components/DashboardNavTiles.tsx` | `components/icon/index.ts` | line 24 |
@@ -1201,9 +1220,13 @@ Each row means the source file imports or requires the target file. This is a st
 | `components/ModuleNavigationBar.tsx` | `types/index.ts` | line 13 |
 | `components/ModuleNavigationBar.tsx` | `navigation/modules.ts` | line 14 |
 | `components/ModuleNavigationBar.tsx` | `store/index.ts` | line 15 |
+| `components/MonthDropdown.tsx` | `components/StyledDropDownPicker.tsx` | line 2 |
 | `components/Page.tsx` | `theme/index.ts` | line 3 |
 | `components/Page.tsx` | `assets/bookLoader.json` | line 22 |
 | `components/Page.tsx` | `assets/error.json` | line 40 |
+| `components/ParentAccountOutcomeDialog.tsx` | `types/index.ts` | line 10 |
+| `components/ParentAccountOutcomeDialog.tsx` | `theme/index.ts` | line 11 |
+| `components/ParentAccountOutcomeDialog.tsx` | `utils/index.ts` | line 12 |
 | `components/PaymentForm.tsx` | `theme/index.ts` | line 5 |
 | `components/PaymentForm.tsx` | `types/index.ts` | line 6 |
 | `components/SiblingsForm.tsx` | `theme/index.ts` | line 4 |
@@ -1218,7 +1241,10 @@ Each row means the source file imports or requires the target file. This is a st
 | `components/StudentIdCard.tsx` | `services/academicYearServices.ts` | line 19 |
 | `components/StudentIdCard.tsx` | `services/studentServices.ts` | line 20 |
 | `components/StudentIdCard.tsx` | `theme/index.ts` | line 21 |
+| `components/StudentIdCard.tsx` | `theme/dropdownStyles.ts` | line 22 |
 | `components/StudentList.tsx` | `theme/index.ts` | line 10 |
+| `components/StyledDropdownMenu.tsx` | `theme/index.ts` | line 5 |
+| `components/StyledDropDownPicker.tsx` | `theme/dropdownStyles.ts` | line 7 |
 | `components/TransactionItem.tsx` | `theme/index.ts` | line 5 |
 | `components/TransactionItem.tsx` | `types/index.ts` | line 7 |
 | `components/TransactionItem.tsx` | `utils/index.ts` | line 12 |
@@ -1235,15 +1261,15 @@ Each row means the source file imports or requires the target file. This is a st
 | `index.js` | `App.tsx` | line 3 |
 | `navigation/modules.ts` | `types/index.ts` | line 1 |
 | `navigation/screens.ts` | `screens/index.ts` | line 1 |
-| `navigation/screens.ts` | `types/index.ts` | line 13 |
-| `navigation/screens.ts` | `screens/HomeScreen.tsx` | line 14 |
-| `navigation/screens.ts` | `screens/principal/PrincipalAcademicsScreen.tsx` | line 16 |
-| `navigation/screens.ts` | `screens/principal/PrincipalStudentsScreen.tsx` | line 18 |
-| `navigation/screens.ts` | `screens/principal/PrincipalTeachersScreen.tsx` | line 19 |
-| `navigation/screens.ts` | `screens/principal/PrincipalParentsScreen.tsx` | line 20 |
-| `navigation/screens.ts` | `screens/principal/PrincipalClassesScreen.tsx` | line 21 |
-| `navigation/screens.ts` | `screens/principal/PrincipalClassStudentsScreen.tsx` | line 22 |
-| `navigation/screens.ts` | `screens/principal/PrincipalFinanceScreen.tsx` | line 23 |
+| `navigation/screens.ts` | `types/index.ts` | line 14 |
+| `navigation/screens.ts` | `screens/HomeScreen.tsx` | line 15 |
+| `navigation/screens.ts` | `screens/principal/PrincipalAcademicsScreen.tsx` | line 17 |
+| `navigation/screens.ts` | `screens/principal/PrincipalStudentsScreen.tsx` | line 19 |
+| `navigation/screens.ts` | `screens/principal/PrincipalTeachersScreen.tsx` | line 20 |
+| `navigation/screens.ts` | `screens/principal/PrincipalParentsScreen.tsx` | line 21 |
+| `navigation/screens.ts` | `screens/principal/PrincipalClassesScreen.tsx` | line 22 |
+| `navigation/screens.ts` | `screens/principal/PrincipalClassStudentsScreen.tsx` | line 23 |
+| `navigation/screens.ts` | `screens/principal/PrincipalFinanceScreen.tsx` | line 24 |
 | `screens/admin/admin.styles.ts` | `theme/index.ts` | line 2 |
 | `screens/admin/AdminAttendanceCalendar.tsx` | `screens/admin/AdminModulePlaceholder.tsx` | line 2 |
 | `screens/admin/AdminCommunication.tsx` | `screens/principal/PrincipalAnnouncementsScreen.tsx` | line 2 |
@@ -1287,7 +1313,9 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/admin/AdminStudentRegistration.tsx` | `theme/index.ts` | line 14 |
 | `screens/admin/AdminStudentRegistration.tsx` | `components/DateTimePickerField.tsx` | line 15 |
 | `screens/admin/AdminStudentRegistration.tsx` | `services/studentServices.ts` | line 16 |
-| `screens/admin/AdminStudentRegistration.tsx` | `screens/admin/admin.styles.ts` | line 17 |
+| `screens/admin/AdminStudentRegistration.tsx` | `components/ParentAccountOutcomeDialog.tsx` | line 17 |
+| `screens/admin/AdminStudentRegistration.tsx` | `utils/index.ts` | line 19 |
+| `screens/admin/AdminStudentRegistration.tsx` | `screens/admin/admin.styles.ts` | line 25 |
 | `screens/admin/AdminTeacherAttendance.tsx` | `services/index.ts` | line 30 |
 | `screens/admin/AdminTeacherAttendance.tsx` | `components/ConfirmProvider.tsx` | line 31 |
 | `screens/admin/AdminTeacherAttendance.tsx` | `components/DateTimePickerField.tsx` | line 32 |
@@ -1298,13 +1326,19 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/BulkStudentIdCards.tsx` | `services/principalServices.ts` | line 17 |
 | `screens/BulkStudentIdCards.tsx` | `services/academicYearServices.ts` | line 18 |
 | `screens/BulkStudentIdCards.tsx` | `theme/index.ts` | line 19 |
+| `screens/ChangePasswordScreen.tsx` | `components/ConfirmProvider.tsx` | line 20 |
+| `screens/ChangePasswordScreen.tsx` | `services/index.ts` | line 21 |
+| `screens/ChangePasswordScreen.tsx` | `store/index.ts` | line 22 |
+| `screens/ChangePasswordScreen.tsx` | `theme/index.ts` | line 23 |
+| `screens/ChangePasswordScreen.tsx` | `types/index.ts` | line 24 |
 | `screens/CouponListScreen.tsx` | `components/CouponForm.tsx` | line 14 |
 | `screens/CouponListScreen.tsx` | `components/index.ts` | line 18 |
 | `screens/CouponListScreen.tsx` | `components/ConfirmProvider.tsx` | line 19 |
 | `screens/CouponListScreen.tsx` | `services/index.ts` | line 20 |
 | `screens/CouponListScreen.tsx` | `theme/index.ts` | line 21 |
-| `screens/CouponListScreen.tsx` | `types/index.ts` | line 22 |
-| `screens/CouponListScreen.tsx` | `utils/index.ts` | line 29 |
+| `screens/CouponListScreen.tsx` | `theme/dropdownStyles.ts` | line 22 |
+| `screens/CouponListScreen.tsx` | `types/index.ts` | line 23 |
+| `screens/CouponListScreen.tsx` | `utils/index.ts` | line 30 |
 | `screens/CreateCouponScreen.tsx` | `components/CouponForm.tsx` | line 6 |
 | `screens/CreateCouponScreen.tsx` | `components/index.ts` | line 10 |
 | `screens/CreateCouponScreen.tsx` | `services/index.ts` | line 11 |
@@ -1328,8 +1362,8 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/LoginScreen.tsx` | `hooks/index.ts` | line 31 |
 | `screens/LoginScreen.tsx` | `services/index.ts` | line 35 |
 | `screens/LoginScreen.tsx` | `utils/index.ts` | line 37 |
-| `screens/LoginScreen.tsx` | `store/index.ts` | line 39 |
-| `screens/LoginScreen.tsx` | `components/ConfirmProvider.tsx` | line 40 |
+| `screens/LoginScreen.tsx` | `store/index.ts` | line 42 |
+| `screens/LoginScreen.tsx` | `components/ConfirmProvider.tsx` | line 43 |
 | `screens/OldStudentRegistrationFormScreen.tsx` | `components/index.ts` | line 20 |
 | `screens/OldStudentRegistrationFormScreen.tsx` | `services/studentServices.ts` | line 24 |
 | `screens/OldStudentRegistrationFormScreen.tsx` | `theme/index.ts` | line 28 |
@@ -1340,6 +1374,7 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/parent/ParentChildDetailsScreen.tsx` | `components/DateTimePickerField.tsx` | line 18 |
 | `screens/parent/ParentChildDetailsScreen.tsx` | `services/parentServices.ts` | line 19 |
 | `screens/parent/ParentChildDetailsScreen.tsx` | `screens/parent/parentPortalUtils.ts` | line 27 |
+| `screens/parent/ParentComplaintScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 10 |
 | `screens/parent/ParentComplaintScreen.tsx` | `types/index.ts` | line 13 |
 | `screens/parent/ParentComplaintScreen.tsx` | `theme/index.ts` | line 15 |
 | `screens/parent/ParentComplaintScreen.tsx` | `services/parentServices.ts` | line 16 |
@@ -1351,9 +1386,10 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/parent/ParentDashboard.tsx` | `services/parentServices.ts` | line 40 |
 | `screens/parent/ParentDashboard.tsx` | `screens/parent/ParentChildDetailsScreen.tsx` | line 46 |
 | `screens/parent/parentPortalUtils.ts` | `services/parentServices.ts` | line 1 |
-| `screens/parent/ParentResultsScreen.tsx` | `components/ConfirmProvider.tsx` | line 6 |
-| `screens/parent/ParentResultsScreen.tsx` | `services/parentResultsServices.ts` | line 7 |
-| `screens/parent/ParentResultsScreen.tsx` | `types/index.ts` | line 8 |
+| `screens/parent/ParentResultsScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 4 |
+| `screens/parent/ParentResultsScreen.tsx` | `components/ConfirmProvider.tsx` | line 7 |
+| `screens/parent/ParentResultsScreen.tsx` | `services/parentResultsServices.ts` | line 8 |
+| `screens/parent/ParentResultsScreen.tsx` | `types/index.ts` | line 9 |
 | `screens/platform/AdminProfileScreen.tsx` | `components/ConfirmProvider.tsx` | line 15 |
 | `screens/platform/AdminProfileScreen.tsx` | `services/authServices.ts` | line 29 |
 | `screens/platform/CreatePrincipalScreen.tsx` | `styles/index.ts` | line 6 |
@@ -1367,6 +1403,7 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/platform/CreateSchoolScreen.tsx` | `screens/platform/CreateSchoolScreen.styles.ts` | line 41 |
 | `screens/platform/CreateSchoolScreen.tsx` | `components/ConfirmProvider.tsx` | line 44 |
 | `screens/platform/PlatformAdminDashboard.tsx` | `styles/index.ts` | line 8 |
+| `screens/platform/PlatformAdminDashboard.tsx` | `components/StyledDropdownMenu.tsx` | line 34 |
 | `screens/platform/PlatformAdminDashboard.tsx` | `components/index.ts` | line 42 |
 | `screens/platform/PlatformAdminDashboard.tsx` | `theme/index.ts` | line 44 |
 | `screens/platform/PlatformAdminDashboard.tsx` | `types/index.ts` | line 49 |
@@ -1401,16 +1438,19 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/principal/ClassManagementScreen.tsx` | `components/ConfirmProvider.tsx` | line 16 |
 | `screens/principal/ClassManagementScreen.tsx` | `services/classServices.ts` | line 18 |
 | `screens/principal/ClassManagementScreen.tsx` | `services/academicYearServices.ts` | line 19 |
-| `screens/principal/ExamSetupScreen.tsx` | `components/ConfirmProvider.tsx` | line 8 |
-| `screens/principal/ExamSetupScreen.tsx` | `components/DateTimePickerField.tsx` | line 9 |
-| `screens/principal/ExamSetupScreen.tsx` | `services/principalExamServices.ts` | line 10 |
-| `screens/principal/ExamSubjectsScreen.tsx` | `services/principalExamSubjectServices.ts` | line 4 |
-| `screens/principal/ExamSubjectsScreen.tsx` | `services/principalSubjectServices.ts` | line 5 |
-| `screens/principal/ExamSubjectsScreen.tsx` | `components/ConfirmProvider.tsx` | line 7 |
-| `screens/principal/ExamTimetableScreen.tsx` | `services/principalExamTimetableServices.ts` | line 4 |
-| `screens/principal/ExamTimetableScreen.tsx` | `services/principalSubjectServices.ts` | line 5 |
-| `screens/principal/ExamTimetableScreen.tsx` | `components/ConfirmProvider.tsx` | line 7 |
-| `screens/principal/ExamTimetableScreen.tsx` | `components/DateTimePickerField.tsx` | line 8 |
+| `screens/principal/ExamSetupScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 8 |
+| `screens/principal/ExamSetupScreen.tsx` | `components/ConfirmProvider.tsx` | line 9 |
+| `screens/principal/ExamSetupScreen.tsx` | `components/DateTimePickerField.tsx` | line 10 |
+| `screens/principal/ExamSetupScreen.tsx` | `services/principalExamServices.ts` | line 11 |
+| `screens/principal/ExamSubjectsScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 4 |
+| `screens/principal/ExamSubjectsScreen.tsx` | `services/principalExamSubjectServices.ts` | line 5 |
+| `screens/principal/ExamSubjectsScreen.tsx` | `services/principalSubjectServices.ts` | line 6 |
+| `screens/principal/ExamSubjectsScreen.tsx` | `components/ConfirmProvider.tsx` | line 8 |
+| `screens/principal/ExamTimetableScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 4 |
+| `screens/principal/ExamTimetableScreen.tsx` | `services/principalExamTimetableServices.ts` | line 5 |
+| `screens/principal/ExamTimetableScreen.tsx` | `services/principalSubjectServices.ts` | line 6 |
+| `screens/principal/ExamTimetableScreen.tsx` | `components/ConfirmProvider.tsx` | line 8 |
+| `screens/principal/ExamTimetableScreen.tsx` | `components/DateTimePickerField.tsx` | line 9 |
 | `screens/principal/PrincipalAcademicsScreen.tsx` | `types/index.ts` | line 6 |
 | `screens/principal/PrincipalAcademicsScreen.tsx` | `theme/index.ts` | line 7 |
 | `screens/principal/PrincipalAcademicsScreen.tsx` | `store/index.ts` | line 8 |
@@ -1424,6 +1464,7 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/principal/PrincipalAnnouncementsScreen.tsx` | `services/principalWhatsAppServices.ts` | line 13 |
 | `screens/principal/PrincipalAnnouncementsScreen.tsx` | `services/principalWhatsAppUtils.ts` | line 14 |
 | `screens/principal/PrincipalAnnouncementsScreen.tsx` | `theme/index.ts` | line 22 |
+| `screens/principal/PrincipalAnnouncementsScreen.tsx` | `theme/dropdownStyles.ts` | line 23 |
 | `screens/principal/PrincipalAttendanceDashboardScreen.tsx` | `services/index.ts` | line 36 |
 | `screens/principal/PrincipalAttendanceDashboardScreen.tsx` | `components/DateTimePickerField.tsx` | line 39 |
 | `screens/principal/PrincipalAttendanceDashboardScreen.tsx` | `theme/index.ts` | line 41 |
@@ -1448,6 +1489,7 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/principal/PrincipalCollectFeeScreen.tsx` | `theme/index.ts` | line 40 |
 | `screens/principal/PrincipalCollectFeeScreen.tsx` | `services/index.ts` | line 46 |
 | `screens/principal/PrincipalCollectFeeScreen.tsx` | `types/index.ts` | line 51 |
+| `screens/principal/PrincipalComplaintsScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 17 |
 | `screens/principal/PrincipalComplaintsScreen.tsx` | `types/index.ts` | line 20 |
 | `screens/principal/PrincipalComplaintsScreen.tsx` | `theme/index.ts` | line 22 |
 | `screens/principal/PrincipalComplaintsScreen.tsx` | `store/index.ts` | line 23 |
@@ -1469,6 +1511,7 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/principal/PrincipalDashboard.tsx` | `navigation/modules.ts` | line 50 |
 | `screens/principal/PrincipalDashboard.tsx` | `services/principalServices.ts` | line 52 |
 | `screens/principal/PrincipalDashboard.tsx` | `services/index.ts` | line 53 |
+| `screens/principal/PrincipalDefaultersScreen.tsx` | `components/StyledDropDownPicker.tsx` | line 31 |
 | `screens/principal/PrincipalDefaultersScreen.tsx` | `components/index.ts` | line 36 |
 | `screens/principal/PrincipalDefaultersScreen.tsx` | `services/index.ts` | line 40 |
 | `screens/principal/PrincipalDefaultersScreen.tsx` | `theme/index.ts` | line 45 |
@@ -1485,16 +1528,20 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/principal/PrincipalParentsScreen.tsx` | `theme/index.ts` | line 23 |
 | `screens/principal/PrincipalParentsScreen.tsx` | `services/index.ts` | line 29 |
 | `screens/principal/PrincipalParentsScreen.tsx` | `types/index.ts` | line 37 |
+| `screens/principal/PrincipalPendingDuesScreen.tsx` | `components/StyledDropDownPicker.tsx` | line 26 |
 | `screens/principal/PrincipalPendingDuesScreen.tsx` | `components/index.ts` | line 45 |
 | `screens/principal/PrincipalPendingDuesScreen.tsx` | `services/index.ts` | line 50 |
 | `screens/principal/PrincipalPendingDuesScreen.tsx` | `theme/index.ts` | line 57 |
 | `screens/principal/PrincipalPendingDuesScreen.tsx` | `types/index.ts` | line 63 |
-| `screens/principal/PrincipalReportCardAnalyticsScreen.tsx` | `components/ConfirmProvider.tsx` | line 4 |
-| `screens/principal/PrincipalReportCardAnalyticsScreen.tsx` | `services/principalReportCardAnalyticsServices.ts` | line 5 |
-| `screens/principal/PrincipalReportCardsScreen.tsx` | `components/ConfirmProvider.tsx` | line 6 |
-| `screens/principal/PrincipalReportCardsScreen.tsx` | `services/principalReportCardServices.ts` | line 7 |
-| `screens/principal/PrincipalResultsScreen.tsx` | `components/ConfirmProvider.tsx` | line 4 |
-| `screens/principal/PrincipalResultsScreen.tsx` | `services/principalResultsServices.ts` | line 5 |
+| `screens/principal/PrincipalReportCardAnalyticsScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 4 |
+| `screens/principal/PrincipalReportCardAnalyticsScreen.tsx` | `components/ConfirmProvider.tsx` | line 5 |
+| `screens/principal/PrincipalReportCardAnalyticsScreen.tsx` | `services/principalReportCardAnalyticsServices.ts` | line 6 |
+| `screens/principal/PrincipalReportCardsScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 6 |
+| `screens/principal/PrincipalReportCardsScreen.tsx` | `components/ConfirmProvider.tsx` | line 7 |
+| `screens/principal/PrincipalReportCardsScreen.tsx` | `services/principalReportCardServices.ts` | line 8 |
+| `screens/principal/PrincipalResultsScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 4 |
+| `screens/principal/PrincipalResultsScreen.tsx` | `components/ConfirmProvider.tsx` | line 5 |
+| `screens/principal/PrincipalResultsScreen.tsx` | `services/principalResultsServices.ts` | line 6 |
 | `screens/principal/PrincipalStudentPerformanceTrendsScreen.tsx` | `services/principalStudentPerformanceTrendServices.ts` | line 3 |
 | `screens/principal/PrincipalStudentPerformanceTrendsScreen.tsx` | `services/performanceTrendExports.ts` | line 4 |
 | `screens/principal/PrincipalStudentsScreen.tsx` | `types/index.ts` | line 33 |
@@ -1510,14 +1557,18 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/principal/PrincipalTeachersScreen.tsx` | `types/index.ts` | line 9 |
 | `screens/principal/PrincipalTeachersScreen.tsx` | `theme/index.ts` | line 30 |
 | `screens/principal/PrincipalTeachersScreen.tsx` | `services/principalServices.ts` | line 36 |
+| `screens/principal/PrincipalTeacherSubjectMappingScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 13 |
 | `screens/principal/PrincipalTeacherSubjectMappingScreen.tsx` | `services/teacherSubjectMappingServices.ts` | line 14 |
 | `screens/principal/PrincipalTeacherSubjectMappingScreen.tsx` | `components/ConfirmProvider.tsx` | line 15 |
 | `screens/principal/PrincipalTimetableManagementScreen.tsx` | `components/ConfirmProvider.tsx` | line 3 |
 | `screens/principal/PrincipalTimetableManagementScreen.tsx` | `components/DateTimePickerField.tsx` | line 4 |
+| `screens/principal/PrincipalTimetableManagementScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 17 |
 | `screens/principal/PrincipalTimetableManagementScreen.tsx` | `services/principalTimetableServices.ts` | line 19 |
 | `screens/ProfileScreen.tsx` | `components/ConfirmProvider.tsx` | line 15 |
 | `screens/ProfileScreen.tsx` | `services/authServices.ts` | line 28 |
+| `screens/ProfileScreen.tsx` | `types/index.ts` | line 32 |
 | `screens/PromotionDemotion.tsx` | `components/ConfirmProvider.tsx` | line 10 |
+| `screens/PromotionDemotion.tsx` | `components/StyledDropDownPicker.tsx` | line 11 |
 | `screens/PromotionDemotion.tsx` | `services/academicYearServices.ts` | line 15 |
 | `screens/PromotionDemotion.tsx` | `services/studentServices.ts` | line 16 |
 | `screens/PromotionDemotion.tsx` | `theme/index.ts` | line 17 |
@@ -1529,6 +1580,7 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/SplashScreen.tsx` | `store/index.ts` | line 11 |
 | `screens/SplashScreen.tsx` | `types/index.ts` | line 15 |
 | `screens/SplashScreen.tsx` | `theme/index.ts` | line 20 |
+| `screens/SplashScreen.tsx` | `utils/index.ts` | line 23 |
 | `screens/StudentDetails.tsx` | `components/index.ts` | line 47 |
 | `screens/StudentDetails.tsx` | `components/StudentIdCard.tsx` | line 50 |
 | `screens/StudentDetails.tsx` | `services/index.ts` | line 52 |
@@ -1544,16 +1596,18 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/StudentRegistration.tsx` | `components/index.ts` | line 17 |
 | `screens/StudentRegistration.tsx` | `theme/index.ts` | line 21 |
 | `screens/StudentRegistration.tsx` | `types/index.ts` | line 26 |
+| `screens/StudentRegistrationFormScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 26 |
 | `screens/StudentRegistrationFormScreen.tsx` | `components/ConfirmProvider.tsx` | line 27 |
 | `screens/StudentRegistrationFormScreen.tsx` | `components/index.ts` | line 43 |
-| `screens/StudentRegistrationFormScreen.tsx` | `components/DateTimePickerField.tsx` | line 48 |
-| `screens/StudentRegistrationFormScreen.tsx` | `theme/index.ts` | line 50 |
-| `screens/StudentRegistrationFormScreen.tsx` | `types/index.ts` | line 55 |
-| `screens/StudentRegistrationFormScreen.tsx` | `services/studentServices.ts` | line 61 |
-| `screens/StudentRegistrationFormScreen.tsx` | `utils/index.ts` | line 65 |
-| `screens/StudentRegistrationFormScreen.tsx` | `store/index.ts` | line 74 |
+| `screens/StudentRegistrationFormScreen.tsx` | `components/DateTimePickerField.tsx` | line 49 |
+| `screens/StudentRegistrationFormScreen.tsx` | `theme/index.ts` | line 51 |
+| `screens/StudentRegistrationFormScreen.tsx` | `types/index.ts` | line 56 |
+| `screens/StudentRegistrationFormScreen.tsx` | `services/studentServices.ts` | line 65 |
+| `screens/StudentRegistrationFormScreen.tsx` | `utils/index.ts` | line 69 |
+| `screens/StudentRegistrationFormScreen.tsx` | `store/index.ts` | line 80 |
 | `screens/teacher/StudentAttendanceScreen.tsx` | `components/ConfirmProvider.tsx` | line 28 |
 | `screens/teacher/StudentAttendanceScreen.tsx` | `components/DateTimePickerField.tsx` | line 29 |
+| `screens/teacher/StudentAttendanceScreen.tsx` | `components/StyledDropDownPicker.tsx` | line 31 |
 | `screens/teacher/StudentAttendanceScreen.tsx` | `services/index.ts` | line 38 |
 | `screens/teacher/StudentAttendanceScreen.tsx` | `components/index.ts` | line 44 |
 | `screens/teacher/StudentAttendanceScreen.tsx` | `theme/index.ts` | line 48 |
@@ -1569,7 +1623,8 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/teacher/TeacherLeaveScreen.tsx` | `components/DateTimePickerField.tsx` | line 31 |
 | `screens/teacher/TeacherLeaveScreen.tsx` | `services/teacherServices.ts` | line 33 |
 | `screens/teacher/TeacherMarksEntryScreen.tsx` | `components/ConfirmProvider.tsx` | line 16 |
-| `screens/teacher/TeacherMarksEntryScreen.tsx` | `services/teacherServices.ts` | line 46 |
+| `screens/teacher/TeacherMarksEntryScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 36 |
+| `screens/teacher/TeacherMarksEntryScreen.tsx` | `services/teacherServices.ts` | line 38 |
 | `screens/teacher/TeacherMyAttendanceScreen.tsx` | `services/teacherServices.ts` | line 27 |
 | `screens/teacher/TeacherMyClassesScreen.tsx` | `types/index.ts` | line 35 |
 | `screens/teacher/TeacherMyClassesScreen.tsx` | `theme/index.ts` | line 40 |
@@ -1578,8 +1633,9 @@ Each row means the source file imports or requires the target file. This is a st
 | `screens/teacher/TeacherMyStudentsScreen.tsx` | `services/teacherServices.ts` | line 38 |
 | `screens/teacher/TeacherProfileScreen.tsx` | `components/ConfirmProvider.tsx` | line 15 |
 | `screens/teacher/TeacherProfileScreen.tsx` | `services/teacherServices.ts` | line 29 |
-| `screens/teacher/TeacherReportCardsScreen.tsx` | `components/ConfirmProvider.tsx` | line 6 |
-| `screens/teacher/TeacherReportCardsScreen.tsx` | `services/teacherReportCardServices.ts` | line 7 |
+| `screens/teacher/TeacherReportCardsScreen.tsx` | `components/StyledDropdownMenu.tsx` | line 6 |
+| `screens/teacher/TeacherReportCardsScreen.tsx` | `components/ConfirmProvider.tsx` | line 7 |
+| `screens/teacher/TeacherReportCardsScreen.tsx` | `services/teacherReportCardServices.ts` | line 8 |
 | `screens/teacher/TeacherSectionAttendanceScreen.tsx` | `components/ConfirmProvider.tsx` | line 22 |
 | `screens/teacher/TeacherSectionAttendanceScreen.tsx` | `components/DateTimePickerField.tsx` | line 23 |
 | `screens/teacher/TeacherSectionAttendanceScreen.tsx` | `services/teacherServices.ts` | line 28 |
@@ -1599,7 +1655,7 @@ Each row means the source file imports or requires the target file. This is a st
 | `services/adminServices.ts` | `services/client.ts` | line 1 |
 | `services/attendanceServices.ts` | `services/client.ts` | line 1 |
 | `services/authServices.ts` | `types/index.ts` | line 1 |
-| `services/authServices.ts` | `services/client.ts` | line 8 |
+| `services/authServices.ts` | `services/client.ts` | line 10 |
 | `services/bulkImportExportServices.ts` | `services/client.ts` | line 1 |
 | `services/bulkImportServices.ts` | `services/client.ts` | line 2 |
 | `services/classServices.ts` | `types/index.ts` | line 1 |
@@ -1629,8 +1685,9 @@ Each row means the source file imports or requires the target file. This is a st
 | `services/reportServices.ts` | `types/index.ts` | line 1 |
 | `services/reportServices.ts` | `services/client.ts` | line 8 |
 | `services/sectionServices.ts` | `services/client.ts` | line 1 |
-| `services/studentServices.ts` | `types/index.ts` | line 2 |
+| `services/studentServices.ts` | `types/index.ts` | line 1 |
 | `services/studentServices.ts` | `services/client.ts` | line 18 |
+| `services/studentServices.ts` | `utils/accountSetupUtils.ts` | line 19 |
 | `services/teacherReportCardServices.ts` | `services/client.ts` | line 1 |
 | `services/teacherReportCardServices.ts` | `services/principalReportCardServices.ts` | line 3 |
 | `services/teacherServices.ts` | `services/client.ts` | line 1 |
@@ -1653,6 +1710,7 @@ Each row means the source file imports or requires the target file. This is a st
 | `theme/commonStyles.ts` | `theme/colors.ts` | line 4 |
 | `theme/commonStyles.ts` | `theme/metrics.ts` | line 5 |
 | `theme/commonStyles.ts` | `theme/typography.ts` | line 6 |
+| `theme/dropdownStyles.ts` | `theme/index.ts` | line 3 |
 | `types/authApiTypes.ts` | `types/commonApiTypes.ts` | line 1 |
 | `types/authApiTypes.ts` | `types/entityTypes.ts` | line 2 |
 | `types/classApiTypes.ts` | `types/commonApiTypes.ts` | line 1 |
@@ -1668,6 +1726,7 @@ Each row means the source file imports or requires the target file. This is a st
 | `types/txnApiTypes.ts` | `types/entityTypes.ts` | line 2 |
 | `types/userApiTypes.ts` | `types/commonApiTypes.ts` | line 1 |
 | `types/userApiTypes.ts` | `types/entityTypes.ts` | line 2 |
+| `utils/accountSetupUtils.ts` | `types/index.ts` | line 1 |
 | `utils/studentUtils.ts` | `types/index.ts` | line 1 |
 | `utils/userUtils.ts` | `store/index.ts` | line 1 |
 | `utils/userUtils.ts` | `types/index.ts` | line 3 |

@@ -28,10 +28,10 @@ import {
   Card,
   Divider,
   IconButton,
-  Menu,
   Searchbar,
   Snackbar,
 } from "react-native-paper";
+import { StyledDropdownMenu as Menu } from "../../components/StyledDropdownMenu";
 
 import { useQuery } from "@tanstack/react-query";
 

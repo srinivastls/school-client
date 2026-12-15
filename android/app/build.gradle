@@ -1,6 +1,7 @@
 apply plugin: "com.android.application"
 //apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+apply plugin: "org.jetbrains.kotlin.android"
 
 def projectRoot = rootDir.getAbsoluteFile().getParentFile().getAbsolutePath()
 
@@ -99,7 +100,7 @@ android {
     applicationId 'com.soir.shikshavega.app'
     minSdkVersion rootProject.ext.minSdkVersion
     targetSdkVersion rootProject.ext.targetSdkVersion
-    versionCode 16
+    versionCode 18
     versionName "1.0.0+4"
 
     externalNativeBuild {

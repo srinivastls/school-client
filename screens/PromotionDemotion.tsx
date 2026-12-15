@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native";
 import { useConfirm } from "../components/ConfirmProvider";
-import DropDownPicker from "react-native-dropdown-picker";
+import DropDownPicker from "../components/StyledDropDownPicker";
 import { Button, Checkbox, TextInput } from "react-native-paper";
 import { useQuery } from "@tanstack/react-query";
 

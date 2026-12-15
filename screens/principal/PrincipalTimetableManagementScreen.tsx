@@ -9,12 +9,12 @@ import {
   Chip,
   Divider,
   IconButton,
-  Menu,
   Modal,
   Searchbar,
   Text,
   useTheme,
 } from "react-native-paper";
+import { StyledDropdownMenu as Menu } from "../../components/StyledDropdownMenu";
 import { useRoute } from "@react-navigation/native";
 import principalTimetableServices, {
   TimetableClassOption,

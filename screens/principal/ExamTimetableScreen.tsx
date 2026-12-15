@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, ScrollView, StyleSheet, View } from "react-native";
-import { ActivityIndicator, Button, Card, Dialog, Divider, HelperText, IconButton, Menu, Portal, Snackbar, Text, TextInput } from "react-native-paper";
+import { ActivityIndicator, Button, Card, Dialog, Divider, HelperText, IconButton, Portal, Snackbar, Text, TextInput } from "react-native-paper";
+import { StyledDropdownMenu as Menu } from "../../components/StyledDropdownMenu";
 import { ExamTimetableClassOption, ExamTimetableEntry, ExamTimetablePayload, ExamTimetableSubjectOption, principalExamTimetableServices } from "../../services/principalExamTimetableServices";
 import { principalSubjectServices } from "../../services/principalSubjectServices";
 import { useRoute } from "@react-navigation/native";

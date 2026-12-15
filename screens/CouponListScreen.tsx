@@ -19,6 +19,7 @@ import { Page } from "../components";
 import { useConfirm } from "../components/ConfirmProvider";
 import { couponServices, studentServices } from "../services";
 import { Colors, Metrics } from "../theme";
+import { nativePickerStyles } from "../theme/dropdownStyles";
 import {
   Coupon,
   CouponDiscountType,
@@ -282,9 +283,9 @@ type FilterPickerProps = {
 };
 
 const FilterPicker = ({ label, value, options, onChange }: FilterPickerProps) => (
-  <View style={styles.filter}>
+  <View style={[styles.filter, nativePickerStyles.container]}>
     <Text style={styles.filterLabel}>{label}</Text>
-    <Picker selectedValue={value} onValueChange={onChange} accessibilityLabel={`${label} filter`}>
+    <Picker selectedValue={value} onValueChange={onChange} style={nativePickerStyles.control} dropdownIconColor={Colors.brandPrimary} accessibilityLabel={`${label} filter`}>
       {options.map((option) => <Picker.Item key={option} label={option === "ALL" ? "All" : option} value={option} />)}
     </Picker>
   </View>
@@ -295,7 +296,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: "700" },
   search: { marginBottom: Metrics.x2 },
   filters: { gap: Metrics.x2, marginBottom: Metrics.x3 },
-  filter: { borderWidth: 1, borderColor: Colors.border, borderRadius: 4, minWidth: 180 },
+  filter: { borderWidth: 1, borderColor: Colors.border, borderRadius: 12, backgroundColor: Colors.background, minWidth: 180, overflow: "hidden" },
   filterLabel: { color: Colors.subtext, paddingHorizontal: Metrics.x2, paddingTop: Metrics.x1 },
   row: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderBottomColor: Colors.border, minHeight: 58 },
   tableHeader: { backgroundColor: Colors.surface },

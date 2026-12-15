@@ -6,11 +6,11 @@ import {
   Button,
   Card,
   IconButton,
-  Menu,
   Searchbar,
   Snackbar,
   useTheme,
 } from "react-native-paper";
+import { StyledDropdownMenu as Menu } from "../../components/StyledDropdownMenu";
 import { teacherSubjectMappingServices } from "../../services/teacherSubjectMappingServices";
 import { useConfirm } from "../../components/ConfirmProvider";
 

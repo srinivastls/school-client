@@ -19,6 +19,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { academicYearServices } from "../services/academicYearServices";
 import { studentServices } from "../services/studentServices";
 import { Colors } from "../theme";
+import { nativePickerStyles } from "../theme/dropdownStyles";
 
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -336,10 +337,12 @@ const generate = async () => {
       <Text style={styles.hint}>JPEG, PNG, or WebP; maximum 5 MB.</Text>
 
       <Text style={styles.label}>Academic year (optional)</Text>
-      <View style={styles.pickerWrap}>
+      <View style={[styles.pickerWrap, nativePickerStyles.container]}>
         <Picker
           selectedValue={academicYearId}
           onValueChange={(value) => setAcademicYearId(String(value))}
+          style={nativePickerStyles.control}
+          dropdownIconColor={Colors.brandPrimary}
           enabled={!loadingYears && !generating}
         >
           <Picker.Item label="Use current student year" value="" />
@@ -417,7 +420,8 @@ const styles = StyleSheet.create({
   pickerWrap: {
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 8,
+    borderRadius: 12,
+    backgroundColor: Colors.background,
     overflow: "hidden",
   },
   error: {

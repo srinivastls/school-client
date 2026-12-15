@@ -23,7 +23,7 @@ import {
   TouchableRipple,
 } from "react-native-paper";
 
-import DropDownPicker from "react-native-dropdown-picker";
+import DropDownPicker from "../../components/StyledDropDownPicker";
 
 import {
   StackActions,

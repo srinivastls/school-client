@@ -4,10 +4,10 @@ import {
   ActivityIndicator,
   Button,
   Card,
-  Menu,
   Text,
   TextInput,
 } from "react-native-paper";
+import { StyledDropdownMenu as Menu } from "../../components/StyledDropdownMenu";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../types";

@@ -69,7 +69,10 @@ export type ParentAttendanceRecord = {
   date: string;
   status: "PRESENT" | "ABSENT" | "LATE" | "HALF_DAY" | "HOLIDAY" | string;
   remark?: string | null;
-  academicYear: string;
+  academicYear: {
+  id: string;
+  name: string;
+} | null;
 };
 
 export type ParentAttendanceResponse = {

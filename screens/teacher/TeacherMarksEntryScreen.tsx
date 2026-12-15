@@ -26,22 +26,14 @@ import {
   Card,
 
   Chip,
-
   Divider,
-
   IconButton,
-
-  Menu,
-
   Text,
-
   TextInput,
-
   useTheme,
-
 } from "react-native-paper";
 
-
+import { StyledDropdownMenu as Menu } from "../../components/StyledDropdownMenu";
 
 import { teacherServices } from "../../services/teacherServices";
 

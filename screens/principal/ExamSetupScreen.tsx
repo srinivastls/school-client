@@ -3,8 +3,9 @@ import {FlatList, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View,
 } from "react-native";
 import {
   ActivityIndicator, Button, Card, Chip, Dialog, Divider, HelperText, IconButton,
-  Menu, Portal, SegmentedButtons, Snackbar, Text, TextInput,
+  Portal, SegmentedButtons, Snackbar, Text, TextInput,
 } from "react-native-paper";
+import { StyledDropdownMenu as Menu } from "../../components/StyledDropdownMenu";
 import { useConfirm } from "../../components/ConfirmProvider";
 import { DateTimePickerField } from "../../components/DateTimePickerField";
 import {

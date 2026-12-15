@@ -1,4 +1,3 @@
-import { Platform } from "expo";
 import {
   ClassStudentCountsResponse,
   CreateStudentFormFields,
@@ -17,7 +16,6 @@ import {
 } from "../types";
 
 import { api } from "./client";
-import { get } from "react-hook-form";
 import { normalizeParentAccountSetup } from "../utils/accountSetupUtils";
 
 
@@ -624,7 +622,7 @@ const generateIdCard = async (
       headers: {
         "Content-Type": "multipart/form-data",
       },
-      transformRequest: [(data) => data],
+      transformRequest: [(data: FormData) => data],
     }
   );
 

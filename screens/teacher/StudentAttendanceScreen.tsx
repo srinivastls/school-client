@@ -28,7 +28,7 @@ import {
 import { useConfirm } from "../../components/ConfirmProvider";
 import { DateTimePickerField } from "../../components/DateTimePickerField";
 
-import DropDownPicker from "react-native-dropdown-picker";
+import DropDownPicker from "../../components/StyledDropDownPicker";
 
 import {
   useMutation,

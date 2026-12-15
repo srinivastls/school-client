@@ -428,7 +428,9 @@ const ParentChildDetailsScreen = ({
                 <View key={`${record.date}-${index}`} style={styles.recordRow}>
                   <View style={styles.recordCopy}>
                     <Text style={styles.recordTitle}>{formatParentDate(record.date)}</Text>
-                    <Text style={styles.muted}>{record.academicYear}</Text>
+                    <Text style={styles.muted}>
+  {record.academicYear?.name ?? "—"}
+</Text>
                     {record.remark ? <Text style={styles.remark}>{record.remark}</Text> : null}
                   </View>
                   <Text style={styles.statusText}>{record.status.replaceAll("_", " ")}</Text>

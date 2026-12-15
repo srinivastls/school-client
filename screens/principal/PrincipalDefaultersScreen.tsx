@@ -28,7 +28,7 @@ import {
   NativeStackNavigationProp,
 } from "@react-navigation/native-stack";
 
-import DropDownPicker from "react-native-dropdown-picker";
+import DropDownPicker from "../../components/StyledDropDownPicker";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import * as Print from "expo-print";

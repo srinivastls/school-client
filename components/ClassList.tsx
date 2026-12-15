@@ -1,7 +1,7 @@
 import { useIsFocused } from "@react-navigation/native";
 import React, { useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import DropDownPicker from "react-native-dropdown-picker";
+import DropDownPicker from "./StyledDropDownPicker";
 import { ProgressBar } from "react-native-paper";
 import { useQuery } from "@tanstack/react-query";
 

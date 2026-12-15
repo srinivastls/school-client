@@ -11,6 +11,7 @@ import {
   CreateCouponRequest,
 } from "../types";
 import { Colors, Metrics } from "../theme";
+import { nativePickerStyles } from "../theme/dropdownStyles";
 
 export type CouponFormValues = CreateCouponRequest;
 
@@ -207,12 +208,14 @@ const CouponForm = ({
       </HelperText>
 
       <Text style={styles.label}>Discount type</Text>
-      <View style={styles.pickerContainer}>
+      <View style={[styles.pickerContainer, nativePickerStyles.container]}>
         <Picker
           selectedValue={values.discountType}
           onValueChange={(value: CouponDiscountType) =>
             update("discountType", value)
           }
+          style={nativePickerStyles.control}
+          dropdownIconColor={Colors.brandPrimary}
           accessibilityLabel="Discount type"
         >
           <Picker.Item label="Amount" value={CouponDiscountType.AMOUNT} />
@@ -237,13 +240,15 @@ const CouponForm = ({
       </HelperText>
 
       <Text style={styles.label}>Academic year</Text>
-      <View style={styles.pickerContainer}>
+      <View style={[styles.pickerContainer, nativePickerStyles.container]}>
         <Picker
           selectedValue={values.academicYearId}
           onValueChange={(value: string) => {
             update("academicYearId", value);
             update("classNumber", "");
           }}
+          style={nativePickerStyles.control}
+          dropdownIconColor={Colors.brandPrimary}
           enabled={!yearsLoading}
           accessibilityLabel="Academic year"
         >
@@ -271,10 +276,12 @@ const CouponForm = ({
       </HelperText>
 
       <Text style={styles.label}>Class</Text>
-      <View style={styles.pickerContainer}>
+      <View style={[styles.pickerContainer, nativePickerStyles.container]}>
         <Picker
           selectedValue={values.classNumber}
           onValueChange={(value: string) => update("classNumber", value)}
+          style={nativePickerStyles.control}
+          dropdownIconColor={Colors.brandPrimary}
           enabled={!classesLoading && Boolean(values.academicYearId)}
           accessibilityLabel="Class"
         >
@@ -340,9 +347,11 @@ const styles = StyleSheet.create({
   pickerContainer: {
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 4,
+    borderRadius: 12,
+    backgroundColor: Colors.background,
     minHeight: 52,
     justifyContent: "center",
+    overflow: "hidden",
   },
   actions: {
     flexDirection: "row",

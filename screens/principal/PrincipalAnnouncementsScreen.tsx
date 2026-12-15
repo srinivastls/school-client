@@ -20,6 +20,7 @@ import {
   type WhatsAppAnnouncement,
 } from "../../services/principalWhatsAppUtils";
 import { Colors } from "../../theme";
+import { nativePickerStyles } from "../../theme/dropdownStyles";
 
 const PrincipalAnnouncementsScreen = () => {
   const user = useUserStore((state) => state.user);
@@ -171,7 +172,7 @@ const PrincipalAnnouncementsScreen = () => {
               </Text>
             ) : (
               <>
-                <View style={styles.picker}>
+                <View style={[styles.picker, nativePickerStyles.container]}>
                   <Picker
                     selectedValue={selectedId}
                     onValueChange={(value: string) => {
@@ -179,6 +180,8 @@ const PrincipalAnnouncementsScreen = () => {
                       setSendError("");
                       setSendResult(null);
                     }}
+                    style={nativePickerStyles.control}
+                    dropdownIconColor={Colors.brandPrimary}
                     enabled={!sending}
                     accessibilityLabel="Select an announcement to send"
                   >
@@ -298,7 +301,8 @@ const styles = StyleSheet.create({
   picker: {
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 8,
+    borderRadius: 12,
+    backgroundColor: Colors.background,
     overflow: "hidden",
   },
   details: {

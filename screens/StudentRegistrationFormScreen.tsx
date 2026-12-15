@@ -19,11 +19,11 @@ import {
   Avatar,
   Button,
   Divider,
-  Menu,
   Snackbar,
   TextInput,
 } from "react-native-paper";
 
+import { StyledDropdownMenu as Menu } from "../components/StyledDropdownMenu";
 import {useConfirm} from "../components/ConfirmProvider";
 
 import type {
